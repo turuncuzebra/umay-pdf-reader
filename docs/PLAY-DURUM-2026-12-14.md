@@ -60,3 +60,21 @@
 - **Uygulama içeriği bölümünde bekleyen beyan kalmadı.**
 - **Mağaza girişi metinleri** (ad, kısa açıklama, tam açıklama) taslak olarak kaydedildi.
 - **Kalan:** görselleri yükleme, AAB yükleme, kapalı test kullanıcıları, abonelik ürünleri.
+
+## 14 Aralık 2026 (akşam) — sürüm incelemeye gönderildi
+
+- **Ön plan hizmeti beyanı kaydedildi:** "Medya oynatma" ve "Arka planda ses
+  girişi" seçildi, iki video alanı da https://turuncuzebra.github.io/umay-pdf-reader/video/
+  adresiyle dolduruldu. (Doğrudan .mp4 bağlantısı formu geçmiyordu; video artık
+  bir HTML sayfasında gömülü.) Sayfa: `docs/video/index.html`.
+- **Mağaza ayarları tamamlandı:** uygulama kategorisi **Eğitim**; iletişim
+  bilgileri e-posta `cengizkilic1980@gmail.com`, web sitesi
+  `turuncuzebra.github.io/umay-pdf-reader/gizlilik.html`.
+- **Reklam Kimliği beyanı yeniden kaydedildi** (manifestte AD_ID izni var,
+  cevap "Evet").
+- **Sürümdeki hata sayısı 0.** v5.23 (41) kapalı test kanalında
+  **"İncelemede"** durumuna gönderildi (178 ülke/bölge).
+- **Sıradaki:** Google incelemesi bitince test bağlantısı
+  https://play.google.com/apps/testing/com.umay.pdfreader çalışır;
+  ardından `umay_noads` abonelik ürünleri (aylık 39,90 TL, yıllık 199 TL)
+  tanımlanabilir.
