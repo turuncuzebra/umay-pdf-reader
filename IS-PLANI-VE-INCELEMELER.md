@@ -305,7 +305,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [ ] **10.7 Crashlytics'i aç** — **kod tarafı hazır (v56):** `-Pumay.crashlytics=true` manifest değerini `true` yapar, varsayılan kapalı. Kurulum: `docs/kurulum/FIREBASE-CRASHLYTICS.md`. **Kalan:** gerçek `google-services.json` (şu anki sahte, project_number 000000000000).
 - [ ] **10.8 AI anahtarını istemciden çıkar** — sunucu proxy + kullanıcı başına kota.
 - [ ] **10.9 Dokümantasyon düzeltmeleri** — kanal sayısı, cleartext, Crashlytics: **yapıldı** (blueprint güncellendi).
-- [ ] **10.10 Büyük ekran + 16 KB sayfa testi** — tablet emülatörü ve APK Analyzer.
+- [x] **10.10 Büyük ekran + 16 KB sayfa testi** — `docs/OLCUM-TABLET-16KB.md`: `zipalign -P 16` geçti, 4 `.so` sıkıştırılmamış ve `p_align=0x4000`; 800dp tablet düzeninde (wm size/density) yazılar büyüdü, taşma ve çökme yok. Tek sütun kaldı (tasarım tercihi).
 - [ ] **10.11 Bellek profili** — Ölçüldü, `docs/OLCUM-BELLEK.md`: ana sayfa 277 MB, kaydırma 280 MB, Ayarlar 298 MB, TV 279 MB, TV dönüşü 237 MB. Eski 466 MB kitaplık temizliğiyle düştü. **Kalan:** okuyucu 50 sayfa senaryosu (kitaplık boş, PDF yüklenince ölçülecek).
 - [ ] **10.12 Kalan sınıf taşıma (5.5)** — kökte ~95 sınıf; kart denetleyicilerine ayırma.
 - [ ] **10.13 Kart düzenleme: sürükleme** — şimdilik ▦ listesi + uzun basma şeridi var; gerçek parmak sürükleme yok.
