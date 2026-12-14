@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -251,7 +258,6 @@ class CourseDetailActivity : AppCompatActivity() {
     // ── v33 — SES KAYITLARI RAFI ────────────────────────────────
 
     // v5.22 — ders içinde ses kaydı (cihazın kayıt uygulamasına gitmeden)
-    private var recorder: android.media.MediaRecorder? = null
     private var recFile: java.io.File? = null
     private var recStartedAt = 0L
     private var recDialog: AlertDialog? = null
@@ -393,17 +399,11 @@ class CourseDetailActivity : AppCompatActivity() {
         try {
             val dir = java.io.File(cacheDir, "rec").apply { mkdirs() }
             val f = java.io.File(dir, "rec_${System.currentTimeMillis()}.m4a")
-            val r = if (android.os.Build.VERSION.SDK_INT >= 31)
-                android.media.MediaRecorder(this) else android.media.MediaRecorder()
-            r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
-            r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
-            r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
-            r.setAudioEncodingBitRate(96_000)
-            r.setAudioSamplingRate(44_100)
-            r.setOutputFile(f.absolutePath)
-            r.prepare()
-            r.start()
-            recorder = r
+            // v46 — kayıt ön plan servisinde (ekran kapanınca sürer).
+            if (!MicRecordingService.start(this, f, courseId)) {
+                Toast.makeText(this, "Kayıt başlatılamadı", Toast.LENGTH_LONG).show()
+                return
+            }
             recFile = f
             recStartedAt = System.currentTimeMillis()
 
@@ -430,8 +430,6 @@ class CourseDetailActivity : AppCompatActivity() {
                 .show()
         } catch (t: Throwable) {
             BookStore.logError(this, "startRecording", t)
-            try { recorder?.release() } catch (_: Throwable) { }
-            recorder = null
             Toast.makeText(this, "Kayıt başlatılamadı", Toast.LENGTH_LONG).show()
         }
     }
@@ -440,16 +438,11 @@ class CourseDetailActivity : AppCompatActivity() {
         try { recHandler.removeCallbacksAndMessages(null) } catch (_: Throwable) { }
         try { recDialog?.dismiss() } catch (_: Throwable) { }
         recDialog = null
-        val r = recorder
-        recorder = null
-        try {
-            r?.stop()
-        } catch (_: Throwable) {
-            // çok kısa kayıt: stop() hata verir
-        }
-        try { r?.release() } catch (_: Throwable) { }
+        // v46 — servis senkron durur; dosya diskte kalır.
+        MicRecordingService.stopNow()
 
-        val f = recFile
+        // v46 — ekran yeniden açıldıysa dosya serviste durur; onu kullan.
+        val f = recFile ?: MicRecordingService.currentFile
         recFile = null
         if (f == null || !f.exists()) return
         val ms = System.currentTimeMillis() - recStartedAt
@@ -480,14 +473,9 @@ class CourseDetailActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         stopAudio()
-        try {
-            recorder?.let {
-                try { it.stop() } catch (_: Throwable) { }
-                try { it.release() } catch (_: Throwable) { }
-            }
-            recorder = null
-            recFile?.delete()
-        } catch (_: Throwable) { }
+        // v46 — kayıt ön plan servisinde; ekran kapanınca SÜRER ve silinmez.
+        // v46 — kapak yükleyici iş parçacığı sızıntısı kapatıldı.
+        try { coverExecutor.shutdownNow() } catch (_: Throwable) { }
         super.onDestroy()
     }
 
@@ -1497,7 +1485,10 @@ class CourseDetailActivity : AppCompatActivity() {
         paintAlarm()
         alarmBtn.setOnClickListener { alarmOn = !alarmOn; paintAlarm() }
 
-        val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, 14) }
+        // v46 — takvimden seçilen gün diyaloğa taşınıyor (eskiden hep +14 gün açılırdı).
+        val cal = Calendar.getInstance().apply {
+            if (millis > 0L) timeInMillis = millis else add(Calendar.DAY_OF_MONTH, 14)
+        }
         cal.set(Calendar.HOUR_OF_DAY, 9)
         cal.set(Calendar.MINUTE, 0)
         fun paint() {

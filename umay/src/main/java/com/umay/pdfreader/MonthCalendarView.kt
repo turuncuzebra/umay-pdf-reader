@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -52,6 +59,10 @@ class MonthCalendarView @JvmOverloads constructor(
     private val pArrow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = cAccent; textSize = 44f; textAlign = Paint.Align.CENTER
     }
+    // v46 — her çizim karesinde yeni Paint üretilmesin.
+    private val pSelected = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = cAccent; style = Paint.Style.STROKE; strokeWidth = 4f
+    }
 
     private val detector = GestureDetector(context,
         object : GestureDetector.SimpleOnGestureListener() {
@@ -72,7 +83,8 @@ class MonthCalendarView @JvmOverloads constructor(
                     val row = ((e.y - gridTop) / cellH).toInt()
                     if (col in 0..6 && row in 0..5) {
                         val dayOffset = row * cols + col
-                        val firstDow = shown.get(Calendar.DAY_OF_WEEK) - 1 // Pzt=0
+                        // v46 — Pazar günü 1 gün kayması: Takvim.PAZAR=1 → Pzt=0
+                        val firstDow = DateMath.mondayFirstColumn(shown.get(Calendar.DAY_OF_WEEK))
                         val day = dayOffset - firstDow + 1
                         val maxDay = shown.getActualMaximum(Calendar.DAY_OF_MONTH)
                         if (day in 1..maxDay) {
@@ -180,7 +192,7 @@ class MonthCalendarView @JvmOverloads constructor(
             // Günler
             val gridTop = pad + 110f
             val cellH = 62f * resources.displayMetrics.density
-            val firstDow = shown.get(Calendar.DAY_OF_WEEK) - 1
+            val firstDow = DateMath.mondayFirstColumn(shown.get(Calendar.DAY_OF_WEEK))
             val maxDay = shown.getActualMaximum(Calendar.DAY_OF_MONTH)
             val today = Calendar.getInstance()
             val isCurrentMonth = today.get(Calendar.YEAR) == shown.get(Calendar.YEAR) &&
@@ -205,12 +217,7 @@ class MonthCalendarView @JvmOverloads constructor(
                 }
                 // v16 (GÖREV 6) — SEÇİLİ gün halkası (dolgulu, belirgin)
                 if (day == selectedDayOfShown()) {
-                    val pSel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = cAccent
-                        style = Paint.Style.STROKE
-                        strokeWidth = 4f
-                    }
-                    canvas.drawCircle(cx, cy, 24f, pSel)
+                    canvas.drawCircle(cx, cy, 24f, pSelected)
                 }
             }
         } catch (_: Throwable) {
@@ -231,7 +238,7 @@ class MonthCalendarView @JvmOverloads constructor(
         val desiredW = MeasureSpec.getSize(widthMeasureSpec)
         // Ayın kaç SATIR gerektirdiği hesaplanır (4/5/6); böylece boş satır
         // için yer ayrılmaz — "takvimin altı boş" görüntüsü oluşmaz.
-        val firstDow = shown.get(Calendar.DAY_OF_WEEK) - 1
+        val firstDow = DateMath.mondayFirstColumn(shown.get(Calendar.DAY_OF_WEEK))
         val maxDay = shown.getActualMaximum(Calendar.DAY_OF_MONTH)
         val rows = ((firstDow + maxDay + 6) / 7).coerceIn(4, 6)
         // pad(16) + başlık/hafta günleri(110) + rows*62 + alt pad(16)

@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.AlarmManager
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -723,6 +730,11 @@ class ScheduleActivity : AppCompatActivity() {
      * sessizce boş liste döner ve kullanıcı manuel düzenleme ekranına düşer.
      */
     private fun visionRows(bytes: ByteArray, mime: String): List<TextUtil.ParsedClass> {
+        // v46 — 1.16: onay yoksa/geri alındıysa diyalog yeniden açılır.
+        if (!AiConsent.isGranted(this)) {
+            runOnUiThread { AiConsent.ensure(this) {} }
+            return emptyList()
+        }
         return try {
             AppPrefs.warmApiCache(this)
             if (AppPrefs.lastApiKey.isNullOrBlank()) return emptyList()

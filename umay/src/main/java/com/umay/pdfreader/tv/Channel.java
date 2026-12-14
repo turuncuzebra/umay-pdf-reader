@@ -1,7 +1,12 @@
 package com.umay.pdfreader.tv;
 
+import com.umay.pdfreader.R;
+
 public class Channel {
-    public final int no;
+    /** Kullanicinin degistirebildigi kumanda numarasi. */
+    public int no;
+    /** Listeye gomulu asil numara (sifirlama icin). */
+    public int baseNo;
     public final String name;
     public final String group;
     public final String country;
@@ -10,9 +15,10 @@ public class Channel {
 
     public Channel(int no, String name, String group, String country, String logo, String url) {
         this.no = no;
+        this.baseNo = no;
         this.name = name;
         this.group = group;
-        this.country = country == null ? "" : country.toLowerCase();
+        this.country = country == null ? "" : country.toLowerCase(java.util.Locale.ROOT);
         this.logo = logo;
         this.url = url;
     }

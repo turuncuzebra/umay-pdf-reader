@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v47 — PLAY FLAVOR TEMİZLİĞİ (Paket C).
+
+  Mağaza sürümünde olmayacaklar:
+    • TV / radyo modülü (uygulama değil, yayın hakları riski)
+    • MANAGE_EXTERNAL_STORAGE (Play "tüm dosyalar" iznini kabul etmez)
+    • REQUEST_INSTALL_PACKAGES (APK içi güncelleme yalnız Play Core ile)
+  GitHub sürümü bunları aynen korur.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+
+    <application
+        android:usesCleartextTraffic="false"
+        tools:replace="usesCleartextTraffic">
+        <activity android:name=".tv.MainActivity" tools:node="remove" />
+        <activity android:name=".tv.PlayerActivity" tools:node="remove" />
+        <activity android:name=".tv.MultiActivity" tools:node="remove" />
+        <activity android:name=".tv.RadioPlayerActivity" tools:node="remove" />
+        <activity android:name=".tv.RadioActivity" tools:node="remove" />
+        <activity android:name=".tv.StatusActivity" tools:node="remove" />
+        <activity android:name=".tv.RecordingsActivity" tools:node="remove" />
+        <service android:name=".tv.AudioService" tools:node="remove" />
+        <!-- 0.9 — specialUse ön plan servisi Play'de yok -->
+        <service android:name=".ExamCountdownService" tools:node="remove" />
+        <!-- 0.4 — tüm dosya izni isteyen derin tarama ekranı yok -->
+        <activity android:name=".DeepDocumentPickerActivity" tools:node="remove" />
+    </application>
+</manifest>

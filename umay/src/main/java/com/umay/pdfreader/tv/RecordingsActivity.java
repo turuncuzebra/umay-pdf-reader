@@ -21,6 +21,7 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.umay.pdfreader.R;
 
 /** Kaydedilen yayinlar: Movies/TV-Kayitlari klasorunu listeler, dokununca oynatir. */
 public class RecordingsActivity extends Activity {
@@ -33,6 +34,7 @@ public class RecordingsActivity extends Activity {
     private final List<String> names = new ArrayList<String>();
     private final List<String> metas = new ArrayList<String>();
     private final List<Uri> uris = new ArrayList<Uri>();
+    private final List<String> mimes = new ArrayList<String>();
     private ListView list;
     private TextView empty;
 
@@ -48,13 +50,13 @@ public class RecordingsActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = new TextView(this);
-        t.setText("Kayıtlarım");
+        t.setText(I18n.t(this, "Kayıtlarım"));
         t.setTextColor(TEXT);
         t.setTextSize(20);
         t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView close = new TextView(this);
-        close.setText("Kapat");
+        close.setText(I18n.t(this, "Kapat"));
         close.setTextColor(Color.WHITE);
         close.setPadding(dp(12), dp(8), dp(12), dp(8));
         GradientDrawable cd = new GradientDrawable();
@@ -68,7 +70,7 @@ public class RecordingsActivity extends Activity {
         root.addView(head);
 
         empty = new TextView(this);
-        empty.setText("Henüz kayıt yok.\nOynatıcıda ⏺ düğmesine bas; kayıt\nMovies / TV-Kayitlari klasörüne gider.");
+        empty.setText(I18n.t(this, "Henüz kayıt yok.\nOynatıcıda ⏺ düğmesine bas; kayıt\nMovies / TV-Kayitlari klasörüne gider."));
         empty.setTextColor(MUTED);
         empty.setTextSize(13);
         empty.setPadding(0, dp(24), 0, 0);
@@ -80,16 +82,21 @@ public class RecordingsActivity extends Activity {
         root.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        setContentView(root);
+        AdManager.wrap(this, root);
         askPermission();
         load();
     }
 
+    /**
+     * Kayitlar uygulamanin kendi olusturdugu medya ogeleri (MediaStore, IS_PENDING ile eklenir).
+     * Android 10+ sürümlerde uygulama kendi dosyalarini izinsiz okuyabilir; bu yüzden izin yok.
+     * Sadece Android 9 ve altinda READ_EXTERNAL_STORAGE gerekir.
+     */
     private void askPermission() {
-        String p = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_VIDEO"
-                : "android.permission.READ_EXTERNAL_STORAGE";
+        if (Build.VERSION.SDK_INT >= 29) return;
+        String p = "android.permission.READ_EXTERNAL_STORAGE";
         if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) {
-            if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{p}, 21);
+            requestPermissions(new String[]{p}, 21);
         }
     }
 
@@ -99,7 +106,14 @@ public class RecordingsActivity extends Activity {
             Uri q = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
             String[] cols = {MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME,
                     MediaStore.Video.Media.SIZE, MediaStore.Video.Media.DURATION};
-            String where = MediaStore.Video.Media.RELATIVE_PATH + " LIKE ?";
+            // HATA (tur 1): RELATIVE_PATH sütunu API 29+; Android 8/9'da sorgu hata veriyor
+            // ve kayıtlar hiç görünmüyordu. Eski sürümlerde DATA yoluna bak.
+            String where;
+            if (Build.VERSION.SDK_INT >= 29) {
+                where = MediaStore.Video.Media.RELATIVE_PATH + " LIKE ?";
+            } else {
+                where = MediaStore.Video.Media.DATA + " LIKE ?";
+            }
             Cursor c = getContentResolver().query(q, cols, where,
                     new String[]{"%TV-Kayitlari%"}, MediaStore.Video.Media.DATE_ADDED + " DESC");
             if (c != null) {
@@ -108,9 +122,51 @@ public class RecordingsActivity extends Activity {
                     String name = c.getString(1);
                     long size = c.getLong(2);
                     long dur = c.getLong(3);
+                    long measured = Prefs.recordingSeconds(RecordingsActivity.this, name);
+                    if (measured > 0) dur = measured * 1000L;   // kendi ölçümümüz daha doğru
                     names.add(name);
-                    metas.add((dur / 1000 / 60) + " dk · " + Net.mb(size));
+                    // HATA (tur 4): .ts kayıtlarda MediaStore DURATION=0 geliyor,
+                    // listede her kayıt "0 dk" görünüyordu.
+                    String len = dur <= 0 ? ""
+                            : (dur < 60000 ? I18n.t(RecordingsActivity.this, "<1 dk · ")
+                                    : (dur / 1000 / 60) + I18n.t(RecordingsActivity.this, " dk · "));
+                    metas.add(len + Net.mb(size));
                     uris.add(Uri.withAppendedPath(q, String.valueOf(id)));
+                    mimes.add("video/*");
+                }
+                c.close();
+            }
+        } catch (Exception ignored) { }
+
+        // v10.29: radyo kayıtları (Music/UMay-Radyo) — ses dosyası olarak listelenir.
+        try {
+            Uri q = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+            String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME,
+                    MediaStore.Audio.Media.SIZE, MediaStore.Audio.Media.DURATION};
+            String where = null;
+            String[] args = null;
+            if (Build.VERSION.SDK_INT >= 29) {
+                where = MediaStore.Audio.Media.RELATIVE_PATH + " LIKE ?";
+                args = new String[]{"Music/UMay-Radyo%"};
+            }
+            Cursor c = getContentResolver().query(q, cols, where, args,
+                    MediaStore.Audio.Media.DATE_ADDED + " DESC");
+            if (c != null) {
+                while (c.moveToNext()) {
+                    long id = c.getLong(0);
+                    String name = c.getString(1);
+                    long size = c.getLong(2);
+                    long dur = c.getLong(3);
+                    if (name == null) continue;
+                    long measured = Prefs.recordingSeconds(RecordingsActivity.this, name);
+                    if (measured > 0) dur = measured * 1000L;
+                    String len = dur <= 0 ? ""
+                            : (dur < 60000 ? I18n.t(RecordingsActivity.this, "<1 dk · ")
+                                    : (dur / 1000 / 60) + I18n.t(RecordingsActivity.this, " dk · "));
+                    names.add("\uD83C\uDFA7 " + name);
+                    metas.add(len + Net.mb(size));
+                    uris.add(Uri.withAppendedPath(q, String.valueOf(id)));
+                    mimes.add("audio/*");
                 }
                 c.close();
             }
@@ -152,11 +208,12 @@ public class RecordingsActivity extends Activity {
             @Override public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
                 try {
                     Intent i = new Intent(Intent.ACTION_VIEW);
-                    i.setDataAndType(uris.get(pos), "video/*");
+                    i.setDataAndType(uris.get(pos),
+                            pos < mimes.size() ? mimes.get(pos) : "video/*");
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(i);
                 } catch (Exception e) {
-                    Toast.makeText(RecordingsActivity.this, "Oynatıcı bulunamadı", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(RecordingsActivity.this, I18n.t(RecordingsActivity.this, "Oynatıcı bulunamadı"), Toast.LENGTH_SHORT).show();
                 }
             }
         });

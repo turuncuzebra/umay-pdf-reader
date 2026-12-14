@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -233,6 +240,9 @@ class ExamCountdownService : Service() {
          * Kullanıcı kapattıysa servis durdurulur — çağrı güvenlidir.
          */
         fun refresh(ctx: Context) {
+            // v47 (0.9) — `play`: specialUse ön plan servisi YOK; kalan
+            // bildirim + tam alarm yolu kullanılır.
+            if (BuildConfig.PLAY_BUILD) return
             if (!enabled(ctx)) {
                 stop(ctx)
                 return
@@ -271,6 +281,7 @@ class ExamCountdownService : Service() {
 
         /** Yaklaşan sınav var mı (hızlı kontrol — servis israfı önler). */
         fun hasUpcomingExam(ctx: Context): Boolean {
+            if (BuildConfig.PLAY_BUILD) return false
             if (!enabled(ctx)) return false
             val now = System.currentTimeMillis()
             return try {

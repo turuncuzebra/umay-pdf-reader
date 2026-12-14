@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -65,7 +72,7 @@ class UmayWidgetProvider : AppWidgetProvider() {
     private fun nextClassText(ctx: Context): Pair<String, Int> {
         val slots = CourseStore.slotsOf(ctx)  // tüm program satırları
         if (slots.isEmpty()) return ctx.getString(R.string.widget_no_class) to
-            ctx.getColor(R.color.umay_text_dim)
+            R.color.umay_text_dim
 
         val now = Calendar.getInstance()
         val nowDay = (now.get(Calendar.DAY_OF_WEEK) + 5) % 7   // Pzt=0
@@ -87,14 +94,14 @@ class UmayWidgetProvider : AppWidgetProvider() {
             for (d in 1..7) {
                 val day = (nowDay + d) % 7
                 val c = candidates(day, -1).firstOrNull() ?: continue
-                val minsTodayLeft = 24 * 60 - nowMin
                 best = c
-                minutesLeft = minsTodayLeft + d * 24 * 60 + c.minuteOfDay
+                // v46 — gün fazlalığı: d gün sonra = (d-1) tam gün + bugünün kalanı
+                minutesLeft = DateMath.minutesUntil(nowMin, d, c.minuteOfDay)
                 break
             }
         }
         val s = best ?: return ctx.getString(R.string.widget_no_class) to
-            ctx.getColor(R.color.umay_text_dim)
+            R.color.umay_text_dim
 
         val hh = s.minuteOfDay / 60
         val mm = s.minuteOfDay % 60

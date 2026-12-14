@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -121,11 +128,17 @@ object Academy {
         return "%02d:%02d".format(Locale.US, m / 60, m % 60)
     }
 
-    /** Takvim günü sırası (DST'ten etkilenmez): yıl*1000 + yılın günü. */
-    private fun dayOrdinal(millis: Long): Long {
-        val c = Calendar.getInstance().apply { timeInMillis = millis }
-        return c.get(Calendar.YEAR) * 1000L + c.get(Calendar.DAY_OF_YEAR)
-    }
+    /**
+     * Takvim günü sırası (yerel gün numarası).
+     * v48 (ONARIM): eski formül `yıl*1000 + yılınGünü` yıl sınırını aşıyordu.
+     * Örnek: 4 Oca 2027 → 2027004, 14 Ara 2026 → 2026348, fark 656 gün
+     * çıkıyordu (doğrusu 21). Artık epoch gün sayısı kullanılıyor.
+     */
+    private fun dayOrdinal(millis: Long): Long =
+        java.time.Instant.ofEpochMilli(millis)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+            .toEpochDay()
 
     /**
      * Takvim günü farkı: `at` gününe kaç gün kaldı?

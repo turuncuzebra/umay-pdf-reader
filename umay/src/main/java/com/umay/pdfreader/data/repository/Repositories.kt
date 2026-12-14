@@ -1,5 +1,13 @@
 package com.umay.pdfreader.data.repository
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+import com.umay.pdfreader.*
+
 import com.umay.pdfreader.domain.repository.CacheBudgetRepository
 import com.umay.pdfreader.domain.repository.FocusRepository
 import com.umay.pdfreader.domain.repository.LibraryRepository

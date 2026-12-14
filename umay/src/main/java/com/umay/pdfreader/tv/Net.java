@@ -6,6 +6,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.TrafficStats;
 import android.os.Process;
+import com.umay.pdfreader.R;
 
 /** Mobil veri tespiti ve yayin basina internet kullanimi sayaci (uid bazli). */
 public class Net {
@@ -64,6 +65,71 @@ public class Net {
         long used = now - sessionStart;
         sessionStart = 0;
         return used > 0 ? used : 0;
+    }
+
+    /**
+     * Oynatıcı isteklerinde kullanılan başlıklar.
+     *
+     * Bazı yayıncı CDN'leri (ör. TV8/Daion) tarayıcı olmayan istemcilere canlı yayın yerine
+     * "dijital reklam kuşağı" klibini veriyor. Android'in varsayılan MediaPlayer UA'sı bu
+     * yüzden reklam karesinde takılı kalıyordu. Tarayıcı UA'sı + Accept başlığı ile gerçek
+     * canlı yayın geliyor; bu yüzden bütün oynatıcılar bu başlıkları kullanır.
+     */
+    public static final String PLAYER_UA =
+            "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "
+                    + "(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
+
+    /**
+     * 302/301 yönlendirmelerini kendisi takip eder ve son adresi döndürür.
+     * Bazı CDN'ler (ör. DYG/Kral Pop) jetonlu adrese yönlendiriyor; Android
+     * MediaPlayer bu zinciri çözemediği için kanal "açılamadı" görünüyordu.
+     */
+    /** Açık bir bağlantının gövdesini (en fazla maxBayt) metin olarak okur. */
+    public static String readText(java.net.HttpURLConnection c, int maxBayt) {
+        try {
+            java.io.InputStream in = c.getInputStream();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                if (out.size() >= maxBayt) break;
+            }
+            in.close();
+            return new String(out.toByteArray(), "UTF-8");
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static String follow(String url) {
+        if (url == null || !url.startsWith("http")) return url;
+        String cur = url;
+        try {
+            for (int i = 0; i < 4; i++) {
+                java.net.HttpURLConnection c =
+                        (java.net.HttpURLConnection) new java.net.URL(cur).openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(6000);
+                c.setRequestProperty("User-Agent", PLAYER_UA);
+                c.setRequestProperty("Accept", "*/*");
+                int code = c.getResponseCode();
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (code >= 300 && code < 400 && loc != null && loc.length() > 0) {
+                    cur = loc.startsWith("http") ? loc : new java.net.URL(new java.net.URL(cur), loc).toString();
+                } else break;
+            }
+        } catch (Exception ignored) { }
+        return cur;
+    }
+
+    public static java.util.Map<String, String> playerHeaders() {
+        java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+        h.put("User-Agent", PLAYER_UA);
+        h.put("Accept", "*/*");
+        return h;
     }
 
     public static String mb(long bytes) {

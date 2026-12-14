@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import com.umay.pdfreader.data.repository.CacheBudgetRepositoryImpl
 import com.umay.pdfreader.data.repository.FocusRepositoryImpl
 import org.junit.Assert.assertEquals

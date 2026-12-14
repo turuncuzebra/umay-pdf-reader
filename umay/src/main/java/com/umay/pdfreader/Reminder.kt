@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -282,7 +289,12 @@ object Reminder {
     /** Günün kontrolü: sınavlara/ödevlere kalan güne göre bildirim. */
     fun runDailyChecks(ctx: Context) {
         val now = System.currentTimeMillis()
-        val today = Academy.daysLeft(now, now)   // 0 — bugünün izi için
+        // v46 — gün damgası yyyyMMdd. Eskiden hep 0 yazıldığı için "günde bir"
+        // kilidi yalnız ilk gün çalışıyordu.
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        val today = cal.get(java.util.Calendar.YEAR) * 10000 +
+            (cal.get(java.util.Calendar.MONTH) + 1) * 100 +
+            cal.get(java.util.Calendar.DAY_OF_MONTH)
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         fun once(key: String): Boolean {

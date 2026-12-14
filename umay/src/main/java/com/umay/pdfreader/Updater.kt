@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -74,6 +81,12 @@ object Updater {
             if (!cached.exists() || cached.length() != target.length()) {
                 throw IOException("APK kopyalanamadı (${cached.length()} / ${target.length()} bayt)")
             }
+            // v46 — GÜVENLİK: paket adı + imza kurulu uygulamayla aynı olmalı.
+            signatureError(ctx, cached)?.let { err ->
+                try { cached.delete() } catch (_: Throwable) {}
+                Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
+                return false
+            }
             launchInstaller(ctx, cached)
             Toast.makeText(
                 ctx,
@@ -108,6 +121,11 @@ object Updater {
             if (!cached.exists() || cached.length() == 0L) {
                 throw IOException("Boş dosya")
             }
+            signatureError(ctx, cached)?.let { err ->
+                try { cached.delete() } catch (_: Throwable) {}
+                Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
+                return false
+            }
             launchInstaller(ctx, cached)
             true
         } catch (t: Throwable) {
@@ -136,6 +154,59 @@ object Updater {
         } catch (t: Throwable) {
             BookStore.logError(activity, "Updater.pickApk", t)
             Toast.makeText(activity, R.string.apk_pick_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /**
+     * v46 — APK DOĞRULAMA.
+     *  • Paket adı kurulu uygulamayla aynı mı?
+     *  • İmza sertifikası SHA-256 özeti kurulu imzayla eşleşiyor mu?
+     * Hata varsa kurulum açılmaz; kullanıcıya net mesaj döner.
+     */
+    private fun signatureError(ctx: Context, apk: File): String? {
+        return try {
+            val pm = ctx.packageManager
+            val flagCert = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            val archive = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                pm.getPackageArchiveInfo(
+                    apk.absolutePath,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(flagCert.toLong())
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageArchiveInfo(apk.absolutePath, flagCert)
+            } ?: return "APK okunamadı (bozuk dosya)"
+
+            if (archive.packageName != ctx.packageName) {
+                return "Bu APK başka bir uygulamaya ait (${archive.packageName})"
+            }
+            val newSigs = archive.signingInfo?.apkContentsSigners
+                ?: return "APK imzası okunamadı"
+            val installed = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                pm.getPackageInfo(
+                    ctx.packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(flagCert.toLong())
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(ctx.packageName, flagCert)
+            }
+            val oldSigs = installed.signingInfo?.apkContentsSigners
+                ?: return "Kurulu imza okunamadı"
+
+            fun sha(sig: android.content.pm.Signature): String =
+                java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(sig.toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+
+            val a = newSigs.map { sha(it) }.toSet()
+            val b = oldSigs.map { sha(it) }.toSet()
+            if (a.intersect(b).isEmpty()) {
+                "İmza uyuşmuyor — bu güncelleme güvenli değil, kurulmadı"
+            } else null
+        } catch (t: Throwable) {
+            BookStore.logError(ctx, "Updater.signature", t)
+            "APK doğrulanamadı: ${t.message ?: "?"}"
         }
     }
 

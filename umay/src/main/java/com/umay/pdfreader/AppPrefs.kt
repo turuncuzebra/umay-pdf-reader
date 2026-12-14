@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.Context
 
 /**
@@ -242,10 +249,12 @@ object AppPrefs {
 
     /** Sağlayıcıya göre kayıtlı anahtar (boş olabilir — kullanıcı girer). */
     fun apiKeyFor(ctx: Context, provider: String): String = when (provider) {
-        "openrouter" -> getString(ctx, KEY_API_KEY_OR)
-        "openai" -> getString(ctx, KEY_API_KEY_OA)
-        "custom" -> getString(ctx, KEY_API_KEY_CU)
-        else -> getString(ctx, KEY_API_KEY)
+        // v46 — anahtarlar Keystore ile şifreli ayrı dosyada; eski düz
+        // kayıt ilk okumada otomatik taşınır.
+        "openrouter" -> AiKeyStore.get(ctx, KEY_API_KEY_OR)
+        "openai" -> AiKeyStore.get(ctx, KEY_API_KEY_OA)
+        "custom" -> AiKeyStore.get(ctx, KEY_API_KEY_CU)
+        else -> AiKeyStore.get(ctx, KEY_API_KEY)
     }
 
     /** Sağlayıcıya göre kayıtlı model (boşsa önerilen varsayılan). */
@@ -257,12 +266,13 @@ object AppPrefs {
     }
 
     fun putApiKeyFor(ctx: Context, provider: String, value: String) {
-        when (provider) {
-            "openrouter" -> putString(ctx, KEY_API_KEY_OR, value)
-            "openai" -> putString(ctx, KEY_API_KEY_OA, value)
-            "custom" -> putString(ctx, KEY_API_KEY_CU, value)
-            else -> putString(ctx, KEY_API_KEY, value)
+        val name = when (provider) {
+            "openrouter" -> KEY_API_KEY_OR
+            "openai" -> KEY_API_KEY_OA
+            "custom" -> KEY_API_KEY_CU
+            else -> KEY_API_KEY
         }
+        AiKeyStore.put(ctx, name, value)
     }
 
     fun putModelFor(ctx: Context, provider: String, value: String) {

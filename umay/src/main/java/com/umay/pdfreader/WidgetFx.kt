@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -159,15 +166,10 @@ class WeatherFxView @JvmOverloads constructor(
             if (alpha < 2f) continue
             val bandWidth = w * 0.42f
             val cx = -bandWidth + (w + bandWidth * 2f) * cycle
-            paint.shader = LinearGradient(
-                cx - bandWidth / 2f, 0f, cx + bandWidth / 2f, h,
-                intArrayOf(
-                    Color.TRANSPARENT,
-                    Color.argb(alpha.toInt(), 255, 226, 140),
-                    Color.TRANSPARENT
-                ),
-                floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
-            )
+            // v47 (3.5) — her karede LinearGradient/intArray ÜRETİLMEZ;
+            // yumuşak kenar yerine tek renk + alfa kullanılır.
+            paint.shader = null
+            paint.color = Color.argb(alpha.toInt(), 255, 226, 140)
             canvas.save()
             canvas.rotate(-18f, w / 2f, h / 2f)
             canvas.drawRect(cx - bandWidth, -h, cx + bandWidth, h * 2f, paint)
@@ -258,6 +260,25 @@ class TvMiniView @JvmOverloads constructor(
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
+    // v47 (3.5) — onDraw içinde renk/gradient ÜRETİLMEZ; bir kez hazırlanır.
+    private val cSky1 = Color.parseColor("#1B2A5E")
+    private val cSky2 = Color.parseColor("#3B2A6E")
+    private val cSun = Color.parseColor("#FFCF5C")
+    private val cHill1 = Color.parseColor("#2E7D5B")
+    private val cHill2 = Color.parseColor("#3B9E72")
+    private val cBody = Color.parseColor("#FF8A3D")
+    private val cFace = Color.parseColor("#FFE0B2")
+    private val cEye = Color.parseColor("#2B1B12")
+    private val cScan = Color.argb(45, 255, 255, 255)
+    private var bg: LinearGradient? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        bg = LinearGradient(
+            0f, 0f, 0f, h.toFloat(), intArrayOf(cSky1, cSky2), null, Shader.TileMode.CLAMP
+        )
+    }
+
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 2600
         repeatCount = ValueAnimator.INFINITE
@@ -281,35 +302,34 @@ class TvMiniView @JvmOverloads constructor(
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        paint.shader = LinearGradient(0f, 0f, 0f, h,
-            intArrayOf(Color.parseColor("#1B2A5E"), Color.parseColor("#3B2A6E")), null, Shader.TileMode.CLAMP)
+        paint.shader = bg
         canvas.drawRoundRect(0f, 0f, w, h, 8f, 8f, paint)
         paint.shader = null
 
         // güneş
-        paint.color = Color.parseColor("#FFCF5C")
+        paint.color = cSun
         canvas.drawCircle(w * 0.78f, h * 0.28f, h * 0.13f, paint)
 
         // tepeler
-        paint.color = Color.parseColor("#2E7D5B")
+        paint.color = cHill1
         canvas.drawCircle(w * 0.2f, h * 1.05f, h * 0.55f, paint)
-        paint.color = Color.parseColor("#3B9E72")
+        paint.color = cHill2
         canvas.drawCircle(w * 0.75f, h * 1.1f, h * 0.5f, paint)
 
         // zıplayan karakter
         val jump = abs(sin(t * 2.4f)) * h * 0.16f
         val cx = w * (0.18f + 0.6f * ((t * 0.05f) % 1f))
         val cy = h * 0.82f - jump
-        paint.color = Color.parseColor("#FF8A3D")
+        paint.color = cBody
         canvas.drawCircle(cx, cy, h * 0.08f, paint)
-        paint.color = Color.parseColor("#FFE0B2")
+        paint.color = cFace
         canvas.drawCircle(cx, cy - h * 0.02f, h * 0.045f, paint)
-        paint.color = Color.parseColor("#2B1B12")
+        paint.color = cEye
         canvas.drawCircle(cx - h * 0.015f, cy - h * 0.025f, h * 0.008f, paint)
         canvas.drawCircle(cx + h * 0.015f, cy - h * 0.025f, h * 0.008f, paint)
 
         // tarama çizgisi
-        paint.color = Color.argb(45, 255, 255, 255)
+        paint.color = cScan
         val sy = (t * 40f) % h
         canvas.drawRect(0f, sy, w, sy + 2f, paint)
 
@@ -333,6 +353,19 @@ class RadioMiniView @JvmOverloads constructor(
     private var t = 0f
     private val bars = 7
     private val notes = ArrayList<FloatArray>()  // x, y, hız
+    // v47 (3.5) — renk/gradient onDraw içinde üretilmez.
+    private val cBarA = Color.parseColor("#FFB347")
+    private val cBarB = Color.parseColor("#C084FC")
+    private val cBg1 = Color.parseColor("#3A1E5C")
+    private val cBg2 = Color.parseColor("#1A1233")
+    private var bg: LinearGradient? = null
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        bg = LinearGradient(
+            0f, 0f, 0f, h.toFloat(), intArrayOf(cBg1, cBg2), null, Shader.TileMode.CLAMP
+        )
+    }
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 1400
@@ -358,8 +391,7 @@ class RadioMiniView @JvmOverloads constructor(
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        paint.shader = LinearGradient(0f, 0f, 0f, h,
-            intArrayOf(Color.parseColor("#3A1E5C"), Color.parseColor("#1A1233")), null, Shader.TileMode.CLAMP)
+        paint.shader = bg
         canvas.drawRoundRect(0f, 0f, w, h, 8f, 8f, paint)
         paint.shader = null
 
@@ -367,7 +399,7 @@ class RadioMiniView @JvmOverloads constructor(
         for (i in 0 until bars) {
             val amp = (0.35f + 0.65f * abs(sin(t * (1f + i * 0.17f) + i))) * h * 0.55f
             val x = w * 0.1f + i * (bw * 1.6f)
-            paint.color = Color.parseColor(if (i % 3 == 0) "#FFB347" else "#C084FC")
+            paint.color = if (i % 3 == 0) cBarA else cBarB
             canvas.drawRoundRect(x, h - amp, x + bw, h - 2f, bw / 2f, bw / 2f, paint)
         }
 

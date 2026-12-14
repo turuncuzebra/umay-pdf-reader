@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -600,7 +607,7 @@ class ReadService : Service() {
         mainHandler.removeCallbacks(statsTickRunnable)
     }
 
-    private fun pauseInternal() {
+    private fun pauseInternal(abandonFocus: Boolean = true) {
         if (!playing && !notificationShown) {
             // yine de kaydet
         }
@@ -625,7 +632,8 @@ class ReadService : Service() {
             )
         } catch (_: Throwable) { }
         stopStatsTick()   // v12: istatistik sayacını durdur
-        abandonAudioFocus()   // v8: odak bırakılsın (müzik vb. geri gelebilsin)
+        // v46 — geçici odak kaybında odak BIRAKILMAZ; GAIN gelince okuma sürer.
+        if (abandonFocus) abandonAudioFocus()
         speakJob?.cancel()
         speakJob = null
         tts?.stop()
@@ -1038,7 +1046,8 @@ class ReadService : Service() {
                                 if (playing) {
                                     pausedByTransientFocusLoss = true
                                     emitInfo("Ses odağı kısa süreliğine kayboldu — duraklatıldı, geri gelince devam edecek.")
-                                    pauseInternal()   // odağı BIRAKMA → GAIN'de otomatik devam
+                                    // odağı BIRAKMA → GAIN'de otomatik devam
+                                    pauseInternal(abandonFocus = false)
                                 }
                             }
 

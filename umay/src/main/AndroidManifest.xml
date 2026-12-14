@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- v48 — TV/radyo kartı YENİ UMAY Multi TV uygulamasını açar.
+         Android 11+ paket görünürlüğü için bu paketi tanıtıyoruz. -->
+    <queries>
+        <package android:name="com.cengiz.canlitv" />
+    </queries>
+
     <!-- Çevrimiçi sohbet (opsiyonel API) + model indirme -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -13,6 +19,8 @@
     <!-- SDK 36: seslendirme servisi iki tipte de tanımlı (mediaPlayback = okuma,
          specialUse = AI özet/tek seferlik seslendirme özel kullanımı) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- v46 — ders ses kaydı: ekran kapansa da sürsün (FGS type=microphone) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Ders/sınav hatırlatıcıları (ADIM 3/4) -->
@@ -86,22 +94,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- v6 (Aşama 6.3) — App Links (autoVerify): umaypdfreader.app/b/<kitapId>
-                 NOT: yayında alan adının /.well-known/assetlinks.json dosyası
-                 SHA-256 imzanı içermelidir (Google Play App Signing). -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="umaypdfreader.app"
-                    android:pathPrefix="/b" />
-                <data
-                    android:scheme="https"
-                    android:host="www.umaypdfreader.app"
-                    android:pathPrefix="/b" />
-            </intent-filter>
+            <!-- v47 (0.11) — APP LINKS KALDIRILDI: `umaypdfreader.app` alan adının
+                 sahibi değiliz; `autoVerify` doğrulanamayan filtre Play'de hata verir.
+                 Alan adı alınıp assetlinks.json yayınlanınca geri eklenecek. -->
 
             <!-- v6 — Özel şema (yedek): umay://book/<kitapId> -->
             <intent-filter>
@@ -164,7 +159,7 @@
 
         <!-- v13 (T9c) — Şifreli gizli kasa (PIN + biyometrik) -->
         <activity
-            android:name=".SecureVaultActivity"
+            android:name=".vault.SecureVaultActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -175,7 +170,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ChatActivity"
+            android:name=".ai.ChatActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
@@ -214,13 +209,13 @@
         <!-- v5.18 - Namaz vakitleri: sehir, uyari araliklari, bugunun vakitleri -->
         <!-- v5.19 - MGM hava durumu: anlik olcum + 5 gunluk tahmin -->
         <activity
-            android:name=".WeatherActivity"
+            android:name=".weather.WeatherActivity"
             android:exported="false"
             android:label="@string/weather_title"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".PrayerActivity"
+            android:name=".prayer.PrayerActivity"
             android:exported="false"
             android:label="@string/prayer_title"
             android:screenOrientation="portrait" />
@@ -239,7 +234,7 @@
 
         <!-- v40 — Raf detay sayfası (rafa dokununca açılır) -->
         <activity
-            android:name=".ShelfDetailActivity"
+            android:name=".shelf.ShelfDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -270,7 +265,7 @@
 
         <!-- v5.4 (ONARIM) — Transkript & AGNO hesaplayıcı (aynı eksiklik). -->
         <activity
-            android:name=".TranscriptActivity"
+            android:name=".tts.TranscriptActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -342,10 +337,49 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/appwidget_info" />
         </receiver>
-        <receiver android:name=".PrayerAlertReceiver" android:exported="false" />
+        <receiver android:name=".prayer.PrayerAlertReceiver" android:exported="false" />
 
 
         <!-- v5.19 — UMAY Multi TV: canlı TV + radyo (305 kanal, 3'lü/4'lü izleme) -->
+        <activity
+            android:name=".tv.AboutActivity"
+            android:exported="false"
+            android:label="Program tanıtımı"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".tv.SettingsActivity"
+            android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <activity
+            android:name=".tv.CountryActivity"
+            android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <receiver
+            android:name=".tv.UmayWidget"
+            android:exported="false"
+            android:label="UMAY Multi TV">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".tv.PipReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".tv.UmayWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
         <activity
             android:name=".tv.MainActivity"
             android:exported="false"
@@ -397,6 +431,12 @@
             android:name=".tv.AudioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- v46 — ses kaydı ön plan servisi (mikrofon) -->
+        <service
+            android:name=".MicRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
     </application>
 

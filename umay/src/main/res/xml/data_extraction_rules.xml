@@ -8,11 +8,15 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="umay_vault.xml" />
+    <exclude domain="sharedpref" path="umay_auth.xml" />
+    <exclude domain="sharedpref" path="umay_ai_keys.xml" />
         <exclude domain="file" path="vault" />
         <exclude domain="file" path="vault_view" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="umay_vault.xml" />
+    <exclude domain="sharedpref" path="umay_auth.xml" />
+    <exclude domain="sharedpref" path="umay_ai_keys.xml" />
         <exclude domain="file" path="vault" />
         <exclude domain="file" path="vault_view" />
     </device-transfer>

@@ -3,7 +3,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android") version "1.9.10"
+    id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
 }
@@ -57,6 +57,20 @@ android {
         }
     }
 
+    // v47 — PAKET C: mağaza (play) ve kişisel (github) sürüm ayrımı.
+    // Kişisel tohum verisi yalnız `github` kaynak setinde durur.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_BUILD", "true")
+        }
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_BUILD", "false")
+        }
+    }
+
     signingConfigs {
         create("release") {
             val props = Properties()
@@ -84,9 +98,24 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             val rel = signingConfigs.getByName("release")
-            signingConfig = if (rel.storeFile?.exists() == true &&
-                !rel.storePassword.isNullOrEmpty()
-            ) rel else signingConfigs.getByName("debug")
+            // v47 (0.9b) — RELEASE İMZASI ZORUNLU: keystore yoksa debug
+            // anahtarıyla "release" üretilmez. Hata YALNIZ release derlemesinde
+            // verilir; debug/test kapısı çalışmaya devam eder.
+            val wantsRelease = gradle.startParameter.taskRequests.any { req ->
+                req.args.any { a ->
+                    a.contains("assemble", true) && a.contains("Release", true)
+                }
+            }
+            val missing = rel.storeFile?.exists() != true ||
+                rel.storePassword.isNullOrEmpty()
+            if (wantsRelease && missing) {
+                throw GradleException(
+                    "Release keystore bulunamadı. GUNCELLEME_ANAHTARLARI/umay-release.jks " +
+                        "veya UMAY_STORE_FILE / UMAY_STORE_PASS tanımla. " +
+                        "Debug anahtarıyla yayın APK'sı üretilmez."
+                )
+            }
+            signingConfig = if (missing) signingConfigs.getByName("debug") else rel
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -158,7 +187,12 @@ tasks.withType<Test>().configureEach {
         var n = 0
         classpath = files((listOf(testClasses.get().asFile) + classpath.files).map { f ->
             if (f.path.all { it.code < 128 }) f else {
-                val dest = File(mirror, "cp${n++}_" + f.name)
+                // v47 — flavor'lar eklendi: aynı ada sahip ama farklı variant
+                // (playDebug/githubDebug) sınıfları aynı kopyaya yazılınca
+                // NoSuchMethodError ($umay_githubDebug) çıkıyordu. Yolun özeti
+                // adın içine katılarak ayrı klasör kullanılır.
+                val hash = Integer.toHexString(f.absolutePath.hashCode())
+                val dest = File(mirror, "cp${n++}_${hash}_" + f.name)
                 runCatching {
                     if (f.isDirectory) {
                         dest.deleteRecursively()
@@ -212,12 +246,8 @@ dependencies {
     // ── OkHttp (Network) ──
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    // ── Retrofit + Gson (API) ──
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-
-    // ── Gson ──
-    implementation("com.google.code.gson:gson:2.10.1")
+    // v47 (5.1) — Retrofit + Gson KALDIRILDI: kodda hiç kullanılmıyor
+    // (ağ katmanı OkHttp; JSON `org.json`). APK boyutu ve metot sayısı düşer.
 
     // ── Test ──
     testImplementation("junit:junit:4.13.2")
@@ -231,6 +261,11 @@ dependencies {
 
     // ── AdMob ──
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+
+    // v48 — TV portu: yeni UMAY Multi TV (10.76) ExoPlayer/media3 kullanıyor
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
 
     // ── Play Core ──
     implementation("com.google.android.play:review-ktx:2.0.2")

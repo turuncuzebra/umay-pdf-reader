@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -114,11 +121,7 @@ class ProfileActivity : AppCompatActivity() {
             paintSession()
         }
 
-        /** Yerel hesap için SHA-256 özet (yalnız bu cihazda saklanır). */
-        fun sha(s: String): String =
-            java.security.MessageDigest.getInstance("SHA-256")
-                .digest(s.toByteArray())
-                .joinToString("") { "%02x".format(it) }
+        // v46 — parola özeti `AuthStore` içinde: PBKDF2 + hesap başına tuz.
 
         fun doAuth(register: Boolean) {
             val email = emailInput.text.toString().trim().lowercase()
@@ -132,19 +135,12 @@ class ProfileActivity : AppCompatActivity() {
                 return
             }
             try {
-                val raw = AppPrefs.getString(this, AppPrefs.KEY_AUTH_ACCOUNTS).orEmpty()
-                val accounts = if (raw.isBlank()) org.json.JSONObject()
-                else org.json.JSONObject(raw)
-                val digest = sha("umay|$email|$pass")
                 if (register) {
-                    // Aynı e-posta varsa şifre güncellenir (yerel hesap)
-                    accounts.put(email, digest)
-                    AppPrefs.putString(this, AppPrefs.KEY_AUTH_ACCOUNTS, accounts.toString())
+                    AuthStore.register(this, email, pass)
                     startSession("email", email)
                     Toast.makeText(this, R.string.auth_register_ok, Toast.LENGTH_SHORT).show()
                 } else {
-                    val stored = accounts.optString(email, "")
-                    if (stored.isEmpty() || stored != digest) {
+                    if (!AuthStore.verify(this, email, pass)) {
                         Toast.makeText(this, R.string.auth_bad_credentials, Toast.LENGTH_SHORT).show()
                         return
                     }
@@ -194,14 +190,20 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         findViewById<TextView>(R.id.btnSaveProfile).setOnClickListener {
+            // v48 (KART-01/P2) — boş ad kaydedilmez; ana sayfada boş isim görünmesin.
+            val typedName = name.text.toString().trim()
+            if (typedName.isEmpty()) {
+                Toast.makeText(this, R.string.profile_name_required, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             try {
                 val o = JSONObject()
-                o.put("name", name.text.toString().trim())
+                o.put("name", typedName)
                 o.put("university", uni.text.toString().trim())
                 o.put("department", dept.text.toString().trim())
                 o.put("class", classSpin.selectedItem?.toString() ?: "")
                 AppPrefs.putString(this, AppPrefs.KEY_PROFILE, o.toString())
-                Toast.makeText(this, "Profil kaydedildi ✓", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
                 finish()
             } catch (t: Throwable) {
                 BookStore.logError(this, "saveProfile", t)

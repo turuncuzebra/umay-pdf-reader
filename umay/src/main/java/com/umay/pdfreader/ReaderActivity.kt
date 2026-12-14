@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -243,8 +250,8 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
     }
 
     override fun onDestroy() {
-        // v34 — ekran kapanırken kayıt açık kalmasın (dosya bozulmasın)
-        try { if (recorder != null) stopRecording(false) } catch (_: Throwable) { }
+        // v46 — kayıt ön plan servisinde; ekran kapanınca SÜRER.
+        recordHandler.removeCallbacks(recordTick)
         // v39 — belge görünümü WebView'i serbest bırak
         try { binding.docWeb.loadUrl("about:blank"); binding.docWeb.destroy() } catch (_: Throwable) { }
         aiScope.cancel()
@@ -688,12 +695,11 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
     // Kullanıcı isteği: okuma ekranında "AR" kayıt düğmesi. Mikrofon izni
     // yalnız düğmeye basıldığında istenir; kayıt filesDir/audio altına yazılır
     // ve istenirse dersin 🎧 SES KAYITLARI rafına eklenir.
-    private var recorder: android.media.MediaRecorder? = null
     private var recordFile: java.io.File? = null
     private var recordStartedAt = 0L
     private val recordTick = object : Runnable {
         override fun run() {
-            if (recorder == null) return
+            if (!MicRecordingService.recording) return
             updateRecordLabel()
             recordHandler.postDelayed(this, 1000L)
         }
@@ -710,7 +716,7 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
         }
 
     private fun toggleRecording() {
-        if (recorder != null) stopRecording(true) else ensureMicAndRecord()
+        if (MicRecordingService.recording) stopRecording(true) else ensureMicAndRecord()
     }
 
     private fun ensureMicAndRecord() {
@@ -726,21 +732,11 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
             val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US)
                 .format(java.util.Date())
             val f = java.io.File(dir, "kayit_$stamp.m4a")
-            val r = if (android.os.Build.VERSION.SDK_INT >= 31) {
-                android.media.MediaRecorder(this)
-            } else {
-                @Suppress("DEPRECATION")
-                android.media.MediaRecorder()
+            // v46 — kayıt ön plan servisinde (ekran kapanınca sürer).
+            if (!MicRecordingService.start(this, f)) {
+                Toast.makeText(this, "Kayıt başlatılamadı", Toast.LENGTH_LONG).show()
+                return
             }
-            r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
-            r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
-            r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
-            r.setAudioEncodingBitRate(96_000)
-            r.setAudioSamplingRate(44_100)
-            r.setOutputFile(f.absolutePath)
-            r.prepare()
-            r.start()
-            recorder = r
             recordFile = f
             recordStartedAt = android.os.SystemClock.uptimeMillis()
             recordHandler.post(recordTick)
@@ -748,8 +744,6 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
             Toast.makeText(this, "Kayıt başladı — bitirmek için tekrar dokun", Toast.LENGTH_SHORT).show()
         } catch (t: Throwable) {
             BookStore.logError(this, "startRecording", t)
-            try { recorder?.release() } catch (_: Throwable) { }
-            recorder = null
             recordFile = null
             updateRecordLabel()
             Toast.makeText(this, "Kayıt başlatılamadı", Toast.LENGTH_LONG).show()
@@ -757,12 +751,11 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
     }
 
     private fun stopRecording(askWhere: Boolean) {
-        val r = recorder ?: return
-        recorder = null
+        if (!MicRecordingService.recording && recordFile == null) return
         recordHandler.removeCallbacks(recordTick)
-        try { r.stop() } catch (_: Throwable) { }
-        try { r.release() } catch (_: Throwable) { }
-        val f = recordFile
+        MicRecordingService.stopNow()
+        // v46 — ekran yeniden açıldıysa dosya serviste durur; onu kullan.
+        val f = recordFile ?: MicRecordingService.currentFile
         recordFile = null
         updateRecordLabel()
         if (f == null || !f.exists() || f.length() < 1024L) {
@@ -797,8 +790,7 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
     }
 
     private fun updateRecordLabel() {
-        val r = recorder
-        binding.btnRecord.text = if (r == null) {
+        binding.btnRecord.text = if (!MicRecordingService.recording) {
             getString(R.string.ses_kaydi_baslat)
         } else {
             val s = ((android.os.SystemClock.uptimeMillis() - recordStartedAt) / 1000L)
@@ -934,14 +926,18 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
 
         // v5.12 — Arapça sayfa OCR modu (meal / tefsir). Kitap başına saklanır.
         applyOcrUi(AppPrefs.ocrRead(this, bookId))
-        binding.btnOcr.setOnClickListener { toggleArabicOcr() }
+        binding.btnOcr.setOnClickListener {
+            AiConsent.ensure(this) { toggleArabicOcr() }
+        }
 
         binding.btnChat.setOnClickListener {
             openChatWithPage()
         }
 
         // ── ADIM 3: Yapay zekâ sayfa özeti paneli ──────────
-        binding.btnSummary.setOnClickListener { toggleSummaryPanel() }
+        binding.btnSummary.setOnClickListener {
+            AiConsent.ensure(this) { toggleSummaryPanel() }
+        }
         binding.btnSummaryClose.setOnClickListener { closeSummary() }
         binding.btnSummaryListen.setOnClickListener { listenSummary() }
         binding.btnSummaryChat.setOnClickListener { openChatWithPage() }
@@ -967,12 +963,14 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
             if (pageText.isBlank()) {
                 Toast.makeText(this, R.string.flashcard_no_text, Toast.LENGTH_SHORT).show()
             } else {
-                startActivity(
-                    Intent(this, FlashcardActivity::class.java).apply {
-                        putExtra(FlashcardActivity.EXTRA_PAGE_TEXT, pageText)
-                        putExtra(FlashcardActivity.EXTRA_PAGE_NO, displayedPage + 1)
-                    }
-                )
+                AiConsent.ensure(this) {
+                    startActivity(
+                        Intent(this, FlashcardActivity::class.java).apply {
+                            putExtra(FlashcardActivity.EXTRA_PAGE_TEXT, pageText)
+                            putExtra(FlashcardActivity.EXTRA_PAGE_NO, displayedPage + 1)
+                        }
+                    )
+                }
             }
         }
         // 📌 Yer imi paneli: sayfa işaretleyici + not
@@ -1147,6 +1145,30 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
      * ses tonuyla değil orijinal dille okumaya devam eder (boşluk olmaz).
      */
     private fun warmTranslateModel() {
+        // v47 (3.11) — İLK İNDİRME UYARISI: ~35 MB. Model yoksa sorulur.
+        aiScope.launch {
+            val ready = try { TrTranslator.isModelDownloaded() } catch (_: Throwable) { false }
+            if (!ready && !translatePromptShown) {
+                translatePromptShown = true
+                AlertDialog.Builder(this@ReaderActivity)
+                    .setTitle("Çeviri modeli (~35 MB)")
+                    .setMessage(
+                        "Çevrimdışı çeviri için model bir kez indirilir. " +
+                            "Mobil veride indirmek istemiyorsan Wi-Fi'yi seç."
+                    )
+                    .setPositiveButton("Wi-Fi'de indir") { _, _ -> downloadTranslateModel() }
+                    .setNeutralButton("Mobil veride indir") { _, _ -> downloadTranslateModel() }
+                    .setNegativeButton("Şimdi değil", null)
+                    .show()
+                return@launch
+            }
+            downloadTranslateModel()
+        }
+    }
+
+    private var translatePromptShown = false
+
+    private fun downloadTranslateModel() {
         aiScope.launch {
             val ok = try {
                 TrTranslator.ensureModel()

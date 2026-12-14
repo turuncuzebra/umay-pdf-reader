@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -50,6 +57,8 @@ class FlashcardActivity : AppCompatActivity() {
         }
 
         showLoading()
+        // v46 — 1.16: onay yoksa diyalog açılır; reddedilirse üretim başlamaz.
+        fun generateNow() {
         FlashcardManager.generate(this, pageText, pageNo) { result ->
             result.fold(
                 onSuccess = { list ->
@@ -63,6 +72,15 @@ class FlashcardActivity : AppCompatActivity() {
                 }
             )
         }
+        }
+        // Onay yoksa diyalog açılır; reddedilirse hata ekranı nazik mesaj gösterir.
+        if (!AiConsent.isGranted(this)) {
+            AiConsent.ensure(this, {
+                showError("AI onayı verilmedi. Kartlar için Ayarlar → AI onayını aç.")
+            }) { generateNow() }
+            return
+        }
+        generateNow()
     }
 
     private fun showLoading() {

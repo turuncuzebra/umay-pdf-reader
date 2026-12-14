@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
@@ -124,7 +131,17 @@ class CampusActivity : AppCompatActivity() {
                 } catch (_: Throwable) { }
                 next()
             }
+            web.settings.allowFileAccess = false
+            web.settings.allowContentAccess = false
             web.webViewClient = object : WebViewClient() {
+                // v47 (4.1) — ALAN ADI KİLİDİ: yalnız okul sitesi yüklenir.
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?, req: android.webkit.WebResourceRequest?
+                ): Boolean {
+                    val host = req?.url?.host ?: return true
+                    return !(host == "rumeli.edu.tr" || host.endsWith(".rumeli.edu.tr"))
+                }
+
                 override fun onPageFinished(view: WebView?, u: String?) {
                     view?.evaluateJavascript(
                         "(function(){return document.documentElement.outerHTML;})()"

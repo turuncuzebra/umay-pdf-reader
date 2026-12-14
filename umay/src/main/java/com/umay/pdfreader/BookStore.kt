@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -222,6 +229,7 @@ object BookStore {
      * v36.9 — ONARIM: yeniden üretilen PDF'in sayfa sayısı değişmişse kaydı
      * güncelle (kitap id'si ve okuma geçmişi korunur).
      */
+    @Synchronized
     fun updatePageCount(ctx: Context, id: String, pageCount: Int) {
         if (pageCount <= 0) return
         try {
@@ -236,7 +244,27 @@ object BookStore {
         }
     }
 
+    /**
+     * v46 — YAZMA YARIŞI: kitaplık okuma-değiştirme-yazma bölgeleri aynı
+     * kilitle serileştirilir. Eskiden eşzamanlı içe aktarma + silme
+     * birbirinin listesini eziyordu.
+     */
+    private val bookLock = Any()
+
     /** Kitaplığı kaydeder: SQLite ana kayıt, `books.json` yedek aynası. */
+    /**
+     * v46 — TEK YAZAR: ekleme de kilitli. Eskiden `importPdf`/`importImages`
+     * `loadBooks() → add() → saveBooks()` yapıyordu; eşzamanlı silme bu
+     * kaydı ezebiliyordu.
+     */
+    @Synchronized
+    private fun addBook(ctx: Context, book: Book) {
+        val list = loadBooks(ctx).toMutableList()
+        list.add(book)
+        saveBooks(ctx, list)
+    }
+
+    @Synchronized
     private fun saveBooks(ctx: Context, books: List<Book>) {
         cache = books
         try {
@@ -296,6 +324,7 @@ object BookStore {
      * v42 — KİTAP ADINI DEĞİŞTİR (kopya eklerken "farklı ad ver" için).
      * Dosya adı değişmez; yalnız kütüphane kaydı (görünen ad) güncellenir.
      */
+    @Synchronized
     fun renameBook(ctx: Context, id: String, newTitle: String): Boolean {
         return try {
             val name = newTitle.trim()
@@ -455,9 +484,7 @@ object BookStore {
                     val pages = TextPager.paginate(paragraphs)
                     pages.forEachIndexed { i, text -> pageFile(ctx, id, i).writeText(text) }
                     val docBook = Book(id, name, pages.size, System.currentTimeMillis())
-                    val docBooks = loadBooks(ctx).toMutableList()
-                    docBooks.add(docBook)
-                    saveBooks(ctx, docBooks)
+                    addBook(ctx, docBook)
                     if (srcKey != null) rememberSourceKey(ctx, srcKey, id)
                     try { CourseStore.autoLinkByTitle(ctx, docBook) } catch (_: Throwable) {}
                     placeOnShelf(ctx, docBook)
@@ -538,7 +565,15 @@ object BookStore {
                         )
                     }
                     dest.delete()
-                    converted.renameTo(dest)
+                    // v46 — rename sonucu kontrol ediliyor; önceden başarısız
+                    // olursa kaynak PDF kayboluyordu (kitap açılmıyordu).
+                    if (!converted.renameTo(dest)) {
+                        converted.copyTo(dest, overwrite = true)
+                        converted.delete()
+                    }
+                    require(dest.exists() && dest.length() > 0L) {
+                        "Dosya PDF'e çevrilemedi"
+                    }
                     require(n > 0) { "Dosya PDF'e çevrilemedi" }
                     convertedDoc = true
                     n
@@ -556,9 +591,7 @@ object BookStore {
                 }
 
                 val book = Book(id, name, pageCount, System.currentTimeMillis())
-                val books = loadBooks(ctx).toMutableList()
-                books.add(book)
-                saveBooks(ctx, books)
+                addBook(ctx, book)
 
                 // v37 — GRAFİK UYARISI: DOCX/PPTX yalnızca METNE çevrilir;
                 // şekil/grafik/tablo düzeni korunmaz. Kullanıcı bunu bilmeli,
@@ -720,9 +753,7 @@ object BookStore {
                 val title = if (skipped == 0) "Fotoğraflar ($pageCount sayfa)"
                 else "Fotoğraflar ($pageCount sayfa • $skipped resim atlandı)"
                 val book = Book(id, title, pageCount, System.currentTimeMillis())
-                val books = loadBooks(ctx).toMutableList()
-                books.add(book)
-                saveBooks(ctx, books)
+                addBook(ctx, book)
 
                 ensureCover(ctx, id)   // kitaplıkta kapak görünsün
                 ensureExtracting(ctx, id)
@@ -918,12 +949,13 @@ object BookStore {
 
         // EXIF yönü (fotoğraf makinesi döndürmesi)
         return try {
-            val stream = ctx.contentResolver.openInputStream(uri) ?: return decoded
-            val exif = androidx.exifinterface.media.ExifInterface(stream)
-            val orientation = exif.getAttributeInt(
-                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
-            )
+            // v46 — akış `use` ile kapatılıyor; eskiden açık kalıyordu.
+            val orientation = ctx.contentResolver.openInputStream(uri)?.use { stream ->
+                androidx.exifinterface.media.ExifInterface(stream).getAttributeInt(
+                    androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
+                    androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
+                )
+            } ?: return decoded
             val rotation = when (orientation) {
                 androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
                 androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
@@ -944,6 +976,7 @@ object BookStore {
         }
     }
 
+    @Synchronized
     fun deleteBook(ctx: Context, id: String) {
         val current = loadBooks(ctx)
         // v17 (ONARIM): Kitaplık OKUNAMADIYSA (boş döndüyse) indeksi boş

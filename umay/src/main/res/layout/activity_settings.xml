@@ -545,6 +545,28 @@
                 android:text="@string/dedup_satir" />
         </LinearLayout>
 
+        <!-- ══════════ ANA SAYFA GÖRÜNÜMÜ (v48) ══════════ -->
+        <TextView
+            style="@style/SettingsSection"
+            android:text="@string/sec_ana_sayfa" />
+
+        <LinearLayout style="@style/SettingsCard">
+
+            <TextView
+                android:id="@+id/rowHomeCards"
+                style="@style/SettingsRow"
+                android:text="@string/ana_sayfa_kartlari" />
+
+            <TextView
+                style="@style/SettingsHint"
+                android:text="@string/ana_sayfa_kartlari_ipucu" />
+
+            <TextView
+                android:id="@+id/rowHomeReset"
+                style="@style/SettingsRow"
+                android:text="@string/ana_sayfa_sifirla" />
+        </LinearLayout>
+
         <!-- ══════════ 6. HAKKINDA & GÜNCELLEME ══════════ -->
         <TextView
             style="@style/SettingsSection"

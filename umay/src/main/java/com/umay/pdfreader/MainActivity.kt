@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
@@ -35,9 +42,12 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     private var weatherAttemptAt = 0L
 
     private lateinit var binding: ActivityMainBinding
+    // v48 — kart sürükleme dinleyicileri bir kez bağlanır
+    private var homeDragReady = false
     /** v6 — deep link tek seferlik işlensin. */
     private var deepLinkHandled = false
     private var books: List<Book> = emptyList()
+    private var filterRunnable: Runnable? = null
 
     /** v5.6 — "EN SON OKUNAN" kartında gezilen kitaplar (en yeni → eski). */
     private var heroBooks: List<Book> = emptyList()
@@ -126,10 +136,11 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         try { binding.weatherFx.alpha = 0.62f } catch (_: Throwable) {}
-        // v5.22 — raf kürasyonu + proje ödevleri + Tübitak dokümanı (tek sefer)
-        try { ShelfCurator.runOnce(this) } catch (_: Throwable) {}
-        try { ProjectSeed.applyOnce(this) } catch (_: Throwable) {}
-        try { TubitakDoc.ensureImported(this) } catch (_: Throwable) {}
+        // v46 — TOHUM YARIŞI: raf kürasyonu, proje ve Tübitak tohumları artık
+        // UmayApp'teki TEK sıralı arka plan zincirinde çalışır.
+        // v46 — AI VERİ ONAYI: ilk açılışta bir kez sorulur; onay yoksa
+        // ApiClient hiçbir istek göndermez.
+        try { AiConsent.ensure(this) {} } catch (_: Throwable) {}
         EdgeToEdge.apply(this, binding.root)  // SDK 36 edge-to-edge
         // v40 — ANA SAYFA SIRASI: "İlk sırada dinlenen kitap, onun altında
         // dersler kısmı." Bu sıra artık XML'de (activity_main.xml): Derslerim
@@ -430,21 +441,22 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             }
         }
 
-        // v5.20 - TV widget kutuları
-        binding.tvHeader.setOnClickListener { openTvScreen(com.umay.pdfreader.tv.MainActivity::class.java) }
-        binding.tvTileLive.setOnClickListener { openTvScreen(com.umay.pdfreader.tv.MainActivity::class.java) }
-        binding.tvTileRadio.setOnClickListener { openTvScreen(com.umay.pdfreader.tv.RadioActivity::class.java) }
-        binding.tvTileMulti.setOnClickListener { openTvScreen(com.umay.pdfreader.tv.MultiActivity::class.java) }
-        binding.tvTileRecords.setOnClickListener { openTvScreen(com.umay.pdfreader.tv.RecordingsActivity::class.java) }
+        // v48 (ONARIM) — TV/radyo kartları YENİ UMAY MULTI TV uygulamasını açar
+        // (paket: com.cengiz.canlitv, sürüm 10.76). Uygulama yoksa yerleşik ekran.
+        binding.tvHeader.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
+        binding.tvTileLive.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
+        binding.tvTileRadio.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RadioActivity::class.java) }
+        binding.tvTileMulti.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MultiActivity::class.java) }
+        binding.tvTileRecords.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RecordingsActivity::class.java) }
         renderWeatherCard()
 
         // v5.19 - UMAY MULTI TV: canli TV + radyo penceresi
-        binding.tvCard.setOnClickListener {
-            try {
-                startActivity(Intent(this, com.umay.pdfreader.tv.MainActivity::class.java))
-            } catch (t: Throwable) {
-                BookStore.logError(this, "tvCard", t)
-            }
+        // v47 — PAKET C: `play` sürümünde TV modülü manifestten çıkarılır.
+        // Kart gizlenir; tıklama hiç bağlanmaz (ActivityNotFound riski yok).
+        if (BuildConfig.PLAY_BUILD) {
+            binding.tvCard.visibility = android.view.View.GONE
+        } else binding.tvCard.setOnClickListener {
+            openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java)
         }
 
         renderCompetitionShelf()
@@ -453,11 +465,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         try { CampusWorker.cancel(this) } catch (_: Throwable) { }
         // v43.2 — Okul sitesi düz HTTP'yi 403 ile engelliyor; kontrol görünmez
         // WebView ile yapılır (20 dk sınırlı, açılışta sessiz).
-        try {
-            CampusFeed.checkWithWebView(this, notify = true) { fresh ->
-                if (fresh > 0) updateCampusBadge()
-            }
-        } catch (_: Throwable) { }
+        // v47 (3.12) — BELLEK: açılışta WebView KURULMAZ (467 MB PSS'in ana
+        // kaynağıydı). Kontrol yalnız Kampüs ekranı açılınca yapılır.
         updateCampusBadge()
 
         // v44 — Aynı dersin yinelenen kayıtları (ör. "Tubitak_2209_A" ile
@@ -467,7 +476,10 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         } catch (_: Throwable) { }
 
         // v13 (T8) — Tüm cihazı tara (SD kart dahil)
-        binding.btnDeepScan.setOnClickListener {
+        // v47 (0.4) — `play`: tüm dosya izni istenmez, derin tarama gizlenir.
+        if (BuildConfig.PLAY_BUILD) {
+            binding.btnDeepScan.visibility = android.view.View.GONE
+        } else binding.btnDeepScan.setOnClickListener {
             try {
                 startActivity(Intent(this, DeepDocumentPickerActivity::class.java))
             } catch (t: Throwable) {
@@ -529,7 +541,13 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         binding.searchInput.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) = applyFilter()
+            // v47 (3.10) — her tuşta raf yeniden kurulmaz; 220 ms beklenir.
+            override fun afterTextChanged(s: android.text.Editable?) {
+                filterRunnable?.let { binding.root.removeCallbacks(it) }
+                val r = Runnable { applyFilter() }
+                filterRunnable = r
+                binding.root.postDelayed(r, 220L)
+            }
         })
 
         requestNotifPermissionIfNeeded()
@@ -542,7 +560,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
 
         // v5.4 — Dönem verisi (dersler / program / vize + proje tarihleri) bir
         // kez tohumlanır; DB işi olduğu için arka plan işçisinde çalışır.
-        sweepExecutor.execute { SemesterSeed.seedIfNeeded(applicationContext) }
+        // v46 — dönem tohumu UmayApp zincirinde (tek sıra).
     }
 
     /**
@@ -847,6 +865,17 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         try { binding.root.post(prayerTick) } catch (_: Throwable) {}
         try { binding.weatherFx.resumeFx() } catch (_: Throwable) {}
         try { renderWeatherCard() } catch (_: Throwable) {}
+        // v48 — ana sayfa kart görünürlüğü + sürükleyerek sıralama (Ayarlar'dan yönetilir)
+        try {
+            HomeCards.applyVisibility(this)
+            HomeCards.applyOrder(this, binding.homeContent)
+            if (!homeDragReady) {
+                homeDragReady = true
+                HomeCards.enableReorder(this, binding.homeContent)
+            }
+        } catch (t: Throwable) {
+            BookStore.logError(this, "MainActivity/homeCards", t)
+        }
         // v12: ana ekran widget'ını tazele (sıradaki ders bilgisi güncellensin)
         try { UmayWidgetProvider.refreshAll(this) } catch (_: Throwable) {}
         // v13 (T7): yaklaşan sınav varsa canlı geri sayım bildirimini sürdür
@@ -856,9 +885,10 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             }
         } catch (_: Throwable) {}
         ExtractionBus.listeners.add(this)
-        // v34 — 2 dakikada bir otomatik denetim (ilk tur 2 dk sonra)
+        // v46 — Pil: ağır tanılama artık periyodik ÇALIŞMAZ. Açılışta yalnız
+        // sonucu kayıtlı rozet tazelenir; tam tarama "Test" düğmesinde.
         diagHandler.removeCallbacks(diagTick)
-        diagHandler.postDelayed(diagTick, 120_000L)
+        try { refreshDiagBadge() } catch (_: Throwable) {}
         // v24 — hero çerçevesi: okuma durumuna göre sabit/hareketli
         heroHandler.removeCallbacks(heroPulse)
         heroHandler.post(heroPulse)
@@ -881,6 +911,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     }
 
     override fun onDestroy() {
+        // v46 — iş parçacığı sızıntısı: ekran kapanınca havuzlar durdurulur.
+        try { sweepExecutor.shutdownNow() } catch (_: Throwable) {}
+        try { coverExecutor.shutdownNow() } catch (_: Throwable) {}
         super.onDestroy()
     }
 
@@ -972,6 +1005,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
 
     override fun onPause() {
         try { diagHandler.removeCallbacks(diagTick) } catch (_: Throwable) { }
+        // v46 — lamba yanıp sönmesi ve yeşil nabız arka planda durur.
+        try { stopLampBlink() } catch (_: Throwable) { }
         super.onPause()
         ExtractionBus.listeners.remove(this)
         // v24 — "En son okunan" çerçeve animasyonu arka planda durur (pil)
@@ -1202,28 +1237,39 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     private fun reload() {
         // v14 (V5.0 §7) — Profil bilgilerini karta yansıt
         try {
-            val profJson = AppPrefs.getString(this, "key_profile")
+            // v48 (ONARIM) — Anahtar uyuşmazlığı: profil `profile_json` ile
+            // kaydediliyor, kart `key_profile` okuyordu → ad hiç görünmüyordu.
+            val profJson = AppPrefs.getString(this, AppPrefs.KEY_PROFILE)
             if (profJson.isNotBlank()) {
                 val obj = org.json.JSONObject(profJson)
-                val name = obj.optString("name", "Cengiz Kılıç").ifBlank { "Cengiz Kılıç" }
-                val uni = obj.optString("university", "İstanbul Rumeli Üniversitesi")
-                    .ifBlank { "İstanbul Rumeli Üniversitesi" }
-                val faculty = obj.optString("faculty", "Mühendislik Fakültesi")
-                    .ifBlank { "Mühendislik Fakültesi" }
-                val dept = obj.optString("department", "Yapay Zekâ ve Makine Öğrenimi")
-                    .ifBlank { "Yapay Zekâ ve Makine Öğrenimi" }
+                // v46 — KİŞİSEL VERİ: gerçek ad/okul varsayılanı kaldırıldı.
+                val name = obj.optString("name", "").ifBlank { "Profil" }
+                val uni = obj.optString("university", "").trim()
+                val faculty = obj.optString("faculty", "").trim()
+                val dept = obj.optString("department", "").trim()
                 binding.greetingTitle.text = name
-                // v34 — 3 satır: okul / fakülte / bölüm (kullanıcı isteği)
-                binding.greetingSub.text = "$uni\n$faculty\n$dept"
+                // Boş satır gösterme: dolu olanlar alt alta yazılır.
+                val lines = listOf(uni, faculty, dept).filter { it.isNotBlank() }
+                binding.greetingSub.text = if (lines.isEmpty()) {
+                    getString(R.string.profile_sub_empty)
+                } else lines.joinToString("\n")
             } else {
-                binding.greetingTitle.text = "Cengiz Kılıç"
-                binding.greetingSub.text =
-                    "İstanbul Rumeli Üniversitesi\nMühendislik Fakültesi\nYapay Zekâ ve Makine Öğrenimi"
+                binding.greetingTitle.text = getString(R.string.profil)
+                binding.greetingSub.text = getString(R.string.profile_sub_empty)
             }
             val avatarFile = java.io.File(java.io.File(filesDir, "profile"), "avatar.jpg")
             if (avatarFile.exists()) {
-                val bmp = android.graphics.BitmapFactory.decodeFile(avatarFile.absolutePath)
-                if (bmp != null) binding.profileAvatar.setImageBitmap(bmp)
+                // v46 — avatar çözme ana thread'de değil.
+                sweepExecutor.execute {
+                    val bmp = try {
+                        android.graphics.BitmapFactory.decodeFile(avatarFile.absolutePath)
+                    } catch (_: Throwable) { null }
+                    if (bmp != null) runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            try { binding.profileAvatar.setImageBitmap(bmp) } catch (_: Throwable) {}
+                        }
+                    }
+                }
             }
         } catch (_: Throwable) {}
 
@@ -1387,6 +1433,42 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             startActivity(Intent(this, cls))
         } catch (t: Throwable) {
             BookStore.logError(this, "openTvScreen", t)
+        }
+    }
+
+    /**
+     * v48 (ONARIM) — TV/radyo kartları önce YENİ UMAY Multi TV uygulamasını
+     * (paket `com.cengiz.canlitv`) açar. Uygulama kurulu değilse eskisi gibi
+     * yerleşik TV ekranı açılır; hiçbiri yoksa bilgi verilir.
+     */
+    private fun openMultiTv(fallback: Class<*>?) {
+        // v48.3 — Yeni TV (10.76) artık UYGULAMANIN İÇİNDE. Önce yerleşik ekran
+        // açılır; dış uygulama yalnız yedek yoldur.
+        if (fallback != null) {
+            try {
+                startActivity(Intent(this, fallback))
+                return
+            } catch (t: Throwable) {
+                BookStore.logError(this, "openMultiTv/internal", t)
+            }
+        }
+        val pkg = "com.cengiz.canlitv"
+        try {
+            // v48.2 — Örtük (implicit) niyet bu cihazda çözülmedi; hedef
+            // bileşeni AÇIKÇA veriyoruz: com.cengiz.canlitv/.MainActivity
+            val ext = Intent().apply {
+                component = android.content.ComponentName(pkg, "$pkg.MainActivity")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(ext)
+            return
+        } catch (t: Throwable) {
+            BookStore.logError(this, "openMultiTv/external", t)
+        }
+        if (fallback != null) {
+            openTvScreen(fallback)
+        } else {
+            Toast.makeText(this, R.string.tv_app_missing, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -2404,8 +2486,18 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
 
         private var items: List<Course> = emptyList()
 
+        // v47 (3.3) — ADAPTER İÇİNDE SQLITE: her kart için yeniden sorgu
+        // yerine bir kez hesaplanır. `submit` çağrısında temizlenir; program
+        // listesi 5 sn'lik kısa önbellekle tazelenir.
+        private val metaCache = HashMap<String, CharSequence>()
+        private var slotsAll: List<ScheduleSlot>? = null
+        private var slotsAt = 0L
+
         fun submit(list: List<Course>) {
             items = list
+            // v47 (3.3) — liste değişince istatistik önbelleği temizlenir.
+            metaCache.clear()
+            slotsAll = null
             notifyDataSetChanged()
         }
 
@@ -2468,14 +2560,20 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             )
             holder.itemView.setBackgroundResource(cardBgs[position % cardBgs.size])
 
-            val stats = CourseStore.statsOf(ctx, course.id)
-            holder.meta.text = ctx.getString(
-                R.string.ders_istatistik, stats.docs, stats.homework, stats.exams
-            )
+            holder.meta.text = metaCache.getOrPut(course.id) {
+                val stats = CourseStore.statsOf(ctx, course.id)
+                ctx.getString(
+                    R.string.ders_istatistik, stats.docs, stats.homework, stats.exams
+                )
+            }
 
-            // Bir sonraki ders hangi gün/saat?
+            // Bir sonraki ders hangi gün/saat? (program tablosu 5 sn önbellekte)
             val now = System.currentTimeMillis()
-            val next = CourseStore.slotsOf(ctx)
+            if (slotsAll == null || now - slotsAt > 5_000L) {
+                slotsAll = CourseStore.slotsOf(ctx)
+                slotsAt = now
+            }
+            val next = (slotsAll ?: emptyList())
                 .filter { it.courseId == course.id }
                 .map { it to Academy.nextOccurrence(it.day, it.minuteOfDay, now) }
                 .minByOrNull { it.second }

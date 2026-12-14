@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.app.Application
 import android.util.Log
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -18,6 +25,15 @@ class UmayApp : Application() {
     override fun onCreate() {
         super.onCreate()
         initPdfBox(this)
+        // v46 — AI onay kapısı için uygulama bağlamı.
+        try { AiConsent.init(this) } catch (_: Throwable) {}
+        // v46 — yerel kontrol kaydı: `attach()` hiç çağrılmıyordu, ReadService
+        // boşuna diske log yazmaya çalışıyordu.
+        try {
+            LocalCheckpointManager.attach(this)
+        } catch (t: Throwable) {
+            Log.e("UmayApp", "LocalCheckpointManager.attach", t)
+        }
 
         // v5.20 - gunde bir kez MGM hava uyarisi bildirimi
         try {
@@ -99,7 +115,12 @@ class UmayApp : Application() {
                     // v11 (GÖREV 1) — Ders programı tohum verisi: DB hazır olunca
                     // (sıcaklaştırma sonrası) bir kez programa yazılır; alarmlar
                     // 20 dk önceden kurulur. Hata asla açılışı düşürmez.
-                    ScheduleSeed.seedOnce(this)
+                    // v46 — TOHUM ZİNCİRİ: tüm tohumlar TEK sıralı arka plan
+                    // iş parçacığında; UI thread'de ikinci executor yok.
+                    try { ShelfCurator.runOnce(this) } catch (_: Throwable) {}
+                    // v47 — PAKET C: kişisel tohumlar yalnız `github` flavor'da.
+                    // `play` sürümünde PersonalSeeds boştur (kişisel veri yok).
+                    try { PersonalSeeds.install(this) } catch (_: Throwable) {}
                     // v5.5 (ONARIM 10): mevcut kitapları derslere bir kez bağla
                     // (ders kartlarındaki "0 kaynak" sorunu — H12.6)
                     try { CourseStore.backfillAutoLink(this) } catch (_: Throwable) {}

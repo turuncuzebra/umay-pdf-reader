@@ -873,7 +873,10 @@
     <string name="prayer_card_fmt">Next: %1$s - %2$s - %3$s</string>
     <string name="prayer_test">Send test alert</string>
     <string name="tv_card_title">UMAY Multi TV</string>
-    <string name="tv_card_sub">305 channels · radio · 3/4-screen viewing</string>
+    <string name="tv_card_sub">Live channels · radio · 3/4-screen viewing</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="profile_name_required">Name cannot be empty.</string>
+    <string name="profile_sub_empty">Add school, faculty and department</string>
     <string name="weather_title">Weather</string>
     <string name="weather_city_fmt">City: %1$s</string>
     <string name="weather_now">NOW</string>
@@ -927,4 +930,27 @@
     <string name="campus_close">Close</string>
     <string name="campus_open">🏫 Campus announcements</string>
     <string name="prayer_card_count">Next: %1$s · %2$s left</string>
+
+    <!-- v48 — home card management -->
+    <string name="sec_ana_sayfa">HOME SCREEN</string>
+    <string name="ana_sayfa_kartlari">Show / hide cards</string>
+    <string name="ana_sayfa_kartlari_ipucu">A hidden card does not show on the home screen. It keeps working in the background. To reorder, long-press a card on the home screen, then choose Move up or Move down.</string>
+    <string name="ana_sayfa_sifirla">Reset layout</string>
+    <string name="ana_sayfa_sifirlandi">Home layout reset</string>
+    <string name="ana_sayfa_kaydedildi">Saved</string>
+    <string name="home_drag_hint">Choose Move up or Move down to move the card</string>
+    <string name="home_card_profile">Profile</string>
+    <string name="home_card_prayer">Prayer times</string>
+    <string name="home_card_weather">Weather</string>
+    <string name="home_card_courses">My courses</string>
+    <string name="home_card_library">Library</string>
+    <string name="home_card_tv">UMAY Multi TV</string>
+    <string name="home_card_comp">Project contests</string>
+    <string name="home_card_tools">Tools</string>
+    <string name="home_card_vault">Private vault</string>
+
+    <string name="home_move_title">Move card</string>
+    <string name="home_move_up">Move up</string>
+    <string name="home_move_down">Move down</string>
+    <string name="home_move_done">Card moved</string>
 </resources>

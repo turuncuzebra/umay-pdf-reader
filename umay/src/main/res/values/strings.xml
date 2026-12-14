@@ -337,6 +337,10 @@
 
     <!-- v12 (YENİ ÖZELLİKLER) — Flashcard / Yer İmi / İstatistik / Widget / Paylaşım -->
     <string name="kapat">Kapat</string>
+    <string name="tv_app_missing">TV uygulaması bulunamadı. Yerleşik TV ekranını kuramadık.</string>
+    <string name="profile_saved">Profil kaydedildi</string>
+    <string name="profile_name_required">Ad Soyad boş olamaz.</string>
+    <string name="profile_sub_empty">Okul, fakülte ve bölüm bilgilerini ekle</string>
     <string name="flashcard_title">AI Çalışma Kartları</string>
     <string name="flashcard_next">Sonraki Kart →</string>
     <string name="flashcard_done">Test Bitti! 🎯</string>
@@ -900,7 +904,7 @@
     <string name="prayer_card_fmt">Sıradaki: %1$s · %2$s · %3$s</string>
     <string name="prayer_test">Test uyarısı gönder</string>
     <string name="tv_card_title">UMAY Multi TV</string>
-    <string name="tv_card_sub">305 kanal · radyo · 3’lü/4’lü izleme</string>
+    <string name="tv_card_sub">Canlı kanallar · radyo · 3’lü/4’lü izleme</string>
     <string name="weather_title">Hava durumu</string>
     <string name="weather_city_fmt">Şehir: %1$s</string>
     <string name="weather_now">ŞİMDİ</string>
@@ -935,4 +939,27 @@
     <string name="weather_warn_on">AÇIK</string>
     <string name="weather_warn_off">KAPALI</string>
     <string name="prayer_card_count">Sıradaki: %1$s · %2$s kaldı</string>
+
+    <!-- v48 — ana sayfa kart yönetimi -->
+    <string name="sec_ana_sayfa">ANA SAYFA GÖRÜNÜMÜ</string>
+    <string name="ana_sayfa_kartlari">Kartları göster / gizle</string>
+    <string name="ana_sayfa_kartlari_ipucu">Kapalı kart ana ekranda görünmez, arka planda çalışmaya devam eder. Sıralamak için ana ekranda bir karta uzun bas, sonra Yukarı taşı veya Aşağı taşı seç.</string>
+    <string name="ana_sayfa_sifirla">Görünümü sıfırla</string>
+    <string name="ana_sayfa_sifirlandi">Ana sayfa görünümü sıfırlandı</string>
+    <string name="ana_sayfa_kaydedildi">Kaydedildi</string>
+    <string name="home_drag_hint">Kartı taşımak için Yukarı taşı veya Aşağı taşı seç</string>
+    <string name="home_card_profile">Profil</string>
+    <string name="home_card_prayer">Namaz vakitleri</string>
+    <string name="home_card_weather">Hava durumu</string>
+    <string name="home_card_courses">Derslerim</string>
+    <string name="home_card_library">Kitaplık</string>
+    <string name="home_card_tv">UMAY Multi TV</string>
+    <string name="home_card_comp">Proje Yarışmaları</string>
+    <string name="home_card_tools">Araçlar</string>
+    <string name="home_card_vault">Gizli Kasa</string>
+
+    <string name="home_move_title">Kartı taşı</string>
+    <string name="home_move_up">Yukarı taşı</string>
+    <string name="home_move_down">Aşağı taşı</string>
+    <string name="home_move_done">Kart taşındı</string>
 </resources>

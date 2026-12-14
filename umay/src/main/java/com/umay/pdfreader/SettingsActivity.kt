@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -183,6 +190,15 @@ class SettingsActivity : AppCompatActivity() {
         // v39 — birebir aynı dosyaların kopyalarını sil
         binding.btnDedup.setOnClickListener { confirmDedup() }
 
+        // v48 — ana sayfa kartlarını göster/gizle + sıralamayı sıfırla
+        binding.rowHomeCards.setOnClickListener { showHomeCardsDialog() }
+        binding.rowHomeReset.setOnClickListener {
+            HomeCards.reset(this)
+            android.widget.Toast.makeText(
+                this, R.string.ana_sayfa_sifirlandi, android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+
         // v17 (GÖREV 2) — Hata günlüğü paylaşımı: umay_error.log'u
         // FileProvider ile gönder (WhatsApp/E-posta/Drive) veya olmazsa
         // panoya kopyala — kullanıcı ajanı anında bilgilendirebilsin.
@@ -232,7 +248,11 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         // v5.7 — Uygulama güncellemesi (ana sayfadan taşındı) + ekran açık kalsın
-        binding.btnInstallApk.setOnClickListener { Updater.installLatest(this) }
+        // v47 — PAKET C: `play` sürümünde APK içi güncelleme YOK (Play Core).
+        if (BuildConfig.PLAY_BUILD) {
+            binding.btnInstallApk.visibility = android.view.View.GONE
+            binding.btnPickApk.visibility = android.view.View.GONE
+        } else binding.btnInstallApk.setOnClickListener { Updater.installLatest(this) }
         // v5.8 — Download dışındaki (WhatsApp/Telegram) APK'yı elle seçip kur
         binding.btnPickApk.setOnClickListener { Updater.pickApk(this, REQ_PICK_APK) }
         // v5.7 — Kasa ayarlardan da erişilebilir (ana sayfanın altındaki kartla aynı).
@@ -307,6 +327,25 @@ class SettingsActivity : AppCompatActivity() {
             }
 
         binding.btnAiGuide.setOnClickListener { showAiGuide() }
+
+        // v46 — 1.16: AI veri onayı satırı. Durumu gösterir, tek dokunuşla
+        // açar/kapatır. Kapatılınca ApiClient hiçbir istek göndermez.
+        try {
+            val parent = binding.apiKeyInput.parent as? android.view.ViewGroup
+            if (parent != null) {
+                val cb = android.widget.CheckBox(this).apply {
+                    text = "Belge metnimi yapay zekâ sağlayıcısına göndermeye onay veriyorum"
+                    isChecked = AiConsent.isGranted(this@SettingsActivity)
+                    textSize = 13f
+                    setPadding(0, 12, 0, 12)
+                    setOnCheckedChangeListener { _, checked ->
+                        if (checked) AiConsent.grant(this@SettingsActivity)
+                        else AiConsent.revoke(this@SettingsActivity)
+                    }
+                }
+                parent.addView(cb)
+            }
+        } catch (_: Throwable) {}
     }
 
     /** Seçili sağlayıcının anahtar/modelini alanlara doldurur. */
@@ -679,6 +718,30 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     /** v39 — MÜKERRER: yalnız birebir aynı içerikli dosyalar (SHA-256). */
+    /** v48 — ana sayfa kartlarını göster/gizle. Kapalı kart arka planda çalışır. */
+    private fun showHomeCardsDialog() {
+        val cards = HomeCards.HIDEABLE.filter {
+            it.hideable && !(it.key == "tv" && BuildConfig.PLAY_BUILD)
+        }
+        val hidden = HomeCards.hidden(this)
+        val labels = cards.map { getString(it.label) }.toTypedArray()
+        val checked = cards.map { it.key !in hidden }.toBooleanArray()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.ana_sayfa_kartlari)
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val hide = cards.filterIndexed { i, _ -> !checked[i] }.map { it.key }.toSet()
+                HomeCards.setHidden(this, hide)
+                android.widget.Toast.makeText(
+                    this, R.string.ana_sayfa_kaydedildi, android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun confirmDedup() {
         val groups = try { Dedup.scan(this, BookStore.loadBooks(this)) } catch (_: Throwable) { emptyList() }
         if (groups.isEmpty()) {
@@ -1088,7 +1151,10 @@ class SettingsActivity : AppCompatActivity() {
                     0 -> Thread {
                         val msg = try {
                             val f = CloudBackup.create(this)
-                            getString(R.string.backup_done, f?.name ?: "?")
+                            // v46 — zip, kamuya açık Documents/UmayPDF'e yazılır
+                            // (kaldırma sonrası silinmez, dosya yöneticisinden görünür).
+                            val uri = f?.let { CloudBackup.publish(this, it) }
+                            getString(R.string.backup_done, uri?.lastPathSegment ?: f?.name ?: "?")
                         } catch (t: Throwable) {
                             getString(R.string.backup_failed, t.message ?: "?")
                         }

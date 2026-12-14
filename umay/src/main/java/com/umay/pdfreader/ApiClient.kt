@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -89,6 +96,8 @@ object ApiClient {
         apiKeyOverride: String? = null,
         modelOverride: String? = null
     ): String {
+        // v46 — ONAY KAPISI: onay yoksa hiçbir ağ isteği gitmez.
+        AiConsent.require()
         val ctxText = if (contextPages.isEmpty()) "(bağlam yok)"
         else contextPages.joinToString("\n\n")
 
@@ -167,6 +176,7 @@ object ApiClient {
         baseUrl: String = "",
         history: List<Turn> = emptyList()
     ): String {
+        AiConsent.require()
         val systemPrompt = buildSystemPrompt(contextText)
         val key = apiKey.trim()
         val model = modelSetting.trim()
@@ -256,7 +266,9 @@ object ApiClient {
         if (discoveredKey == key) discoveredModels?.let { return it }
         val names = try {
             val req = Request.Builder()
-                .url(GEMINI_BASE + "models?key=" + URLEncoder.encode(key, "UTF-8"))
+                // v46 — anahtar URL'de değil başlıkta (log/proxy sızıntısı yok).
+                .url(GEMINI_BASE + "models")
+                .header("x-goog-api-key", key)
                 .get()
                 .build()
             client.newCall(req).execute().use { resp ->
@@ -295,8 +307,7 @@ object ApiClient {
         question: String,
         history: List<Turn> = emptyList()
     ): String {
-        val url = GEMINI_BASE + "models/" + model + ":generateContent?key=" +
-            URLEncoder.encode(key, "UTF-8")
+        val url = GEMINI_BASE + "models/" + model + ":generateContent"
 
         val body = JSONObject().apply {
             put("systemInstruction", JSONObject().apply {
@@ -349,6 +360,7 @@ object ApiClient {
 
         val req = Request.Builder()
             .url(url)
+            .header("x-goog-api-key", key)
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
 
@@ -443,6 +455,7 @@ object ApiClient {
      * çağıran taraf boş listeyle manuel düzenleme ekranına düşer.
      */
     fun scheduleFromImage(bytes: ByteArray, mime: String): String {
+        AiConsent.require()
         val apiKey = (AppPrefs.lastApiKey ?: "").trim()
         if (apiKey.isEmpty()) {
             throw ApiFatal("API anahtarı yok. Ayarlar'dan ücretsiz bir Gemini anahtarı girebilirsin.")
@@ -540,6 +553,7 @@ object ApiClient {
 
     /** Sayfa görüntüsünü metne çevirir (Arapça + Türkçe). Hata → istisna. */
     fun ocrPage(bytes: ByteArray, mime: String = "image/jpeg"): String {
+        AiConsent.require()
         val apiKey = (AppPrefs.lastApiKey ?: "").trim()
         if (apiKey.isEmpty()) {
             throw ApiFatal(
@@ -579,8 +593,7 @@ object ApiClient {
         mime: String,
         prompt: String = SCHEDULE_PROMPT
     ): String {
-        val url = GEMINI_BASE + "models/" + model + ":generateContent?key=" +
-            URLEncoder.encode(key, "UTF-8")
+        val url = GEMINI_BASE + "models/" + model + ":generateContent"
         val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
 
         val body = JSONObject().apply {
@@ -613,6 +626,7 @@ object ApiClient {
 
         val req = Request.Builder()
             .url(url)
+            .header("x-goog-api-key", key)
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
 

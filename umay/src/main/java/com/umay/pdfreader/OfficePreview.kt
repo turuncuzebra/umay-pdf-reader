@@ -1,5 +1,12 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.weather.*
+import com.umay.pdfreader.prayer.*
+import com.umay.pdfreader.vault.*
+import com.umay.pdfreader.shelf.*
+import com.umay.pdfreader.ai.*
+import com.umay.pdfreader.tts.*
+
 import android.content.Context
 import java.io.File
 import java.util.zip.ZipFile
@@ -29,6 +36,13 @@ import org.xmlpull.v1.XmlPullParserFactory
  * görünüm, slaytın METNİNİ ve RESİMLERİNİ yerinde gösterir.
  */
 object OfficePreview {
+
+    /** v47 (4.2) — CSS'e yalnız 6 haneli hex renk yazılır; diğer değerler yok sayılır. */
+    private fun safeHex(v: String?): String? {
+        val t = v?.trim()?.removePrefix("#") ?: return null
+        if (t.length != 6) return null
+        return t.takeIf { s -> s.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' } }
+    }
 
     private val SLIDE_RE = Regex("ppt/slides/slide(\\d+)\\.xml$")
     private const val EMU_PER_PX = 9525.0      // 96 dpi
@@ -327,7 +341,8 @@ object OfficePreview {
                             val style = StringBuilder()
                             if (runBold) style.append("font-weight:700;")
                             if (runItalic) style.append("font-style:italic;")
-                            runColor?.let { style.append("color:#").append(it).append(';') }
+                            // v47 (4.2) — yalnız 6 haneli hex renk CSS'e girer.
+                            safeHex(runColor)?.let { style.append("color:#").append(it).append(';') }
                             c.body.append("<span style=\"").append(style).append("\">")
                                 .append(esc(t).replace("\n", "<br>")).append("</span>")
                         }
@@ -461,7 +476,7 @@ object OfficePreview {
                 }
                 val extra = buildString {
                     sizeHalf?.let { append("font-size:").append(it / 2.0 * 96 / 72).append("px;") }
-                    color?.let { append("color:#").append(it).append(';') }
+                    safeHex(color)?.let { append("color:#").append(it).append(';') }
                 }
                 val text = b.toString()
                 val html = "<div class=\"$cls\"" +
