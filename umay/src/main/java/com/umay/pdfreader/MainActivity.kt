@@ -443,10 +443,10 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
 
         // v48 (ONARIM) — TV/radyo kartları YENİ UMAY MULTI TV uygulamasını açar
         // (paket: com.cengiz.canlitv, sürüm 10.76). Uygulama yoksa yerleşik ekran.
-        binding.tvHeader.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
-        binding.tvTileLive.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
-        binding.tvTileRadio.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RadioActivity::class.java) }
-        binding.tvTileRecords.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RecordingsActivity::class.java) }
+        binding.tvHeader.setOnClickListener { openMultiTv("com.umay.pdfreader.tv.MainActivity") }
+        binding.tvTileLive.setOnClickListener { openMultiTv("com.umay.pdfreader.tv.MainActivity") }
+        binding.tvTileRadio.setOnClickListener { openMultiTv("com.umay.pdfreader.tv.RadioActivity") }
+        binding.tvTileRecords.setOnClickListener { openMultiTv("com.umay.pdfreader.tv.RecordingsActivity") }
         renderWeatherCard()
 
         // v5.19 - UMAY MULTI TV: canli TV + radyo penceresi
@@ -455,7 +455,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         if (BuildConfig.PLAY_BUILD) {
             binding.tvCard.visibility = android.view.View.GONE
         } else binding.tvCard.setOnClickListener {
-            openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java)
+            openMultiTv("com.umay.pdfreader.tv.MainActivity")
         }
 
         renderCompetitionShelf()
@@ -1430,8 +1430,10 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     }
 
     /** v5.20 - TV widget kutularından ilgili ekranı açar. */
-    private fun openTvScreen(cls: Class<*>) {
+    /** v53 — tv sınıfları yalnız github flavor'da; yansıma ile açılır. */
+    private fun openTvScreen(className: String) {
         try {
+            val cls = Class.forName(className)
             startActivity(Intent(this, cls))
         } catch (t: Throwable) {
             BookStore.logError(this, "openTvScreen", t)
@@ -1443,12 +1445,14 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
      * (paket `com.cengiz.canlitv`) açar. Uygulama kurulu değilse eskisi gibi
      * yerleşik TV ekranı açılır; hiçbiri yoksa bilgi verilir.
      */
-    private fun openMultiTv(fallback: Class<*>?) {
+    private fun openMultiTv(fallback: String?) {
         // v48.3 — Yeni TV (10.76) artık UYGULAMANIN İÇİNDE. Önce yerleşik ekran
         // açılır; dış uygulama yalnız yedek yoldur.
         if (fallback != null) {
             try {
-                startActivity(Intent(this, fallback))
+                // v53 — TV sınıfları yalnız github flavor'da; yansıma ile açılır.
+                val cls = Class.forName(fallback)
+                startActivity(Intent(this, cls))
                 return
             } catch (t: Throwable) {
                 BookStore.logError(this, "openMultiTv/internal", t)

@@ -263,9 +263,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:23.6.0")
 
     // v48 — TV portu: yeni UMAY Multi TV (10.76) ExoPlayer/media3 kullanıyor
-    implementation("androidx.media3:media3-exoplayer:1.4.1")
-    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
-    implementation("androidx.media3:media3-ui:1.4.1")
+    "githubImplementation"("androidx.media3:media3-exoplayer:1.4.1")
+    "githubImplementation"("androidx.media3:media3-exoplayer-hls:1.4.1")
+    "githubImplementation"("androidx.media3:media3-ui:1.4.1")
 
     // ── Play Core ──
     implementation("com.google.android.play:review-ktx:2.0.2")

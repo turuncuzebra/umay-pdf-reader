@@ -21,14 +21,6 @@
     <application
         android:usesCleartextTraffic="false"
         tools:replace="usesCleartextTraffic">
-        <activity android:name=".tv.MainActivity" tools:node="remove" />
-        <activity android:name=".tv.PlayerActivity" tools:node="remove" />
-        <activity android:name=".tv.MultiActivity" tools:node="remove" />
-        <activity android:name=".tv.RadioPlayerActivity" tools:node="remove" />
-        <activity android:name=".tv.RadioActivity" tools:node="remove" />
-        <activity android:name=".tv.StatusActivity" tools:node="remove" />
-        <activity android:name=".tv.RecordingsActivity" tools:node="remove" />
-        <service android:name=".tv.AudioService" tools:node="remove" />
         <!-- 10.3 — okuma servisi mağazada yalnız mediaPlayback; specialUse gerekmez -->
         <service
             android:name=".ReadService"

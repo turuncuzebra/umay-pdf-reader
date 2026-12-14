@@ -296,7 +296,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 
 ## 10) CLAUDE 2. TUR — ONAYLI AÇIK İŞLER (14 Ara 2026)
 
-- [ ] **10.1 TV kodunu github source set'ine taşı** — 58 Java sınıfı (`tv/`), media3 bağımlılıkları ve `channels/intl/ps/radios.m3u` yalnız github'da. Play APK'sında bulunmayacak. Ortak koddaki `tv.*` çağrıları ince bir köprü arkasına alınacak.
+- [x] **10.1 TV kodunu github source set'ine taşı** — 58 Java sınıfı `src/github/java/.../tv`, 7 asset `src/github/assets`, media3 yalnız `githubImplementation`, bileşenler `src/github/AndroidManifest.xml`. Ortak kod `Class.forName` köprüsü kullanıyor. Play APK'sında tv sınıfı, media3 ve m3u yok. — 58 Java sınıfı (`tv/`), media3 bağımlılıkları ve `channels/intl/ps/radios.m3u` yalnız github'da. Play APK'sında bulunmayacak. Ortak koddaki `tv.*` çağrıları ince bir köprü arkasına alınacak.
 - [x] **10.2 Play APK'sından büyük asset'leri çıkar** — TÜBİTAK PDF'i `src/github/assets` altına taşındı; play APK'sında yok (3 MB tasarruf). m3u listeleri 10.1 ile taşınacak. — `tubitak_2209a.pdf` (3 MB) ve m3u listeleri github'a. Play APK'sı küçülecek.
 - [x] **10.3 `ReadService` specialUse iznini play'de kaldır** — play manifest override; APK'da `foregroundServiceType=0x2` (yalnız mediaPlayback). — yalnız `mediaPlayback` kalsın.
 - [x] **10.4 Edge ses ayar satırını play'de gizle** — `PLAY_BUILD` iken anahtar GONE. — sınıflar github'a, ayar `PLAY_BUILD` ile kapalı.
