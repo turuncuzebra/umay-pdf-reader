@@ -20,6 +20,7 @@ object PersonalSeeds {
 
     fun install(ctx: Context) {
         try { SemesterSeed.seedIfNeeded(ctx) } catch (_: Throwable) {}
+        try { SemesterSeedV2.seedIfNeeded(ctx) } catch (_: Throwable) {}
         try { ScheduleSeed.seedOnce(ctx) } catch (_: Throwable) {}
         try { ProjectSeed.applyOnce(ctx) } catch (_: Throwable) {}
         try { TubitakDoc.ensureImported(ctx) } catch (_: Throwable) {}

@@ -317,3 +317,18 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **11.3 Program içeriği boşaltıldı** — 123 kitap, kitaplık veritabanı, ses/video kayıtları ve taramalar silindi. Kasa (10 MB), profil ve notlar korundu. `library.db` yedeği: `Masaüstü/Umay PDF Reader İnceleme/YEDEK-VERI-2026-12-14/`.
 - [ ] **11.4 Boş kitaplıkta kalan ince şerit** — Derslerim ile Sık Kullanılanlar arasında boş, yuvarlak bir şerit görünüyor. Kaynağı bulunup boşken gizlenecek.
 - [ ] **11.5 Reklam sistemi** — şu an reklam yok: AdMob test kimliği, UMP onay akışı yok. Kullanıcı kendi reklam planını yazacak. Sırası: gerçek birim kimlikleri → UMP → yerleşim kuralları (banner yalnız alt, ödüllü AI kotası) → test.
+
+## 12) 14 ARALIK — DÖNEM NOTLARI, FİNAL HAFTASI, AGNO
+
+- [x] **12.1 Dersler, hocalar, AKTS ve program geri yüklendi** — kitaplık boşaltılınca silinmişti; tohum yeniden çalıştı. 6 ders + hoca + AKTS + 8 blok program.
+- [x] **12.2 Vize/quiz/proje notları ve ağırlıkları yazıldı** (`SemesterSeedV2`):
+  - BLG205: vize 15 (%20) · final (%30) · proje (%50)
+  - BLG203: vize 36 (%20) · final (%30) · proje (%50)
+  - BLG207: vize 20 (%40) · quiz 10 (%10) · final (%50)
+  - MAT205: vize 40 (%50) · final (%50)
+  - MAT203: vize 53 (%40) · quiz (%5) · proje (%5) · final (%50)
+  - YPZ201: vize 72 (%20) · final (%30) · proje (%50)
+- [x] **12.3 Final haftası** — 4 Ocak 2027, 09:00, altı ders için final satırı.
+- [x] **12.4 Hatırlatma** — 27 Aralık 2026, 09:00 "Final haftası başlıyor", alarm açık.
+- [x] **12.5 AGNO / dönem ortalaması** — `GradeStore` (harf tablosu, AKTS ağırlıklı AGNO) ve `ExamsActivity` ekranı çalışıyor.
+- [ ] **12.6 Proje yarışmaları günlük güncelleme** — kart her açılışta geri sayımı yeniliyor, ama internetteki resmî tarihleri kendisi çekmiyor. Günlük otomatik güncelleme için resmî sayfa/API gerekli.
