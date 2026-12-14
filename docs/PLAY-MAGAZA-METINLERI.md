@@ -185,3 +185,90 @@ Privacy policy: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
 
 Not: İngilizce girişi Play Console'da "Mağaza girişleri → Çevirileri yönet →
 Dil ekle → İngilizce (en-US)" ile açıp bu metinler yapıştırılır.
+
+
+## 12. Anahtar kelimeli tam açıklamalar (Console'a girildi, taslak)
+
+TR 1621 karakter, EN 1518 karakter. Console'da iki dilde de kaydedildi.
+
+### TR
+```
+Umay PDF Okuyucu: üniversite öğrencileri için PDF okuyucu, ders notu arşivi ve sınav takvimi tek uygulamada.
+
+PDF OKUYUCU
+• Büyük PDF dosyalarını hızlı açar, sayfalar akıcı geçer
+• Gece modu, sayfa sığdırma, çift sayfa görünümü
+• Metin arama, yer imi, son kaldığın sayfadan devam
+• Sesli okuma ve okuma hızı ayarı
+• PDF birleştir, sayfa sil, resimden PDF yap
+• Kamera ile belge tara, taranan belgeyi PDF olarak kaydet
+
+DERS RAFI VE KÜTÜPHANE
+• Her ders için ayrı raf: ders notu, slayt ve kitaplar dersin altında kalır
+• Klasörden toplu içe aktarma: bir klasördeki tüm PDF'leri tek işlemde ekle
+• Boş raflar gizlenir, kütüphane kalabalık görünmez
+• Kart gizle, sırala, raf sırasını değiştir
+• Favoriler rafı ve son okunanlar
+
+SINAV TAKVİMİ VE DERS PROGRAMI
+• Sınav takvimi, not takibi, ders programı
+• Yaklaşan ödev ve teslim tarihleri
+• Namaz vakti ve hava durumu kartları
+
+CANLI TV VE RADYO
+• Canlı TV kanalları ve radyo istasyonları
+• Kanal listesi, kayıt desteği
+
+DİĞER
+• Gizli Kasa: parmak izi veya PIN ile korunan özel alan
+• Proje ve yarışma duyuruları (TÜBİTAK BİDEB gibi açık kaynaklar)
+• Yapay zekâ destekli soru sorma (günlük ücretsiz hak)
+• Reklamsız abonelik: aylık 39,90 TL veya yıllık 199 TL
+
+GİZLİLİK
+Okuduğun belgeler cihazında kalır, sunucuya yüklenmez. Yapay zekâ kullanıldığında yalnızca sorduğun metin işlenir.
+Gizlilik politikası: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
+
+ANAHTAR KELİMELER: pdf okuyucu, pdf reader, pdf aç, ders notu, üniversite, sınav takvimi, ders programı, belge tarayıcı, pdf birleştir, gece modu, sesli okuma, canlı tv, radyo, ders rafı, not tut, yapay zeka
+```
+
+### EN
+```
+Umay PDF Reader: a PDF reader, course note library and exam calendar in one app for university students.
+
+PDF READER
+• Opens large PDF files fast, smooth page turns
+• Night mode, fit to page, two-page view
+• Text search, bookmarks, continue where you left off
+• Read aloud with speed control
+• Merge PDFs, delete pages, turn images into PDF
+• Scan documents with the camera and save them as PDF
+
+COURSE SHELVES AND LIBRARY
+• A separate shelf for each course: notes, slides and books stay together
+• Bulk import from a folder in one step
+• Empty shelves stay hidden, the library stays tidy
+• Hide cards, sort them, change shelf order
+• Favorites shelf and recently read
+
+EXAM CALENDAR AND SCHEDULE
+• Exam calendar, grade tracking, class schedule
+• Upcoming assignments and deadlines
+• Prayer times and weather cards
+
+LIVE TV AND RADIO
+• Live TV channels and radio stations
+• Channel list, recording support
+
+OTHER
+• Private Vault: a space protected by fingerprint or PIN
+• Project and competition announcements
+• AI question helper (free daily quota)
+• Ad-free subscription: 39.90 TL per month or 199 TL per year
+
+PRIVACY
+Your documents stay on your device and are not uploaded. When you use the AI helper, only the text you ask about is processed.
+Privacy policy: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
+
+KEYWORDS: pdf reader, pdf viewer, open pdf, course notes, university, exam calendar, class schedule, document scanner, merge pdf, night mode, read aloud, live tv, radio, study shelf, ai helper
+```
