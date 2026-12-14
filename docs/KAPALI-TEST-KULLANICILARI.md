@@ -1,0 +1,45 @@
+# Kapalı Test Kullanıcı Listesi (temiz hâli)
+
+Kaynak: kullanıcının el yazısı listesi (fotoğraf), 15 satır.
+Play kapalı testi için 14 geçerli e-posta çıktı (onaylandı).
+
+## Onay bekleyen liste
+
+| # | E-posta | Not |
+|---|---|---|
+| 1 | kavcartaha@gmail.com | net |
+| 2 | aysedilmaccc@gmail.com | net |
+| 3 | mid5t35l@gmail.com | el yazısı "midst35l" veya "mid5t35l" olabilir |
+| 4 | ahmetreis1543@gmail.com | net |
+| 5 | cukur.nisa@gmail.com | el yazısı "cvkur.nisa" da olabilir |
+| 6 | nurtenkosekilic@gmail.com | el yazısı "nurtenköse kilic" |
+| 7 | ahmethkilic53@gmail.com | net |
+| 8 | egecem279@gmail.com | net |
+| 9 | abdussamedgulcu66@gmail.com | el yazısı "guku"/"gulcu" olabilir |
+| 10 | dilmacbilal175@gmail.com | net |
+| 11 | uyarzafercan@gmail.com | net |
+| 12 | aaysan.kilic@gmail.com | el yazısı "ayşan.kilic" olabilir |
+| 13 | abdullahtopsakal@gmail.com | net |
+| 14 | 77blueangel77@gmail.com | net |
+
+## 11. satır (tamamlandı)
+
+- **11 – 251205027@stu.rumeli.edu.tr**: kullanıcı tam adresi verdi, listeye eklendi.
+  Toplam **14 e-posta** onaylandı.
+
+## Notlar
+
+- Play kapalı testi için **en az 12 kullanıcı** ve **14 gün kesintisiz kayıt** kuralı var.
+  Elimizde 13 e-posta var; 11 net, 4 tanesi el yazısından dolayı şüpheli.
+- Şüpheli adresler yanlış yazılırsa davet e-postası gitmez ve 12 kişi şartı zorlaşır.
+  Bu yüzden bu 4 adresi kullanıcı doğrulamalı.
+- Play Console'da kapalı test oluşturulunca bu liste **Test kullanıcıları** alanına
+  virgülle tek satır olarak yapıştırılabilir.
+
+## Play Console'a yapıştırılacak tek satır
+
+```
+kavcartaha@gmail.com, aysedilmaccc@gmail.com, mid5t35l@gmail.com, ahmetreis1543@gmail.com, cukur.nisa@gmail.com, nurtenkosekilic@gmail.com, ahmethkilic53@gmail.com, egecem279@gmail.com, abdussamedgulcu66@gmail.com, dilmacbilal175@gmail.com, 251205027@stu.rumeli.edu.tr, uyarzafercan@gmail.com, aaysan.kilic@gmail.com, abdullahtopsakal@gmail.com, 77blueangel77@gmail.com
+```
+
+Not: 15 adres var; kapalı test için en az 12 kişi gerekir, bu liste yeterli.
