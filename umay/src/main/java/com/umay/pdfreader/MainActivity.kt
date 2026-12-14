@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -160,7 +164,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 try {
                     AdMobManager.configureRequestConfiguration()
                     AdMobManager.initialize(this)
-                    AdMobManager.attachBanner(this, binding.adContainer)
+                    AdMobManager.attachBanner(this, binding.adContainer, "home")
+                    // v58 (12.6) — yarışma akışı günlük tazelenir (adres varsa).
+                    try { CompetitionWorker.schedule(this) } catch (_: Throwable) { }
                 } catch (t: Throwable) {
                     BookStore.logError(this, "adsAfterConsent", t)
                 }

@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -76,7 +80,17 @@ class CompetitionsActivity : AppCompatActivity() {
         }
 
         buildChips()
+        // v58 (12.6) — önbellek hemen yüklenir; güncel akış arka planda gelir
+        // ve geldiğinde liste bir kez daha tazelenir.
+        CompetitionFeed.loadCached(this)
+        CompetitionFeed.ensureFresh(this)
         refresh()
+        Thread {
+            try {
+                Thread.sleep(1200)
+                runOnUiThread { runCatching { refresh() } }
+            } catch (_: Throwable) { }
+        }.start()
     }
 
     /** Kategori çipleri (programatik — tek tek id tanımlamaya gerek yok). */

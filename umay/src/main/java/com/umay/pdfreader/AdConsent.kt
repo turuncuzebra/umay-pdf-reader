@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import android.app.Activity
 import android.content.Context
 import android.util.Log

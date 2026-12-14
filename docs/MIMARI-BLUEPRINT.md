@@ -79,7 +79,9 @@ UmayPdfReader/
       │  ├─ AndroidManifest.xml
       │  ├─ assets/            # channels.m3u, radios.m3u, i18n, yedek JSON
       │  ├─ java/com/umay/pdfreader/
-      │  │  ├─ *.kt             # 95 sınıf kökte (ana ekran, okuyucu, depolar)
+      │  │  ├─ *.kt             # 39 sınıf kökte (ekranlar, servisler, reklam)
+      │  │  ├─ core/             # 29 yardımcı sınıf (metin, tarih, ses, tema)
+      │  │  ├─ data/             # 33 veri sınıfı (kitaplık, ders, not, yedek)
       │  │  ├─ ai/              # AI sohbet, onay, anahtar, çeviri
       │  │  ├─ prayer/          # namaz vakitleri + uyarı alıcısı
       │  │  ├─ vault/           # gizli kasa (kripto + UI)
@@ -239,9 +241,10 @@ teşhis lambaları (`btnDiagBadge` → özellik künyesi).
 | MGM | Hava durumu | Resmî olmayan kazıma (plan 4.3 açık) |
 | rumeli.edu.tr | Kampüs duyuruları | WebView + alan adı kilidi |
 | AdMob | Reklam | Test kimliği; yayın öncesi gerçek kimlik |
-| Firebase Crashlytics | Hata raporu | **kapalı** (`collection_enabled=false`) |
-| AI sağlayıcı | Sohbet/çeviri | Kullanıcı anahtarı veya gömülü anahtar |
-| TV yayınları | HLS | Kanal listesi `assets/channels.m3u` |
+| Firebase Crashlytics | Hata raporu | Varsayılan **kapalı**; `-Pumay.crashlytics=true` + gerçek `google-services.json` ile açılır |
+| AI sağlayıcı | Sohbet/çeviri | Kullanıcı anahtarı veya sunucu proxy'si (`umay.aiProxyUrl`). **APK'da anahtar yok** |
+| TV yayınları | HLS | Kanal listesi `assets/channels.m3u` (yalnız github flavor) |
+| Yarışma akışı | Günlük tarih tazeleme | `umay.competitionFeedUrl` (JSON) + `CompetitionWorker` (24 saat) |
 
 ---
 
@@ -304,7 +307,7 @@ metin normalizasyonu, ayrıştırıcılar, köprü katmanı.
 | 2 | Hava verisi MGM kazıma (resmî değil) | Açık (4.3) |
 | 3 | AdMob test kimliği | Açık (D1) |
 | 4 | PSS 474 MB (TV portu sonrası yükseldi) | İncelenecek |
-| 5 | 5.5 paket bölme: 24/119 sınıf taşındı | Devam |
+| 5 | 5.5 paket bölme: 59 sınıf `data/` + `core/` altına taşındı; kökte 39 kaldı | Kısmen |
 | 6 | 6.1 alt menü (5 sekme) | Onay bekliyor |
 | 7 | Kart sırası değişikliği | Onay bekliyor |
 | 8 | Play kapalı test, gizlilik politikası, keystore | Dış işler |

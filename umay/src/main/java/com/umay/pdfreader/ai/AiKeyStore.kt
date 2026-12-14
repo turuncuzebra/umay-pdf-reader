@@ -1,5 +1,8 @@
 package com.umay.pdfreader.ai
 
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*

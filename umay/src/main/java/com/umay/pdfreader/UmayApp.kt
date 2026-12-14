@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -27,6 +31,8 @@ class UmayApp : Application() {
         initPdfBox(this)
         // v46 — AI onay kapısı için uygulama bağlamı.
         try { AiConsent.init(this) } catch (_: Throwable) {}
+        // v58 (10.8) — AppPrefs kurulum kimliği ve proxy kotası için bağlam.
+        try { AppPrefs.init(this) } catch (_: Throwable) {}
         // v46 — yerel kontrol kaydı: `attach()` hiç çağrılmıyordu, ReadService
         // boşuna diske log yazmaya çalışıyordu.
         try {

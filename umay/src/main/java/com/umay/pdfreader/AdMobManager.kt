@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -115,9 +119,9 @@ object AdMobManager {
     }
 
     /** Alt sabit banner yerleştirir ve yükler (hata asla çökertmez). */
-    fun attachBanner(activity: Activity, container: FrameLayout) {
-        // v5.2 GUARD: reklamlar kapalıysa banner hiç eklenmez (alan daralır)
-        if (!adsEnabled(activity)) {
+    fun attachBanner(activity: Activity, container: FrameLayout, screen: String = "home") {
+        // v58 (11.5) — yalnız izinli ekranda banner (ana ekran).
+        if (!AdsPolicy.bannerAllowed(screen) || !adsEnabled(activity)) {
             container.removeAllViews()
             container.visibility = android.view.View.GONE
             return

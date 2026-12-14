@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -154,6 +158,11 @@ object AppPrefs {
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    // v58 (10.8) — arka plan işçileri ve ApiClient için uygulama bağlamı.
+    @Volatile private var appCtx: Context? = null
+    fun init(ctx: Context) { appCtx = ctx.applicationContext }
+    fun ctxOrNull(): Context? = appCtx
+
     // ── Ayarlar ────────────────────────────────────────────────
 
     fun getString(ctx: Context, key: String, def: String = ""): String =
@@ -300,7 +309,10 @@ object AppPrefs {
      * Boşsa uygulama çevrimdışı sohbete düşer; kullanıcı kendi anahtarını
      * Ayarlar'dan girebilir.
      */
-    val BUILTIN_API_KEY: String = BuildConfig.BUILTIN_API_KEY
+    // v58 (10.8) — APK'ya gömülü AI anahtarı KALDIRILDI. Anahtar sunucuda durur.
+    // İstemci yalnız proxy adresini bilir; adres boşsa anahtar kullanıcıdan alınır.
+    val AI_PROXY_URL: String = BuildConfig.AI_PROXY_URL
+    val aiProxyConfigured: Boolean get() = AI_PROXY_URL.isNotBlank()
     /**
      * Gömülü anahtarla birlikte önerilen model.
      * v5.4 (ONARIM 2): "gemini-3.8-flash" 28 Eki 2026'da sürekli 503 (aşırı yük)
@@ -318,15 +330,11 @@ object AppPrefs {
         val p = lastApiProvider ?: "gemini"
         if (lastApiKey == null) {
             val userKey = apiKeyFor(ctx, p)
-            lastApiKey = if (userKey.isNullOrBlank()) {
-                if (p == "gemini") BUILTIN_API_KEY else ""
-            } else userKey
+            lastApiKey = userKey.orEmpty()
         }
         if (lastApiModel == null) {
             val userModel = modelFor(ctx, p)
-            lastApiModel = if (userModel.isNullOrBlank()) {
-                if (p == "gemini") BUILTIN_API_MODEL else ""
-            } else userModel
+            lastApiModel = userModel.orEmpty()
         }
         if (lastApiBase == null) lastApiBase = baseUrlFor(ctx)
     }
@@ -434,6 +442,23 @@ object AppPrefs {
         if (p.getString(KEY_AI_DAY, "") != t) {
             p.edit().putString(KEY_AI_DAY, t).putInt(KEY_AI_USED, 0).apply()
         }
+    }
+
+    /** v58 (10.8) — kurulum kimliği: proxy kotası için rastgele UUID. Kişisel veri yok. */
+    fun installId(ctx: Context): String {
+        val p = prefs(ctx)
+        val mevcut = p.getString("install_id", null)
+        if (!mevcut.isNullOrBlank()) return mevcut
+        val id = java.util.UUID.randomUUID().toString()
+        p.edit().putString("install_id", id).apply()
+        return id
+    }
+
+    /** v58 (10.8) — sunucunun bildirdiği kalan AI hakkı (-1 = bilinmiyor). */
+    fun aiProxyRemaining(ctx: Context): Int = prefs(ctx).getInt("ai_proxy_left", -1)
+
+    fun setAiProxyRemaining(ctx: Context, n: Int) {
+        prefs(ctx).edit().putInt("ai_proxy_left", n).apply()
     }
 
     /** Kota kaldı mı? (bedava günlük hak + ödüllü reklam bonusu) */

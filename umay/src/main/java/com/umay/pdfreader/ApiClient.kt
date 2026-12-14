@@ -1,10 +1,15 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
 import com.umay.pdfreader.shelf.*
 import com.umay.pdfreader.ai.*
+import android.content.Context
 import com.umay.pdfreader.tts.*
 
 import okhttp3.MediaType.Companion.toMediaType
@@ -102,9 +107,17 @@ object ApiClient {
         else contextPages.joinToString("\n\n")
 
         val apiKey = (apiKeyOverride ?: AppPrefs.lastApiKey ?: "").trim()
+        // v58 (10.8) — Kullanıcı anahtarı yoksa istek SUNUCU PROXY'sine gider.
+        // Anahtar APK'da değil, sunucuda durur; kota cihaz başına sunucuda sayılır.
+        if (apiKey.isEmpty() && apiKeyOverride == null && AiProxy.configured) {
+            val c: Context = AppPrefs.ctxOrNull()
+                ?: throw ApiFatal("AI proxy için uygulama bağlamı yok. Uygulamayı yeniden aç.")
+            val r = AiProxy.ask(c, question, ctxText, history)
+            return r.text
+        }
         if (apiKey.isEmpty()) {
             throw ApiFatal(
-                "API anahtarı yok. Ayarlar → AI Ayarları'dan ücretsiz bir sağlayıcı " +
+                "API anahtarı yok. Ayarlar → AI Ayarları'ndan ücretsiz bir sağlayıcı " +
                     "(Gemini/OpenRouter) seçip anahtar girebilirsin."
             )
         }

@@ -30,8 +30,8 @@ Her senaryodan önce uygulama `force-stop` ile kapatıldı (TV senaryosu hariç)
 - **Code 67 MB**: iki APK'da ortak; sınıf sayısı ve native kütüphanelerden (PDF motoru).
   10.12 sınıf bölme bu değeri düşürür.
 - **Graphics 62 MB**: kart gradyanları ve gölgeler. Kart sayısı sabit olduğu için kabul edilebilir.
-- **Ayarlar +21 MB**: UMP SDK'sı ilk açılışta yükleniyor. Reklam kimlikleri gelince
-  tekrar ölçülmeli.
+- **Ayarlar +21 MB**: UMP SDK'sı ilk açılışta yükleniyor (tahmin; kesin neden
+  ölçülmedi). Reklam kimlikleri gelince tekrar ölçülmeli.
 - **TV'den dönüş −40 MB**: TV kaynakları serbest bırakılıyor, sızıntı yok.
 
 ## Ölçülemeyen

@@ -35,22 +35,30 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // v36.6 — GÖMÜLÜ AI ANAHTARI KAYNAKTAN ÇIKARILDI.
-        // Kaynak kod herkese açık yayınlanabilsin diye anahtar artık koda
-        // yazılmaz: önce ortam değişkeni (UMAY_GEMINI_KEY), yoksa
-        // local.properties içindeki `umay.geminiKey` okunur. İkisi de yoksa
-        // boş kalır → uygulama çevrimdışı sohbete düşer, kullanıcı kendi
-        // ücretsiz anahtarını Ayarlar'dan girebilir.
+        // v58 (10.8) — AI ANAHTARI ARTIK APK'YA GİRMEZ.
+        // Anahtar yalnız sunucu proxy'sinde durur. İstemci yalnız proxy adresini
+        // bilir: local.properties `umay.aiProxyUrl` veya ortam `UMAY_AI_PROXY_URL`.
+        // Adres boşsa kullanıcı kendi anahtarını girer (GitHub sürümü) veya
+        // sohbet çevrimdışı çalışır.
         val umayLocalProps = Properties()
         try {
             val lp = rootProject.file("local.properties")
             if (lp.exists()) lp.inputStream().use { umayLocalProps.load(it) }
         } catch (_: Throwable) {
         }
-        val builtinAiKey = System.getenv("UMAY_GEMINI_KEY")
-            ?: umayLocalProps.getProperty("umay.geminiKey")
-            ?: ""
-        buildConfigField("String", "BUILTIN_API_KEY", "\"$builtinAiKey\"")
+        val aiProxyUrl = (
+            umayLocalProps.getProperty("umay.aiProxyUrl")
+                ?: System.getenv("UMAY_AI_PROXY_URL") ?: ""
+            ).trim().removeSuffix("/")
+        buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
+
+        // v58 (12.6) — Proje yarışmaları akışı. Günlük güncelleme bu adresten
+        // okunur (JSON). Boşsa uygulama içindeki sabit liste kullanılır.
+        val competitionFeedUrl = (
+            umayLocalProps.getProperty("umay.competitionFeedUrl")
+                ?: System.getenv("UMAY_COMPETITION_FEED_URL") ?: ""
+            ).trim()
+        buildConfigField("String", "COMPETITION_FEED_URL", "\"$competitionFeedUrl\"")
 
         // v54 (10.5) — AdMob birim kimlikleri. local.properties veya ortam
         // değişkeninden okunur; boşsa Google test kimlikleri kullanılır ve

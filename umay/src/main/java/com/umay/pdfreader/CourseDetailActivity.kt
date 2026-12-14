@@ -1,5 +1,9 @@
 package com.umay.pdfreader
 
+import com.umay.pdfreader.*
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -867,7 +871,7 @@ class CourseDetailActivity : AppCompatActivity() {
     }
 
     /** Kitaplıkta bu kitaba karşılık gelen ders kaydı (doc). */
-    private fun docOf(bookId: String): com.umay.pdfreader.CourseStore.DocWithBook? =
+    private fun docOf(bookId: String): com.umay.pdfreader.data.CourseStore.DocWithBook? =
         CourseStore.docsOf(this, courseId).firstOrNull { it.doc.bookId == bookId }
 
     /** Kitaba uzun basma: aç / rafa taşı / dersten çıkar. */
@@ -906,7 +910,7 @@ class CourseDetailActivity : AppCompatActivity() {
     }
 
     /** "Rafa taşı": yerleşik 3 raf + kullanıcı rafları. */
-    private fun moveDocMenu(doc: com.umay.pdfreader.CourseStore.DocWithBook?) {
+    private fun moveDocMenu(doc: com.umay.pdfreader.data.CourseStore.DocWithBook?) {
         if (doc == null) return
         val customs = CourseShelfStore.shelves(this, courseId)
         val labels = categories.map { it.second } + customs.map { it.name }

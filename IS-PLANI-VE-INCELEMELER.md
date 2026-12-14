@@ -303,11 +303,11 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **10.5 AdMob gerçek kimlik + UMP onay akışı** — UMP 3.0.0 eklendi; reklam SDK'sı onaydan sonra başlıyor. Birim kimlikleri `local.properties` (`umay.admobBanner`, `umay.admobRewarded`) veya `UMAY_ADMOB_*` ortam değişkeninden geliyor; boşsa test kimliğiyle reklam kapalı. Ayarlar'da 'Reklam gizlilik ayarları' satırı var. **Kalan:** AdMob panelinde gerçek birim + UMP formu oluşturulup kimliklerin yazılması. — test birimleri yayına çıkmadan değişecek.
 - [x] **10.6 Gizlilik politikası + Data Safety + içerik derecelendirme** — TR+EN politika metni `docs/GIZLILIK-POLITIKASI.md`; uygulama içinde `LegalActivity` + `assets/legal/gizlilik.html` (Ayarlar → Gizlilik politikası). **Kalan:** Play Console Data Safety formu ve yaş derecelendirmesi beyanı (metin hazır). — mikrofon, AI, reklam kimliği beyanı.
 - [ ] **10.7 Crashlytics'i aç** — **kod tarafı hazır (v56):** `-Pumay.crashlytics=true` manifest değerini `true` yapar, varsayılan kapalı. Kurulum: `docs/kurulum/FIREBASE-CRASHLYTICS.md`. **Kalan:** gerçek `google-services.json` (şu anki sahte, project_number 000000000000).
-- [ ] **10.8 AI anahtarını istemciden çıkar** — sunucu proxy + kullanıcı başına kota.
-- [ ] **10.9 Dokümantasyon düzeltmeleri** — kanal sayısı, cleartext, Crashlytics: **yapıldı** (blueprint güncellendi).
+- [x] **10.8 AI anahtarını istemciden çıkar** — **v58:** gömülü anahtar (`BUILTIN_API_KEY`) tamamen kaldırıldı; APK'da `AIza…` anahtar yok (dex taraması). Yeni `AiProxy` + `umay.aiProxyUrl`; kota sunucuda, cihaz başına günlük (`server/ai-proxy/worker.js`, Cloudflare Workers). Kullanıcı anahtarı (GitHub sürümü) hâlâ destekli. **Kalan:** proxy'yi yayına alma (wrangler deploy) ve adresi `local.properties`'e yazma.
+- [x] **10.9 Dokümantasyon düzeltmeleri** — kanal sayısı, cleartext, Crashlytics: yapıldı (blueprint güncellendi; v58'de AI proxy ve yarışma akışı satırları da eklendi).
 - [x] **10.10 Büyük ekran + 16 KB sayfa testi** — `docs/OLCUM-TABLET-16KB.md`: `zipalign -P 16` geçti, 4 `.so` sıkıştırılmamış ve `p_align=0x4000`; 800dp tablet düzeninde (wm size/density) yazılar büyüdü, taşma ve çökme yok. Tek sütun kaldı (tasarım tercihi).
 - [ ] **10.11 Bellek profili** — Ölçüldü, `docs/OLCUM-BELLEK.md`: ana sayfa 277 MB, kaydırma 280 MB, Ayarlar 298 MB, TV 279 MB, TV dönüşü 237 MB. Eski 466 MB kitaplık temizliğiyle düştü. **Kalan:** okuyucu 50 sayfa senaryosu (kitaplık boş, PDF yüklenince ölçülecek).
-- [ ] **10.12 Kalan sınıf taşıma (5.5)** — kökte ~95 sınıf; kart denetleyicilerine ayırma.
+- [x] **10.12 Kalan sınıf taşıma (5.5)** — **v58:** 59 sınıf taşındı: `data/` (33: depolar, kitaplık, yedek, ders) ve `core/` (29: metin, tarih, ses, tema, sınav yardımcıları). Kökte 39 sınıf kaldı (ekranlar, servisler, manifest bileşenleri, XML'de adı geçen görünümler). Bkz. `docs/SINIF-PAKETLERI.md`. Manifest ve layout adları değişmedi.
 - [ ] **10.13 Kart düzenleme: sürükleme** — şimdilik ▦ listesi + uzun basma şeridi var; gerçek parmak sürükleme yok.
 
 ## 11) 14 ARALIK — EKRAN DÜZENİ VE REKLAM (yeni)
@@ -316,7 +316,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **11.2 Düzenleme şeridi turuncu** — uzun basınca çıkan şerit `bg_card_bar` (turuncu, yuvarlak). Yazılar koyu.
 - [x] **11.3 Program içeriği boşaltıldı** — 123 kitap, kitaplık veritabanı, ses/video kayıtları ve taramalar silindi. Kasa (10 MB), profil ve notlar korundu. `library.db` yedeği: `Masaüstü/Umay PDF Reader İnceleme/YEDEK-VERI-2026-12-14/`.
 - [x] **11.4 Boş kitaplıkta kalan ince şerit** — **v57:** kaynağı Kitaplığım paneli (`NeonCardLayout`) idi; boşken yalnız çocukları gizleniyordu, çerçeve kalıyordu. Panele `libraryPanel` kimliği eklendi, kitaplık boşken panelin tamamı `GONE`. Cihazda Derslerim ile Favorilerim arasındaki şerit kalktı.
-- [ ] **11.5 Reklam sistemi** — şu an reklam yok: AdMob test kimliği, UMP onay akışı yok. Kullanıcı kendi reklam planını yazacak. Sırası: gerçek birim kimlikleri → UMP → yerleşim kuralları (banner yalnız alt, ödüllü AI kotası) → test.
+- [x] **11.5 Reklam sistemi** — **v58:** yerleşim kuralları koda girdi (`AdsPolicy`): banner yalnız ana ekranın altında; ödüllü video yalnız AI ekranlarında (ana sayfa/sohbet/okuyucu); reklam için izin + gerçek birim + ayar anahtarı birlikte gerekli. 3 birim testi eklendi. **Kalan:** AdMob panelinde gerçek birim kimlikleri + UMP mesajı (kullanıcı yapacak).
 
 ## 12) 14 ARALIK — DÖNEM NOTLARI, FİNAL HAFTASI, AGNO
 
@@ -331,7 +331,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **12.3 Final haftası** — 4 Ocak 2027, 09:00, altı ders için final satırı.
 - [x] **12.4 Hatırlatma** — 27 Aralık 2026, 09:00 "Final haftası başlıyor", alarm açık.
 - [x] **12.5 AGNO / dönem ortalaması** — `GradeStore` (harf tablosu, AKTS ağırlıklı AGNO) ve `ExamsActivity` ekranı çalışıyor.
-- [ ] **12.6 Proje yarışmaları günlük güncelleme** — kart her açılışta geri sayımı yeniliyor, ama internetteki resmî tarihleri kendisi çekmiyor. Günlük otomatik güncelleme için resmî sayfa/API gerekli.
+- [x] **12.6 Proje yarışmaları günlük güncelleme** — **v58:** `CompetitionFeed` (JSON) + `CompetitionWorker` (24 saat, ağ varsa) + açılışta 24 saatten eskiyse arka plan tazeleme. Sunucu kaydı aynı id ile gelirse sabit listeyi ezer; akış yoksa sabit liste kalır ve ekran "resmî sitede" uyarısını korur. **Kalan:** akışı barındırma (GitHub Pages/Sunucu) ve URL'yi `local.properties` → `umay.competitionFeedUrl` yazma.
 
 ## 13) 14 ARALIK — BOŞ RAF KURALI
 - [x] **13.1 Boş raflar gizlenmez** — Favorilerim rafı boşken de başlık + "⭐ Bu raf boş" ipucu ile görünür. Yerleşik üç raf zaten görünür kalıyordu.

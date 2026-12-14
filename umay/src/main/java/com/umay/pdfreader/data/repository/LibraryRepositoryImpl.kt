@@ -1,5 +1,8 @@
 package com.umay.pdfreader.data.repository
 
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -9,8 +12,8 @@ import com.umay.pdfreader.tts.*
 import com.umay.pdfreader.*
 
 import android.content.Context
-import com.umay.pdfreader.Book
-import com.umay.pdfreader.BookStore
+import com.umay.pdfreader.data.Book
+import com.umay.pdfreader.data.BookStore
 import com.umay.pdfreader.domain.repository.LibraryRepository
 import java.io.File
 

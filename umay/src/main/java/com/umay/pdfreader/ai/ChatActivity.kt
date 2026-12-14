@@ -1,5 +1,8 @@
 package com.umay.pdfreader.ai
 
+import com.umay.pdfreader.core.*
+import com.umay.pdfreader.data.*
+
 import com.umay.pdfreader.weather.*
 import com.umay.pdfreader.prayer.*
 import com.umay.pdfreader.vault.*
@@ -114,7 +117,8 @@ class ChatActivity : AppCompatActivity() {
 
     private fun updateModeChip() {
         AppPrefs.warmApiCache(this)
-        val online = !AppPrefs.lastApiKey.isNullOrBlank()
+        // v58 (10.8) — proxy tanımlıysa anahtar olmasa da sohbet çevrimiçidir.
+        val online = !AppPrefs.lastApiKey.isNullOrBlank() || AppPrefs.aiProxyConfigured
         binding.modeChip.text = getString(if (online) R.string.sohbet_online else R.string.sohbet_offline)
         // v5.11: üstteki rozet zaten "AI bağlı" diyor → çevrimiçi iken aynı
         // satırı ipucunda TEKRARLAMIYORUZ (ekran kalabalıklaşmasın).
@@ -338,7 +342,7 @@ class ChatActivity : AppCompatActivity() {
         }
 
         val apiKey = AppPrefs.lastApiKey
-        val online = !apiKey.isNullOrBlank()
+        val online = !apiKey.isNullOrBlank() || AppPrefs.aiProxyConfigured
 
         // Offline özel komutlar
         if (!online) {
@@ -371,7 +375,9 @@ class ChatActivity : AppCompatActivity() {
         // (aynı sayfa iki kez eklenmez).
         return try {
             // v6 (Aşama 4) — AI günlük kota: doluysa ödüllü reklam + çevrimdışı
-            if (!AppPrefs.aiQuotaConsume(this)) {
+            // v58 (10.8) — proxy varsa kotayı SUNUCU sayar; yerelde ikinci kez
+            // harcamıyoruz (aksi halde hak iki kat hızlı biterdi).
+            if (!AppPrefs.aiProxyConfigured && !AppPrefs.aiQuotaConsume(this)) {
                 runOnUiThread { AdMobManager.offerAiBonus(this) }
                 return getString(R.string.ai_limit) + "\n\n" + runCatching {
                     BookRetriever.passages(pages, question, 1800)
