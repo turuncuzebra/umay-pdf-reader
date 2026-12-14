@@ -166,6 +166,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 ## FAZ 6 — ÜRÜN VE MAĞAZA KALİTESİ
 
 - [ ] **6.1 Alt menü (5 sekme)** (C) — Bugün / Kütüphane / Dersler / Araçlar / Ayarlar.
+- [x] **6.12 Ana sayfa kart gizleme + taşıma (v48)** — 14 Ara GÜNCELLEME 30: Ayarlar → Ana sayfa görünümü ile 6 kart gizlenir/açılır; gizli kart arka planda çalışır. Uzun bas → Yukarı/Aşağı taşı ile sıralama, `umay_home` tercihinde saklanır. Profil/Derslerim/Kitaplık sabit. GitHub `9e8e724`.
 - [x] **6.11 Ana sayfa kart sırası (onaylı)** — 14 Ara GÜNCELLEME 29: sıra Profil → Namaz → Hava → Derslerim → Kitaplık → UMAY Multi TV → Proje Yarışmaları → Araçlar → Gizli Kasa. `activity_main.xml` blokları taşındı; iki flavor derlendi, cihazda doğrulandı.
 - [ ] **6.2 Ana sayfa sadeleştirme** (C) — namaz + hava ince şerit; TV ve kasa "Araçlar"a.
 - [ ] **6.3 Ayarlar "Gelişmiş" bölümü** (C).
