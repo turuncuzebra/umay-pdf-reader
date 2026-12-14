@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UMAY PDF Okucu — Gizlilik Politikası</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 18px 16px 40px;
+    background: #0B1020; color: #E8EDF7;
+    font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #FF8A3D; }
+  h2 { font-size: 16px; margin: 22px 0 6px; color: #7FE3FF; }
+  p, li { color: #C9D3E6; }
+  ul { padding-left: 20px; }
+  .meta { font-size: 12px; color: #8A97AF; margin-bottom: 18px; }
+  .box {
+    background: #131A2E; border: 1px solid #24304B;
+    border-radius: 12px; padding: 12px 14px; margin: 12px 0;
+  }
+  .hr { height: 1px; background: #24304B; margin: 28px 0; }
+  code { color: #FFD9B8; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  td { border-bottom: 1px solid #24304B; padding: 7px 4px; font-size: 13.5px; vertical-align: top; }
+  td:first-child { color: #E8EDF7; width: 42%; }
+</style>
+</head>
+<body>
+
+<h1>Gizlilik Politikası</h1>
+<div class="meta">UMAY PDF Okucu · Son güncelleme: 14 Aralık 2026</div>
+
+<div class="box">
+  Kısa özet: belgelerin, notların, kayıtların ve kasa içeriğin <b>cihazında kalır</b>.
+  İnternete yalnız şu bilgiler çıkar: şehir adı (hava, namaz), okul sitesi,
+  AI'a gönderdiğin metin, reklam kimliği ve çökme kaydı.
+</div>
+
+<h2>1. Cihazda kalan veriler</h2>
+<ul>
+  <li>Profil: ad, üniversite, bölüm (isteğe bağlı).</li>
+  <li>Kitaplık: seçtiğin belgeler, kapaklar, okuma ilerlemesi, sayfa notları.</li>
+  <li>Dersler: ad, hoca, AKTS, notlar, program, sınav tarihleri.</li>
+  <li>Seyir defteri ve sohbet geçmişi.</li>
+  <li>Ses kayıtları: yalnız kayıt düğmesine bastığında mikrofondan alınır.</li>
+  <li><b>Gizli Kasa</b>: AES-GCM ile şifrelenir, anahtar Android Keystore'da.
+      Kasa yedeğe ve cihaz aktarımına <b>dahil edilmez</b>.</li>
+</ul>
+
+<h2>2. İnternete çıkan veriler</h2>
+<table>
+  <tr><td>Hava durumu</td><td>Şehir adı MGM'ye (mgm.gov.tr) gider.</td></tr>
+  <tr><td>Namaz vakitleri</td><td>Şehir adı vakit servisine gider.</td></tr>
+  <tr><td>Kampüs duyuruları</td><td>Okul sitesi uygulama içinde açılır.</td></tr>
+  <tr><td>Yapay zekâ</td><td>Yalnız AI düğmesine basınca seçtiğin sayfanın metni
+      veya sorun sağlayıcıya gider. Dosya yüklenmez. Her istek öncesi onay istenir.</td></tr>
+  <tr><td>Reklamlar</td><td>Google AdMob reklam kimliğini alır. AB/İngiltere'de
+      onay formu gösterilir; izin yoksa kişiselleştirilmiş reklam istenmez.</td></tr>
+  <tr><td>Hata raporu</td><td>Çökme kaydı Firebase Crashlytics'e gidebilir.
+      İçinde belge, not veya kasa verisi yoktur.</td></tr>
+</table>
+
+<h2>3. İzinler</h2>
+<ul>
+  <li><b>Mikrofon</b>: ders içi ses kaydı, yalnız düğmeye basınca.</li>
+  <li><b>Bildirim</b>: ders, sınav, namaz, hava uyarıları.</li>
+  <li><b>Kesin alarm</b>: hatırlatma tam saatinde gelsin diye.</li>
+  <li><b>Dosya erişimi</b>: kendi seçtiğin belgeleri açmak için.</li>
+</ul>
+<p>GitHub sürümünde "tüm dosyalara erişim" ve "APK kurma" izinleri de vardır.
+Mağaza (Play) sürümünde bu ikisi <b>yoktur</b>.</p>
+
+<h2>4. Silme ve hakların</h2>
+<ul>
+  <li>Yedek al: <b>Ayarlar → Yedek</b>.</li>
+  <li>Sil: <b>Ayarlar → Verileri temizle</b> veya uygulamayı kaldır.</li>
+  <li>Reklam izni: <b>Ayarlar → Reklam gizlilik ayarları</b>.</li>
+  <li>AI isteğini durdurmak için düğmeye basmaman yeterli.</li>
+</ul>
+
+<h2>5. Çocuklar</h2>
+<p>Uygulama 13 yaş altı çocuklara yönelik değildir. Reklamlar "G" sınıfıyla sınırlıdır.</p>
+
+<div class="hr"></div>
+
+<h1>Privacy Policy</h1>
+<div class="meta">UMAY PDF Okucu · Last update: 14 December 2026</div>
+
+<div class="box">
+  Summary: your documents, notes, recordings and vault stay <b>on your device</b>.
+  Only these leave it: city name (weather, prayer), the university site, the text
+  you send to AI, the ad ID and crash data.
+</div>
+
+<h2>1. Data kept on the device</h2>
+<ul>
+  <li>Profile: name, university, department (optional).</li>
+  <li>Library: chosen documents, covers, reading progress, page notes.</li>
+  <li>Courses: name, instructor, credits, grades, schedule, exam dates.</li>
+  <li>Journal and chat history.</li>
+  <li>Audio: recorded only when you press record.</li>
+  <li><b>Private vault</b>: AES-GCM with the key in Android Keystore.
+      Excluded from backup and device transfer.</li>
+</ul>
+
+<h2>2. Data sent over the network</h2>
+<table>
+  <tr><td>Weather</td><td>City name to MGM (mgm.gov.tr).</td></tr>
+  <tr><td>Prayer times</td><td>City name to the times service.</td></tr>
+  <tr><td>Campus news</td><td>University site opens in an in-app WebView.</td></tr>
+  <tr><td>AI</td><td>Only on your tap: the chosen page text or your question
+      goes to the provider. The file is not uploaded. You confirm each request.</td></tr>
+  <tr><td>Ads</td><td>Google AdMob receives the ad ID. In the EU/UK a consent form
+      is shown; without it, personalised ads are not requested.</td></tr>
+  <tr><td>Crash reports</td><td>Crash data may go to Firebase Crashlytics.
+      It holds no documents, notes or vault data.</td></tr>
+</table>
+
+<h2>3. Permissions</h2>
+<ul>
+  <li><b>Microphone</b>: course audio, on demand only.</li>
+  <li><b>Notifications</b>: class, exam, prayer, weather alerts.</li>
+  <li><b>Exact alarm</b>: reminders on time.</li>
+  <li><b>File access</b>: open the documents you choose.</li>
+</ul>
+<p>The GitHub build also has "all files access" and "install APK". The Play build does not.</p>
+
+<h2>4. Deletion and rights</h2>
+<ul>
+  <li>Backup: <b>Settings → Backup</b>.</li>
+  <li>Delete: <b>Settings → Clear data</b> or uninstall.</li>
+  <li>Ad consent: <b>Settings → Ad privacy settings</b>.</li>
+</ul>
+
+<h2>5. Children</h2>
+<p>The app is not directed to children under 13. Ads are limited to the "G" rating.</p>
+
+</body>
+</html>

@@ -201,6 +201,15 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowHomeCards.setOnClickListener { showHomeCardsDialog() }
         // v54 (10.5) — reklam gizlilik seçimlerini yeniden aç
         binding.rowAdPrivacy.setOnClickListener { AdConsent.showPrivacyOptions(this) }
+        // v55 (10.6) — gizlilik politikası (uygulama içi, internet gerekmez)
+        binding.rowPrivacyPolicy.setOnClickListener {
+            try {
+                android.util.Log.i("SettingsActivity", "gizlilik: aciliyor")
+                startActivity(android.content.Intent(this, LegalActivity::class.java))
+            } catch (t: Throwable) {
+                android.util.Log.e("SettingsActivity", "gizlilik acilamadi", t)
+            }
+        }
         binding.rowHomeReset.setOnClickListener {
             HomeCards.reset(this)
             android.widget.Toast.makeText(

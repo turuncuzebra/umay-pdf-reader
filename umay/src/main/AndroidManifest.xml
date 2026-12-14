@@ -180,6 +180,13 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- v55 (10.6) — gizlilik politikası (yerel HTML) -->
+        <activity
+            android:name=".LegalActivity"
+            android:exported="false"
+            android:label="@string/gizlilik_politikasi"
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".ScannerActivity"
             android:exported="false"

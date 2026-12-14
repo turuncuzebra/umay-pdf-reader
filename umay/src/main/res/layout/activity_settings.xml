@@ -578,6 +578,11 @@
             <TextView
                 style="@style/SettingsHint"
                 android:text="@string/reklam_gizlilik_ipucu" />
+
+            <TextView
+                android:id="@+id/rowPrivacyPolicy"
+                style="@style/SettingsRow"
+                android:text="@string/gizlilik_politikasi" />
         </LinearLayout>
 
         <!-- ══════════ 6. HAKKINDA & GÜNCELLEME ══════════ -->

@@ -964,4 +964,6 @@
 
     <string name="reklam_gizlilik">Ad privacy settings</string>
     <string name="reklam_gizlilik_ipucu">You can change your ad consent here. Ads are shown only with this consent.</string>
+
+    <string name="gizlilik_politikasi">Privacy policy</string>
 </resources>
