@@ -117,7 +117,7 @@
                 android:id="@+id/greetingCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_profile_card"
                 android:clickable="true"
                 android:focusable="true"
@@ -236,7 +236,7 @@
                 android:id="@+id/prayerCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_card_prayer"
                 android:clickable="true"
                 android:focusable="true"
@@ -304,7 +304,7 @@
                 android:id="@+id/weatherCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_card_weather"
                 android:clickable="true"
                 android:focusable="true"
@@ -431,7 +431,8 @@
                 android:id="@+id/cardCourses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:layout_marginTop="14dp">
 
 <!-- 4. DERSLER — v40: kahraman kartın HEMEN ALTINDA (kullanıcı isteği) -->
             <com.umay.pdfreader.NeonCardLayout
@@ -793,7 +794,8 @@
                 android:id="@+id/cardLibrary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:layout_marginTop="14dp">
 
 <!-- 5. KİTAPLIĞIM: arama + sıralama (v25 — neon çerçeveli bölüm) -->
             <com.umay.pdfreader.NeonCardLayout
@@ -1011,7 +1013,7 @@
                 android:id="@+id/tvCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_card_tv"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -1168,7 +1170,7 @@
                 android:id="@+id/competitionWindow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_panel"
                 android:orientation="vertical"
                 android:padding="12dp">
@@ -1253,7 +1255,7 @@
                 android:id="@+id/toolsPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="14dp"
                 android:orientation="vertical"
                 android:padding="10dp">
 

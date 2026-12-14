@@ -247,7 +247,7 @@ object HomeCards {
         bar.tag = TAG_BAR
         bar.orientation = LinearLayout.HORIZONTAL
         bar.gravity = Gravity.CENTER_VERTICAL
-        bar.setBackgroundResource(R.drawable.bg_widget_tile)
+        bar.setBackgroundResource(R.drawable.bg_card_bar)
         val pad = dp(activity, 8)
         bar.setPadding(pad, pad, pad, pad)
         bar.layoutParams = LinearLayout.LayoutParams(
@@ -270,7 +270,7 @@ object HomeCards {
 
         val hide = TextView(activity)
         hide.text = activity.getString(R.string.home_hide_card)
-        hide.setTextColor(activity.getColor(R.color.umay_text))
+        hide.setTextColor(activity.getColor(R.color.umay_on_accent))
         hide.textSize = 11f
         hide.typeface = Typeface.DEFAULT_BOLD
         hide.gravity = Gravity.CENTER
@@ -307,9 +307,7 @@ object HomeCards {
         tv.textSize = textSize
         tv.gravity = Gravity.CENTER
         tv.typeface = Typeface.DEFAULT_BOLD
-        tv.setTextColor(
-            activity.getColor(if (accent) R.color.umay_accent else R.color.umay_text_dim)
-        )
+        tv.setTextColor(activity.getColor(R.color.umay_on_accent))
         tv.setOnClickListener { onClick() }
         val lp = LinearLayout.LayoutParams(dp(activity, sizeDp), dp(activity, 34))
         lp.marginEnd = dp(activity, 4)

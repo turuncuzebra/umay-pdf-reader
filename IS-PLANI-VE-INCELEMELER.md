@@ -309,3 +309,11 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [ ] **10.11 Bellek profili** — PSS 466 MB. 3 senaryo: ana sayfa 2 dk, okuyucu 50 sayfa, TV'den dönüş.
 - [ ] **10.12 Kalan sınıf taşıma (5.5)** — kökte ~95 sınıf; kart denetleyicilerine ayırma.
 - [ ] **10.13 Kart düzenleme: sürükleme** — şimdilik ▦ listesi + uzun basma şeridi var; gerçek parmak sürükleme yok.
+
+## 11) 14 ARALIK — EKRAN DÜZENİ VE REKLAM (yeni)
+
+- [x] **11.1 Kart aralıkları eşitlendi** — 9 kartın hepsi 14dp üst boşluk. Sarmalayıcı içindeki çift boşluk sıfırlandı.
+- [x] **11.2 Düzenleme şeridi turuncu** — uzun basınca çıkan şerit `bg_card_bar` (turuncu, yuvarlak). Yazılar koyu.
+- [x] **11.3 Program içeriği boşaltıldı** — 123 kitap, kitaplık veritabanı, ses/video kayıtları ve taramalar silindi. Kasa (10 MB), profil ve notlar korundu. `library.db` yedeği: `Masaüstü/Umay PDF Reader İnceleme/YEDEK-VERI-2026-12-14/`.
+- [ ] **11.4 Boş kitaplıkta kalan ince şerit** — Derslerim ile Sık Kullanılanlar arasında boş, yuvarlak bir şerit görünüyor. Kaynağı bulunup boşken gizlenecek.
+- [ ] **11.5 Reklam sistemi** — şu an reklam yok: AdMob test kimliği, UMP onay akışı yok. Kullanıcı kendi reklam planını yazacak. Sırası: gerçek birim kimlikleri → UMP → yerleşim kuralları (banner yalnız alt, ödüllü AI kotası) → test.
