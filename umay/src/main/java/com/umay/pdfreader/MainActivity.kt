@@ -157,6 +157,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             catch (t: Throwable) { BookStore.logError(this, "onboarding", t) }
         }
 
+        // v59 — abonelik varsa arka planda geri yükle (yeni cihaz/kurulum).
+        try { BillingManager.restore(this) } catch (_: Throwable) { }
+
         // v54 (10.5) — önce UMP onayı, sonra reklam SDK'sı ve banner.
         // Onay formu yoksa akış beklemeden devam eder.
         try {

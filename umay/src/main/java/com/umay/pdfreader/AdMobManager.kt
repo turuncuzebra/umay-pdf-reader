@@ -73,7 +73,9 @@ object AdMobManager {
      * cezalandırmaz. Gerçek AdMob kimlikleri girilince otomatik açılır.
      */
     fun adsEnabled(ctx: Context): Boolean =
-        AppPrefs.getBool(ctx, AppPrefs.KEY_ADS_ENABLED, true) &&
+        // v59 — reklamsız abonelik varsa hiç reklam yüklenmez.
+        !AppPrefs.isPro(ctx) &&
+            AppPrefs.getBool(ctx, AppPrefs.KEY_ADS_ENABLED, true) &&
             !isTestUnit(BANNER_UNIT_ID) && !isTestUnit(REWARDED_UNIT_ID)
 
     /** Kota aşımında kullanıcıya gösterilen standart mesaj (Aşama 2.4). */

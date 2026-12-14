@@ -585,6 +585,19 @@
                 android:text="@string/gizlilik_politikasi" />
         </LinearLayout>
 
+        <!-- v59 — Reklamsız abonelik (Play Billing) -->
+        <LinearLayout style="@style/SettingsCard">
+
+            <TextView
+                android:id="@+id/rowBilling"
+                style="@style/SettingsRow"
+                android:text="@string/reklamsiz_surum" />
+
+            <TextView
+                style="@style/SettingsHint"
+                android:text="@string/reklamsiz_surum_ipucu" />
+        </LinearLayout>
+
         <!-- ══════════ 6. HAKKINDA & GÜNCELLEME ══════════ -->
         <TextView
             style="@style/SettingsSection"

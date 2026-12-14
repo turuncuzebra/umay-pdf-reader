@@ -206,6 +206,8 @@ class SettingsActivity : AppCompatActivity() {
         // v54 (10.5) — reklam gizlilik seçimlerini yeniden aç
         binding.rowAdPrivacy.setOnClickListener { AdConsent.showPrivacyOptions(this) }
         // v55 (10.6) — gizlilik politikası (uygulama içi, internet gerekmez)
+        // v59 — reklamsız abonelik (Play Billing)
+        binding.rowBilling.setOnClickListener { showBillingDialog() }
         binding.rowPrivacyPolicy.setOnClickListener {
             try {
                 android.util.Log.i("SettingsActivity", "gizlilik: aciliyor")
@@ -741,6 +743,73 @@ class SettingsActivity : AppCompatActivity() {
 
     /** v39 — MÜKERRER: yalnız birebir aynı içerikli dosyalar (SHA-256). */
     /** v48 — ana sayfa kartlarını göster/gizle. Kapalı kart arka planda çalışır. */
+    /** v59 — abonelik penceresi: planlar + geri yükle. */
+    private fun showBillingDialog() {
+        if (AppPrefs.isPro(this)) {
+            val until = AppPrefs.proUntil(this)
+            val bitis = if (until > System.currentTimeMillis()) {
+                java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("tr", "TR"))
+                    .format(java.util.Date(until))
+            } else "süresiz"
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.reklamsiz_surum)
+                .setMessage("Reklamsız sürüm açık.\nBitiş: $bitis")
+                .setPositiveButton("Tamam", null)
+                .setNeutralButton("Geri yükle") { _, _ -> restorePurchases() }
+                .show()
+            return
+        }
+        BillingManager.loadPlans(this) { plans ->
+            runOnUiThread {
+                if (plans.isEmpty()) {
+                    androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.reklamsiz_surum)
+                        .setMessage(
+                            "Play Mağaza'da abonelik ürünü bulunamadı. " +
+                                "Ürün henüz yayınlanmadıysa birkaç saat sürebilir."
+                        )
+                        .setPositiveButton("Tamam", null)
+                        .setNeutralButton("Geri yükle") { _, _ -> restorePurchases() }
+                        .show()
+                    return@runOnUiThread
+                }
+                val etiketler = plans.map { "${it.title} — ${it.price}" }.toTypedArray()
+                androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.reklamsiz_surum)
+                    .setItems(etiketler) { _, i -> buyPlan(plans[i]) }
+                    .setNegativeButton("Kapat", null)
+                    .setNeutralButton("Geri yükle") { _, _ -> restorePurchases() }
+                    .show()
+            }
+        }
+    }
+
+    private fun buyPlan(plan: BillingManager.Plan) {
+        BillingManager.buy(this, plan) { ok, msg ->
+            runOnUiThread {
+                if (ok) {
+                    android.widget.Toast.makeText(
+                        this, "Reklamsız sürüm açıldı. Teşekkürler!", android.widget.Toast.LENGTH_LONG
+                    ).show()
+                } else if (!msg.isNullOrBlank()) {
+                    android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun restorePurchases() {
+        BillingManager.restore(this) { ok ->
+            runOnUiThread {
+                android.widget.Toast.makeText(
+                    this,
+                    if (ok) "Abonelik geri yüklendi." else "Etkin abonelik bulunamadı.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     private fun showHomeCardsDialog() {
         val cards = HomeCards.HIDEABLE.filter {
             it.hideable && !(it.key == "tv" && BuildConfig.PLAY_BUILD)

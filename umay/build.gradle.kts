@@ -300,5 +300,7 @@ dependencies {
 
     // ── Firebase Crashlytics ──
     implementation("com.google.firebase:firebase-crashlytics:18.6.1")
+    // v59 — abonelik (reklamsız aylık/yıllık) için Google Play Faturalandırma.
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
 }
 

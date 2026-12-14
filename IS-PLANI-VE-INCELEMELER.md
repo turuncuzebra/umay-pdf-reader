@@ -336,3 +336,12 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 ## 13) 14 ARALIK — BOŞ RAF KURALI
 - [x] **13.1 Boş raflar gizlenmez** — Favorilerim rafı boşken de başlık + "⭐ Bu raf boş" ipucu ile görünür. Yerleşik üç raf zaten görünür kalıyordu.
 - [x] **13.2 Boşluk sembolü** — boş raf ipucu yıldız işaretiyle (`raf_bos_sembol`), ilk kullanan rafı tanır.
+
+## 14) v59 — ABONELİK VE MAĞAZA (14 Aralık 2026, akşam)
+
+- [x] **14.1 Kullanılmayan izin temizliği** — Play manifest'ten `FOREGROUND_SERVICE_SPECIAL_USE` kaldırıldı (APK'da 0).
+- [x] **14.2 Play Billing altyapısı** — `billing-ktx:7.1.1`; `BillingManager` (plan sorgu, satın alma, acknowledge, geri yükleme); `AppPrefs.isPro` (bitiş zamanı); reklamlar Pro'da tamamen kapalı; Pro'da günlük AI hakkı 60 (ücretsiz 10).
+- [x] **14.3 Ayarlar → Reklamsız sürüm** — plan penceresi (aylık/yıllık, Play fiyatıyla), "Geri yükle" düğmesi.
+- [x] **14.4 İmzalı AAB** — `umay-play-release.aab` 38 MB, `jarsigner` doğrulandı; upload anahtarı `GUNCELLEME_ANAHTARLARI/umay-release.jks`.
+- [x] **14.5 Yükleme rehberi** — `docs/MAGAZA-YUKLEME.md`: hesap, mağaza kaydı, formlar, `umay_noads` / `monthly` 39,90 TL / `yearly` 199 TL, test edicileri.
+- [ ] **14.6 Play Console'a yükleme** — panel girişi ve form doldurma kullanıcıda (oturum açma gerekiyor).

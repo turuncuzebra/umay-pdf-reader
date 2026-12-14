@@ -411,6 +411,11 @@ object AppPrefs {
 
     /** Her gün ücretsiz AI isteği (özet/sohbet). */
     const val AI_DAILY_FREE = 10
+    /** v59 — reklamsız abonelikte günlük AI hakkı. */
+    const val AI_DAILY_PRO = 60
+
+    /** Günlük ücretsiz AI hakkı (abonelikte yüksek). */
+    fun aiDailyFree(ctx: Context): Int = if (isPro(ctx)) AI_DAILY_PRO else AI_DAILY_FREE
     /** Ödüllü reklam izlenince verilen ekstra hak. */
     const val AI_REWARDED_BONUS = 5
 
@@ -461,18 +466,40 @@ object AppPrefs {
         prefs(ctx).edit().putInt("ai_proxy_left", n).apply()
     }
 
+    // v59 — REKLAMSIZ ABONELİK durumu (Play Billing).
+    const val KEY_PRO_UNTIL = "pro_until"
+    const val KEY_PRO_LIFETIME = "pro_lifetime"
+
+    /** Abonelik/ömür boyu reklamsız mı? */
+    fun isPro(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        if (p.getBoolean(KEY_PRO_LIFETIME, false)) return true
+        return p.getLong(KEY_PRO_UNTIL, 0L) > System.currentTimeMillis()
+    }
+
+    /** Aboneliğin bitiş zamanı (ms). 0 = yok. */
+    fun proUntil(ctx: Context): Long = prefs(ctx).getLong(KEY_PRO_UNTIL, 0L)
+
+    fun setProUntil(ctx: Context, millis: Long) {
+        prefs(ctx).edit().putLong(KEY_PRO_UNTIL, millis).apply()
+    }
+
+    fun setProLifetime(ctx: Context) {
+        prefs(ctx).edit().putBoolean(KEY_PRO_LIFETIME, true).apply()
+    }
+
     /** Kota kaldı mı? (bedava günlük hak + ödüllü reklam bonusu) */
     fun aiQuotaLeft(ctx: Context): Int {
         val p = prefs(ctx)
         syncAiDay(p)
-        return AI_DAILY_FREE + p.getInt(KEY_AI_BONUS, 0) - p.getInt(KEY_AI_USED, 0)
+        return aiDailyFree(ctx) + p.getInt(KEY_AI_BONUS, 0) - p.getInt(KEY_AI_USED, 0)
     }
 
     /** Bir AI isteği harcar; hak yoksa false döner (asla çökmez). */
     fun aiQuotaConsume(ctx: Context): Boolean {
         val p = prefs(ctx)
         syncAiDay(p)
-        val left = AI_DAILY_FREE + p.getInt(KEY_AI_BONUS, 0) - p.getInt(KEY_AI_USED, 0)
+        val left = aiDailyFree(ctx) + p.getInt(KEY_AI_BONUS, 0) - p.getInt(KEY_AI_USED, 0)
         if (left <= 0) return false
         p.edit().putInt(KEY_AI_USED, p.getInt(KEY_AI_USED, 0) + 1).apply()
         return true
