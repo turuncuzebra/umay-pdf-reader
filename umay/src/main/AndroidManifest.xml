@@ -77,12 +77,12 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
 
-        <!-- v6 (Aşama 6.2) — Crashlytics otomatik gönderimi: gerçek
-             google-services.json bağlanana kadar KAPALI (CrashLog yerel
-             günlüğe yazar; gerçek proje gelince bu satırı silmek yeterli). -->
+        <!-- v56 (10.7) — Crashlytics gönderimi derleme anahtarına bağlı.
+             Gerçek google-services.json + `-Pumay.crashlytics=true` ile açılır.
+             Anahtar yoksa kapalı kalır; CrashLog yerel günlüğe yazar. -->
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
-            android:value="false" />
+            android:value="${crashlyticsEnabled}" />
 
         <activity
             android:name=".MainActivity"

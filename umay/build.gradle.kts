@@ -62,6 +62,13 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewarded\"")
 
+        // v56 (10.7) — Crashlytics gönderimi. Varsayılan KAPALI.
+        // Açmak için: -Pumay.crashlytics=true (gerçek google-services.json şart).
+        val crashlyticsEnabled =
+            (project.findProperty("umay.crashlytics") as String?)?.toBoolean() ?: false
+        manifestPlaceholders["crashlyticsEnabled"] = crashlyticsEnabled.toString()
+        buildConfigField("boolean", "CRASHLYTICS_ENABLED", crashlyticsEnabled.toString())
+
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
