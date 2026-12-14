@@ -30,8 +30,8 @@ android {
         // v24 (28 Eki 2026, AŞAMA 1): ⭐ Favoriler rafı + bildirim/alarm izin
         // merkezi (HyperOS yönlendirmesi) + kapak negatif önbelleği +
         // ders-kaynak backfill — 5.5 / code 23
-        versionCode = 39
-        versionName = "5.22"
+        versionCode = 40
+        versionName = "5.23"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -304,6 +304,6 @@ dependencies {
     // ── Firebase Crashlytics ──
     implementation("com.google.firebase:firebase-crashlytics:18.6.1")
     // v59 — abonelik (reklamsız aylık/yıllık) için Google Play Faturalandırma.
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
 }
 

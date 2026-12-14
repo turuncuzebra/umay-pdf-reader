@@ -116,10 +116,10 @@ object BillingManager {
                     )
                 )
                 .build()
-            c.queryProductDetailsAsync(params) { res, list ->
+            c.queryProductDetailsAsync(params) { res, sonuc ->
                 val out = ArrayList<Plan>()
                 if (res.responseCode == BillingClient.BillingResponseCode.OK) {
-                    list.forEach { d ->
+                    sonuc.productDetailsList.orEmpty().forEach { d ->
                         d.subscriptionOfferDetails.orEmpty().forEach { o ->
                             val price = o.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice
                                 ?: ""
