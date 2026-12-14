@@ -138,6 +138,7 @@ public final class AdManager {
     public static void resetForTestMode() { inited = false; }
 
     public static void init(final Activity activity) {
+        if (!Ads.ADS_ENABLED) return;
         hookLifecycle(activity);
         if (!Ads.SDK_READY) return;
         // Sahip modunda reklamlar kapatıldıysa SDK'ya hiç istek gitmez.
@@ -304,6 +305,7 @@ public final class AdManager {
      * (videonun uzerine binmez). Reklamsiz surede banner eklenmez, veri gostergesi kalir.
      */
     public static void wrap(final Activity activity, View content) {
+        if (!Ads.ADS_ENABLED) return;
         wrap(activity, content, null);
     }
 
@@ -335,6 +337,7 @@ public final class AdManager {
      * istenir (Ads.RADIO_BANNER_UNITS); serit + veri gosterisi aynen kalir.
      */
     public static void wrapRadio(final Activity activity, View content) {
+        if (!Ads.ADS_ENABLED) return;
         wrapInternal(activity, content, null, true, Ads.RADIO_BANNER_UNITS);
     }
 

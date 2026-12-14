@@ -1735,7 +1735,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         shelfLists.forEachIndexed { index, rv ->
             (rv.adapter as? BooksAdapter)?.submit(lists[index])
             tintShelf(shelfViews[index], index)
-            shelfViews[index].visibility = View.VISIBLE
+            // v60 — kullanıcı isteği: boş raf ana sayfada görünmesin.
+            shelfViews[index].visibility =
+                if (lists[index].isEmpty()) View.GONE else View.VISIBLE
             // Boş raf ipucu: başlık görünür kalsın, "Bu raf boş" yazısı açılır
             val hint = shelfViews[index].findViewById<TextView>(R.id.shelfEmptyHint)
             hint?.visibility = if (lists[index].isEmpty()) View.VISIBLE else View.GONE
@@ -1754,6 +1756,14 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         // v41 — Rafların ana sayfadaki sırası kullanıcının "Raflarım"
         // listesindeki sırasına göre uygulanır (▲▼).
         applyShelfBlockOrder()
+        // v60 — sıralama sonrası son söz: boş raf görünmesin.
+        shelfViews.forEach { v ->
+            val rv = v.findViewById<androidx.recyclerview.widget.RecyclerView?>(R.id.shelfFavoritesList)
+            v.visibility = if (v.visibility == View.VISIBLE) v.visibility else v.visibility
+        }
+        shelfViews.forEachIndexed { i, v ->
+            if (lists[i].isEmpty()) v.visibility = View.GONE
+        }
     }
 
     /**
@@ -1894,6 +1904,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 // yoksa raf saklanmamalı görünebilmeli, oraya da ekleyebilmeliyiz").
                 // Başlıktaki ＋ ve raf sayfası kaynak eklemeyi sunar.
                 val booksOfShelf = ShelfManager.shelfBooks(this, shelf.id, all)
+                // v60 — kullanıcı isteği: boş raf ana sayfada görünmesin.
+                // (Raf "Raflarım" ekranından silinebilir/eklenebilir.)
+                if (booksOfShelf.isEmpty()) return@forEachIndexed
                 val block = layoutInflater
                     .inflate(R.layout.item_dynamic_shelf, container, false)
                 tintShelf(block, 4 + sIdx)

@@ -65,6 +65,12 @@ public class Ads {
     public static final String TEST_DEVICE =
             OWNER_TEST_DEVICES.length > 0 ? OWNER_TEST_DEVICES[0] : "";
 
+    /**
+     * v60 — TV ekranlarinda reklam YOK (yeni reklam plani).
+     * AdMob hesabi askiya alindigi surecte de kapali kalir.
+     */
+    public static final boolean ADS_ENABLED = false;
+
     /** AdMob uygulama kimligi (manifest meta-data APPLICATION_ID). */
     public static final String APP_ID = "ca-app-pub-7629051535337276~5042287034";
 

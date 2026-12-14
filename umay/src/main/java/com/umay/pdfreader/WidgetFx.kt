@@ -142,9 +142,11 @@ class WeatherFxView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         when (mode) {
-            WeatherMode.SUNNY -> drawLightWaves(canvas, w, h, 1f)
+            // v60 — kullanıcı isteği: ekranı çapraz kesen turuncu ışık şeritleri
+            // kaldırıldı. Güneşli havada yalnız küçük parıltılar kalır.
+            WeatherMode.SUNNY -> drawSparkles(canvas, w, h, 1f)
             WeatherMode.PARTLY -> {
-                drawLightWaves(canvas, w, h, 0.55f)
+                drawSparkles(canvas, w, h, 0.55f)
                 drawClouds(canvas, w, h, 3, 0.050f)
             }
             WeatherMode.CLOUDY -> drawClouds(canvas, w, h, 5, 0.075f)
@@ -161,35 +163,24 @@ class WeatherFxView @JvmOverloads constructor(
      * Bu yüzden güneş yalnızca hava kartındaki ikonda parlar; sayfada ise
      * çapraz ışık dalgaları soldan sağa geçer, parlar ve söner.
      */
-    private fun drawLightWaves(canvas: Canvas, w: Float, h: Float, intensity: Float) {
+    /**
+     * v60 — Yalnız küçük parıltılar. Eski sürümde burada ekranı çapraz kesen
+     * turuncu bantlar çiziliyordu; kullanıcı istemedi, kaldırıldı.
+     */
+    private fun drawSparkles(canvas: Canvas, w: Float, h: Float, intensity: Float) {
         paint.style = Paint.Style.FILL
-        val now = phase
-        for (i in 0 until 3) {
-            val cycle = ((now * 0.06f + i * 0.37f) % 1f)
-            val alpha = (sin(cycle * Math.PI).toFloat().coerceAtLeast(0f)) * 52f * intensity
-            if (alpha < 2f) continue
-            val bandWidth = w * 0.42f
-            val cx = -bandWidth + (w + bandWidth * 2f) * cycle
-            // v47 (3.5) — her karede LinearGradient/intArray ÜRETİLMEZ;
-            // yumuşak kenar yerine tek renk + alfa kullanılır.
-            paint.shader = null
-            paint.color = Color.argb(alpha.toInt(), 255, 226, 140)
-            canvas.save()
-            canvas.rotate(-18f, w / 2f, h / 2f)
-            canvas.drawRect(cx - bandWidth, -h, cx + bandWidth, h * 2f, paint)
-            canvas.restore()
-        }
         paint.shader = null
-        // hafif parıltılar (soldan sağa süzülür, söner)
+        val now = phase
         repeat(5) { i ->
             val cycle = ((now * 0.035f + i * 0.21f) % 1f)
-            val a = (sin(cycle * Math.PI).toFloat().coerceAtLeast(0f)) * 120f * intensity
+            val a = (sin(cycle * Math.PI).toFloat().coerceAtLeast(0f)) * 110f * intensity
             if (a < 4f) return@repeat
             val x = (w * (0.1f + 0.8f * ((cycle + i * 0.13f) % 1f)))
             val y = h * (0.18f + 0.55f * ((i * 0.19f + cycle * 0.3f) % 1f))
             paint.color = Color.argb(a.toInt(), 255, 240, 190)
-            canvas.drawCircle(x, y, 2.5f + 2f * sin(now + i), paint)
+            canvas.drawCircle(x, y, 2.2f + 2f * sin(now + i).toFloat(), paint)
         }
+        paint.shader = null
     }
 
     private fun drawClouds(canvas: Canvas, w: Float, h: Float, count: Int, alpha: Float) {
