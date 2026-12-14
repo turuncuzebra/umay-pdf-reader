@@ -804,7 +804,8 @@
                 android:layout_marginTop="18dp"
                 android:background="@drawable/bg_panel"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:padding="10dp"
+                android:id="@+id/libraryPanel">
 
             <TextView
                 android:id="@+id/libraryLabel"

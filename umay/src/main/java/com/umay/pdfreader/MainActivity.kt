@@ -1315,6 +1315,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         try { applyShelfTheme() } catch (t: Throwable) {
             BookStore.logError(this, "applyShelfTheme", t)
         }
+        // v57 (11.4) — kitaplık boşken arama/sıralama paneli tamamen gizlenir;
+        // yoksa çerçeve boş bir ince şerit olarak kalıyordu.
+        binding.libraryPanel.visibility = if (empty) View.GONE else View.VISIBLE
         binding.searchInput.visibility = if (empty) View.GONE else View.VISIBLE
         binding.sortRow.visibility = if (empty) View.GONE else View.VISIBLE
         binding.libraryLabel.visibility = if (empty) View.GONE else View.VISIBLE

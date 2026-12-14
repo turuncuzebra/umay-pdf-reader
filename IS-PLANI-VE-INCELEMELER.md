@@ -315,7 +315,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **11.1 Kart aralıkları eşitlendi** — 9 kartın hepsi 14dp üst boşluk. Sarmalayıcı içindeki çift boşluk sıfırlandı.
 - [x] **11.2 Düzenleme şeridi turuncu** — uzun basınca çıkan şerit `bg_card_bar` (turuncu, yuvarlak). Yazılar koyu.
 - [x] **11.3 Program içeriği boşaltıldı** — 123 kitap, kitaplık veritabanı, ses/video kayıtları ve taramalar silindi. Kasa (10 MB), profil ve notlar korundu. `library.db` yedeği: `Masaüstü/Umay PDF Reader İnceleme/YEDEK-VERI-2026-12-14/`.
-- [ ] **11.4 Boş kitaplıkta kalan ince şerit** — Boş raflar artık gizlenmiyor (Favorilerim ⭐ ipucu ile görünür). Kalan ince şerit hâlâ açık. — Derslerim ile Sık Kullanılanlar arasında boş, yuvarlak bir şerit görünüyor. Kaynağı bulunup boşken gizlenecek.
+- [x] **11.4 Boş kitaplıkta kalan ince şerit** — **v57:** kaynağı Kitaplığım paneli (`NeonCardLayout`) idi; boşken yalnız çocukları gizleniyordu, çerçeve kalıyordu. Panele `libraryPanel` kimliği eklendi, kitaplık boşken panelin tamamı `GONE`. Cihazda Derslerim ile Favorilerim arasındaki şerit kalktı.
 - [ ] **11.5 Reklam sistemi** — şu an reklam yok: AdMob test kimliği, UMP onay akışı yok. Kullanıcı kendi reklam planını yazacak. Sırası: gerçek birim kimlikleri → UMP → yerleşim kuralları (banner yalnız alt, ödüllü AI kotası) → test.
 
 ## 12) 14 ARALIK — DÖNEM NOTLARI, FİNAL HAFTASI, AGNO
