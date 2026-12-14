@@ -1791,14 +1791,14 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         try {
             val byId = all.associateBy { it.id }
             val books = FavoritesStore.ids(this).mapNotNull { byId[it] }
-            if (books.isEmpty()) {
-                binding.shelfFavorites.visibility = View.GONE
-                return
-            }
             binding.shelfFavorites.findViewById<TextView>(R.id.shelfTitle).text =
                 getString(R.string.favorilerim)
-            binding.shelfFavorites.findViewById<TextView>(R.id.shelfEmptyHint)
-                ?.visibility = View.GONE
+            // v52 — BOŞ RAF GİZLENMEZ (kullanıcı isteği): boşken de başlık ve
+            // yıldızlı ipucu görünür kalır, böylece ilk kullanan rafı tanır.
+            binding.shelfFavorites.findViewById<TextView>(R.id.shelfEmptyHint)?.let { hint ->
+                hint.text = getString(R.string.raf_bos_sembol)
+                hint.visibility = if (books.isEmpty()) View.VISIBLE else View.GONE
+            }
             binding.shelfFavorites.findViewById<TextView>(R.id.shelfCount)?.let {
                 it.text = books.size.toString()
                 it.visibility = View.VISIBLE
@@ -1813,6 +1813,13 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 loadCover = { id, cb -> loadCover(id, cb) },
                 accent = shelfNeonColor(3)
             ).also { it.submit(ShelfManager.shelfBooks(this, ShelfManager.SHELF_FAVORITES, all)) }
+            if (books.isEmpty()) {
+                binding.shelfFavorites.findViewById<TextView>(R.id.shelfCount)?.visibility =
+                    View.GONE
+                tintShelf(binding.shelfFavorites, 3)
+                binding.shelfFavorites.visibility = View.VISIBLE
+                return
+            }
             binding.shelfFavorites.getChildAt(0)?.let { wireShelfArrows(it, rv) }
             // v40 — başlığa dokun → favoriler rafının sayfası
             binding.shelfFavorites.getChildAt(0)?.apply {

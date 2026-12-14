@@ -959,4 +959,6 @@
 
     <string name="home_edit_title">Edit home screen</string>
     <string name="home_show_card">Show</string>
+
+    <string name="raf_bos_sembol">⭐ This shelf is empty — star a book to collect it here</string>
 </resources>

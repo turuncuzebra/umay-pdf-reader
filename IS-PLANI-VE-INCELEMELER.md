@@ -297,9 +297,9 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 ## 10) CLAUDE 2. TUR — ONAYLI AÇIK İŞLER (14 Ara 2026)
 
 - [ ] **10.1 TV kodunu github source set'ine taşı** — 58 Java sınıfı (`tv/`), media3 bağımlılıkları ve `channels/intl/ps/radios.m3u` yalnız github'da. Play APK'sında bulunmayacak. Ortak koddaki `tv.*` çağrıları ince bir köprü arkasına alınacak.
-- [ ] **10.2 Play APK'sından büyük asset'leri çıkar** — `tubitak_2209a.pdf` (3 MB) ve m3u listeleri github'a. Play APK'sı küçülecek.
-- [ ] **10.3 `ReadService` specialUse iznini play'de kaldır** — yalnız `mediaPlayback` kalsın.
-- [ ] **10.4 Edge ses ayar satırını play'de gizle** — sınıflar github'a, ayar `PLAY_BUILD` ile kapalı.
+- [x] **10.2 Play APK'sından büyük asset'leri çıkar** — TÜBİTAK PDF'i `src/github/assets` altına taşındı; play APK'sında yok (3 MB tasarruf). m3u listeleri 10.1 ile taşınacak. — `tubitak_2209a.pdf` (3 MB) ve m3u listeleri github'a. Play APK'sı küçülecek.
+- [x] **10.3 `ReadService` specialUse iznini play'de kaldır** — play manifest override; APK'da `foregroundServiceType=0x2` (yalnız mediaPlayback). — yalnız `mediaPlayback` kalsın.
+- [x] **10.4 Edge ses ayar satırını play'de gizle** — `PLAY_BUILD` iken anahtar GONE. — sınıflar github'a, ayar `PLAY_BUILD` ile kapalı.
 - [ ] **10.5 AdMob gerçek kimlik + UMP onay akışı** — test birimleri yayına çıkmadan değişecek.
 - [ ] **10.6 Gizlilik politikası + Data Safety + içerik derecelendirme** — mikrofon, AI, reklam kimliği beyanı.
 - [ ] **10.7 Crashlytics'i aç** — gerçek Firebase projesi; kapalı testten önce.
@@ -315,7 +315,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **11.1 Kart aralıkları eşitlendi** — 9 kartın hepsi 14dp üst boşluk. Sarmalayıcı içindeki çift boşluk sıfırlandı.
 - [x] **11.2 Düzenleme şeridi turuncu** — uzun basınca çıkan şerit `bg_card_bar` (turuncu, yuvarlak). Yazılar koyu.
 - [x] **11.3 Program içeriği boşaltıldı** — 123 kitap, kitaplık veritabanı, ses/video kayıtları ve taramalar silindi. Kasa (10 MB), profil ve notlar korundu. `library.db` yedeği: `Masaüstü/Umay PDF Reader İnceleme/YEDEK-VERI-2026-12-14/`.
-- [ ] **11.4 Boş kitaplıkta kalan ince şerit** — Derslerim ile Sık Kullanılanlar arasında boş, yuvarlak bir şerit görünüyor. Kaynağı bulunup boşken gizlenecek.
+- [ ] **11.4 Boş kitaplıkta kalan ince şerit** — Boş raflar artık gizlenmiyor (Favorilerim ⭐ ipucu ile görünür). Kalan ince şerit hâlâ açık. — Derslerim ile Sık Kullanılanlar arasında boş, yuvarlak bir şerit görünüyor. Kaynağı bulunup boşken gizlenecek.
 - [ ] **11.5 Reklam sistemi** — şu an reklam yok: AdMob test kimliği, UMP onay akışı yok. Kullanıcı kendi reklam planını yazacak. Sırası: gerçek birim kimlikleri → UMP → yerleşim kuralları (banner yalnız alt, ödüllü AI kotası) → test.
 
 ## 12) 14 ARALIK — DÖNEM NOTLARI, FİNAL HAFTASI, AGNO
@@ -332,3 +332,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **12.4 Hatırlatma** — 27 Aralık 2026, 09:00 "Final haftası başlıyor", alarm açık.
 - [x] **12.5 AGNO / dönem ortalaması** — `GradeStore` (harf tablosu, AKTS ağırlıklı AGNO) ve `ExamsActivity` ekranı çalışıyor.
 - [ ] **12.6 Proje yarışmaları günlük güncelleme** — kart her açılışta geri sayımı yeniliyor, ama internetteki resmî tarihleri kendisi çekmiyor. Günlük otomatik güncelleme için resmî sayfa/API gerekli.
+
+## 13) 14 ARALIK — BOŞ RAF KURALI
+- [x] **13.1 Boş raflar gizlenmez** — Favorilerim rafı boşken de başlık + "⭐ Bu raf boş" ipucu ile görünür. Yerleşik üç raf zaten görünür kalıyordu.
+- [x] **13.2 Boşluk sembolü** — boş raf ipucu yıldız işaretiyle (`raf_bos_sembol`), ilk kullanan rafı tanır.

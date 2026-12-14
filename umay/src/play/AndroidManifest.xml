@@ -29,6 +29,11 @@
         <activity android:name=".tv.StatusActivity" tools:node="remove" />
         <activity android:name=".tv.RecordingsActivity" tools:node="remove" />
         <service android:name=".tv.AudioService" tools:node="remove" />
+        <!-- 10.3 — okuma servisi mağazada yalnız mediaPlayback; specialUse gerekmez -->
+        <service
+            android:name=".ReadService"
+            android:foregroundServiceType="mediaPlayback"
+            tools:replace="android:foregroundServiceType" />
         <!-- 0.9 — specialUse ön plan servisi Play'de yok -->
         <service android:name=".ExamCountdownService" tools:node="remove" />
         <!-- 0.4 — tüm dosya izni isteyen derin tarama ekranı yok -->

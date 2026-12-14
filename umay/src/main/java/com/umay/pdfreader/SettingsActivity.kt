@@ -109,6 +109,13 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchEdgeVoice.isChecked =
             AppPrefs.getString(this, AppPrefs.KEY_TTS_MODE, "edge") == "edge"
         // v5 (ADIM C): "mekanik sesi devre dışı bırak" — varsayılan AÇIK
+        // 10.4 — Edge Neural ses yalnız github sürümünde; mağazada satır gizlenir.
+        if (BuildConfig.PLAY_BUILD) {
+            try {
+                binding.switchEdgeVoice.visibility = android.view.View.GONE
+            } catch (_: Throwable) {
+            }
+        }
         binding.switchNoBuiltin.isChecked =
             AppPrefs.getBool(this, AppPrefs.KEY_TTS_NO_BUILTIN, true)
         // v13 (A4): sağlayıcı bazlı anahtar/model yükleme + rehber

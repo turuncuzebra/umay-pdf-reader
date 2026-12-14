@@ -968,4 +968,6 @@
 
     <string name="home_edit_title">Ana sayfayı düzenle</string>
     <string name="home_show_card">Göster</string>
+
+    <string name="raf_bos_sembol">⭐ Bu raf boş — beğendiğin kitabı yıldızla, burada toplansın</string>
 </resources>
