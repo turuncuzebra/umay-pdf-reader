@@ -39,10 +39,17 @@ object AdMobManager {
 
     private const val TAG = "AdMobManager"
 
-    // TODO(YAYIN): kendi banner birim kimliğin
-    const val BANNER_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
-    // TODO(YAYIN): kendi ödüllü reklam birim kimliğin
-    const val REWARDED_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
+    // v54 (10.5) — Gerçek kimlikler derleme zamanında gelir:
+    //   local.properties → umay.admobBanner / umay.admobRewarded
+    //   ya da ortam değişkeni → UMAY_ADMOB_BANNER / UMAY_ADMOB_REWARDED
+    // Boşsa Google'ın resmî TEST kimlikleri kullanılır (reklam kapalı kalır).
+    const val TEST_BANNER = "ca-app-pub-3940256099942544/6300978111"
+    const val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+
+    val BANNER_UNIT_ID: String =
+        BuildConfig.ADMOB_BANNER_ID.ifBlank { TEST_BANNER }
+    val REWARDED_UNIT_ID: String =
+        BuildConfig.ADMOB_REWARDED_ID.ifBlank { TEST_REWARDED }
 
     /**
      * v5.2 (ADIM C / B.6 GUARD) — Koruma katmanı:

@@ -961,4 +961,7 @@
     <string name="home_show_card">Show</string>
 
     <string name="raf_bos_sembol">⭐ This shelf is empty — star a book to collect it here</string>
+
+    <string name="reklam_gizlilik">Ad privacy settings</string>
+    <string name="reklam_gizlilik_ipucu">You can change your ad consent here. Ads are shown only with this consent.</string>
 </resources>

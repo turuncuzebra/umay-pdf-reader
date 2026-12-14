@@ -153,11 +153,20 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             catch (t: Throwable) { BookStore.logError(this, "onboarding", t) }
         }
 
-        // v6 (Aşama 4) — alt sabit banner (G sınıfı güvenli reklamlar)
+        // v54 (10.5) — önce UMP onayı, sonra reklam SDK'sı ve banner.
+        // Onay formu yoksa akış beklemeden devam eder.
         try {
-            AdMobManager.attachBanner(this, binding.adContainer)
+            AdConsent.ensure(this) {
+                try {
+                    AdMobManager.configureRequestConfiguration()
+                    AdMobManager.initialize(this)
+                    AdMobManager.attachBanner(this, binding.adContainer)
+                } catch (t: Throwable) {
+                    BookStore.logError(this, "adsAfterConsent", t)
+                }
+            }
         } catch (t: Throwable) {
-            BookStore.logError(this, "attachBanner", t)
+            BookStore.logError(this, "AdConsent.ensure", t)
         }
 
         // v6 (Aşama 6) — oturum sayacı: 3. oturumda in-app review + esnek güncelleme

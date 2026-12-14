@@ -300,7 +300,7 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 - [x] **10.2 Play APK'sından büyük asset'leri çıkar** — TÜBİTAK PDF'i `src/github/assets` altına taşındı; play APK'sında yok (3 MB tasarruf). m3u listeleri 10.1 ile taşınacak. — `tubitak_2209a.pdf` (3 MB) ve m3u listeleri github'a. Play APK'sı küçülecek.
 - [x] **10.3 `ReadService` specialUse iznini play'de kaldır** — play manifest override; APK'da `foregroundServiceType=0x2` (yalnız mediaPlayback). — yalnız `mediaPlayback` kalsın.
 - [x] **10.4 Edge ses ayar satırını play'de gizle** — `PLAY_BUILD` iken anahtar GONE. — sınıflar github'a, ayar `PLAY_BUILD` ile kapalı.
-- [ ] **10.5 AdMob gerçek kimlik + UMP onay akışı** — test birimleri yayına çıkmadan değişecek.
+- [x] **10.5 AdMob gerçek kimlik + UMP onay akışı** — UMP 3.0.0 eklendi; reklam SDK'sı onaydan sonra başlıyor. Birim kimlikleri `local.properties` (`umay.admobBanner`, `umay.admobRewarded`) veya `UMAY_ADMOB_*` ortam değişkeninden geliyor; boşsa test kimliğiyle reklam kapalı. Ayarlar'da 'Reklam gizlilik ayarları' satırı var. **Kalan:** AdMob panelinde gerçek birim + UMP formu oluşturulup kimliklerin yazılması. — test birimleri yayına çıkmadan değişecek.
 - [ ] **10.6 Gizlilik politikası + Data Safety + içerik derecelendirme** — mikrofon, AI, reklam kimliği beyanı.
 - [ ] **10.7 Crashlytics'i aç** — gerçek Firebase projesi; kapalı testten önce.
 - [ ] **10.8 AI anahtarını istemciden çıkar** — sunucu proxy + kullanıcı başına kota.

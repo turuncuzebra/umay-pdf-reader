@@ -567,6 +567,19 @@
                 android:text="@string/ana_sayfa_sifirla" />
         </LinearLayout>
 
+        <!-- v54 (10.5) — reklam gizlilik seçimleri (UMP) -->
+        <LinearLayout style="@style/SettingsCard">
+
+            <TextView
+                android:id="@+id/rowAdPrivacy"
+                style="@style/SettingsRow"
+                android:text="@string/reklam_gizlilik" />
+
+            <TextView
+                style="@style/SettingsHint"
+                android:text="@string/reklam_gizlilik_ipucu" />
+        </LinearLayout>
+
         <!-- ══════════ 6. HAKKINDA & GÜNCELLEME ══════════ -->
         <TextView
             style="@style/SettingsSection"

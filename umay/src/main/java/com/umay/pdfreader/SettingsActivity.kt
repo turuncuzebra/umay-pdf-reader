@@ -199,6 +199,8 @@ class SettingsActivity : AppCompatActivity() {
 
         // v48 — ana sayfa kartlarını göster/gizle + sıralamayı sıfırla
         binding.rowHomeCards.setOnClickListener { showHomeCardsDialog() }
+        // v54 (10.5) — reklam gizlilik seçimlerini yeniden aç
+        binding.rowAdPrivacy.setOnClickListener { AdConsent.showPrivacyOptions(this) }
         binding.rowHomeReset.setOnClickListener {
             HomeCards.reset(this)
             android.widget.Toast.makeText(

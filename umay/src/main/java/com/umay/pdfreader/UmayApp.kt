@@ -44,8 +44,9 @@ class UmayApp : Application() {
         // v6 (Aşama 4) — AdMob: G sınıfı güvenli reklam yapılandırması + SDK init
         // (hata olsa bile uygulama açılmaya devam eder)
         try {
+            // v54 (10.5) — SDK başlatma artık MainActivity'de, UMP onayından
+            // SONRA yapılır. Burada yalnız istek yapılandırması ayarlanır.
             AdMobManager.configureRequestConfiguration()
-            AdMobManager.initialize(this)
         } catch (t: Throwable) {
             Log.e("UmayApp", "AdMob init başarısız", t)
         }

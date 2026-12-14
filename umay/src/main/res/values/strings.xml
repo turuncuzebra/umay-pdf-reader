@@ -970,4 +970,7 @@
     <string name="home_show_card">Göster</string>
 
     <string name="raf_bos_sembol">⭐ Bu raf boş — beğendiğin kitabı yıldızla, burada toplansın</string>
+
+    <string name="reklam_gizlilik">Reklam gizlilik ayarları</string>
+    <string name="reklam_gizlilik_ipucu">Reklamlar için verdiğin izni buradan değiştirebilirsin. Reklamlar yalnız bu izinle gösterilir.</string>
 </resources>

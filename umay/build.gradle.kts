@@ -52,6 +52,16 @@ android {
             ?: ""
         buildConfigField("String", "BUILTIN_API_KEY", "\"$builtinAiKey\"")
 
+        // v54 (10.5) — AdMob birim kimlikleri. local.properties veya ortam
+        // değişkeninden okunur; boşsa Google test kimlikleri kullanılır ve
+        // reklamlar kapalı kalır.
+        val admobBanner = umayLocalProps.getProperty("umay.admobBanner")
+            ?: System.getenv("UMAY_ADMOB_BANNER") ?: ""
+        val admobRewarded = umayLocalProps.getProperty("umay.admobRewarded")
+            ?: System.getenv("UMAY_ADMOB_REWARDED") ?: ""
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
+        buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewarded\"")
+
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
@@ -261,6 +271,8 @@ dependencies {
 
     // ── AdMob ──
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+    // v54 (10.5) — UMP onay formu (reklam gizlilik / GDPR / AB)
+    implementation("com.google.android.ump:user-messaging-platform:3.0.0")
 
     // v48 — TV portu: yeni UMAY Multi TV (10.76) ExoPlayer/media3 kullanıyor
     "githubImplementation"("androidx.media3:media3-exoplayer:1.4.1")
