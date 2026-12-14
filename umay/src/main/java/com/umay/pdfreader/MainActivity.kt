@@ -446,7 +446,6 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         binding.tvHeader.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
         binding.tvTileLive.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MainActivity::class.java) }
         binding.tvTileRadio.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RadioActivity::class.java) }
-        binding.tvTileMulti.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.MultiActivity::class.java) }
         binding.tvTileRecords.setOnClickListener { openMultiTv(com.umay.pdfreader.tv.RecordingsActivity::class.java) }
         renderWeatherCard()
 
@@ -872,6 +871,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             if (!homeDragReady) {
                 homeDragReady = true
                 HomeCards.enableReorder(this, binding.homeContent)
+                binding.btnHomeEdit.setOnClickListener {
+                    HomeCards.showEditDialog(this, binding.homeContent)
+                }
             }
         } catch (t: Throwable) {
             BookStore.logError(this, "MainActivity/homeCards", t)

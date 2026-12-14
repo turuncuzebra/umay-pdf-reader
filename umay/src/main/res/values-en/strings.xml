@@ -953,4 +953,10 @@
     <string name="home_move_up">Move up</string>
     <string name="home_move_down">Move down</string>
     <string name="home_move_done">Card moved</string>
+
+    <string name="home_hide_card">Hide</string>
+    <string name="home_hidden_toast">Card hidden. Settings > Home screen</string>
+
+    <string name="home_edit_title">Edit home screen</string>
+    <string name="home_show_card">Show</string>
 </resources>

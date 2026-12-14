@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v49 — kayıtlar için sevimli kaset ikonu -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="50dp"
+    android:viewportWidth="128"
+    android:viewportHeight="100">
+
+    <!-- gövde -->
+    <path
+        android:fillColor="#2A2140"
+        android:strokeColor="#FF8A3D"
+        android:strokeWidth="4"
+        android:pathData="M12,14 h104 a8,8 0 0 1 8,8 v56 a8,8 0 0 1 -8,8 h-104 a8,8 0 0 1 -8,-8 v-56 a8,8 0 0 1 8,-8 z" />
+
+    <!-- etiket alanı -->
+    <path
+        android:fillColor="#FFF3E4"
+        android:pathData="M20,22 h88 v26 h-88 z" />
+
+    <path
+        android:fillColor="#FF8A3D"
+        android:pathData="M26,28 h76 v3 h-76 z" />
+
+    <!-- makara pencereleri -->
+    <path
+        android:fillColor="#2A2140"
+        android:pathData="M60,54 h64 v26 h-64 z" />
+
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M72,60 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0" />
+    <path
+        android:fillColor="#2A2140"
+        android:pathData="M72,60 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M104,60 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0" />
+    <path
+        android:fillColor="#2A2140"
+        android:pathData="M104,60 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+
+    <!-- alt kenar çizgisi -->
+    <path
+        android:fillColor="#FF8A3D"
+        android:pathData="M24,84 h56 v4 h-56 z" />
+</vector>

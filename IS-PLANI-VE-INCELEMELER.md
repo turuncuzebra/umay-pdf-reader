@@ -293,3 +293,19 @@ Bunlar koddan bağımsız; senin hesap/konsol işin. Kod tarafı bunları beklet
 | 6 | Kapalı test, Crashlytics, Play yükleme |
 
 **Altın kural:** Bir iş `[x]` olmadan yeni özellik eklenmez. Her işten sonra: derleme + cihazda dene + bu dosyayı güncelle.
+
+## 10) CLAUDE 2. TUR — ONAYLI AÇIK İŞLER (14 Ara 2026)
+
+- [ ] **10.1 TV kodunu github source set'ine taşı** — 58 Java sınıfı (`tv/`), media3 bağımlılıkları ve `channels/intl/ps/radios.m3u` yalnız github'da. Play APK'sında bulunmayacak. Ortak koddaki `tv.*` çağrıları ince bir köprü arkasına alınacak.
+- [ ] **10.2 Play APK'sından büyük asset'leri çıkar** — `tubitak_2209a.pdf` (3 MB) ve m3u listeleri github'a. Play APK'sı küçülecek.
+- [ ] **10.3 `ReadService` specialUse iznini play'de kaldır** — yalnız `mediaPlayback` kalsın.
+- [ ] **10.4 Edge ses ayar satırını play'de gizle** — sınıflar github'a, ayar `PLAY_BUILD` ile kapalı.
+- [ ] **10.5 AdMob gerçek kimlik + UMP onay akışı** — test birimleri yayına çıkmadan değişecek.
+- [ ] **10.6 Gizlilik politikası + Data Safety + içerik derecelendirme** — mikrofon, AI, reklam kimliği beyanı.
+- [ ] **10.7 Crashlytics'i aç** — gerçek Firebase projesi; kapalı testten önce.
+- [ ] **10.8 AI anahtarını istemciden çıkar** — sunucu proxy + kullanıcı başına kota.
+- [ ] **10.9 Dokümantasyon düzeltmeleri** — kanal sayısı, cleartext, Crashlytics: **yapıldı** (blueprint güncellendi).
+- [ ] **10.10 Büyük ekran + 16 KB sayfa testi** — tablet emülatörü ve APK Analyzer.
+- [ ] **10.11 Bellek profili** — PSS 466 MB. 3 senaryo: ana sayfa 2 dk, okuyucu 50 sayfa, TV'den dönüş.
+- [ ] **10.12 Kalan sınıf taşıma (5.5)** — kökte ~95 sınıf; kart denetleyicilerine ayırma.
+- [ ] **10.13 Kart düzenleme: sürükleme** — şimdilik ▦ listesi + uzun basma şeridi var; gerçek parmak sürükleme yok.

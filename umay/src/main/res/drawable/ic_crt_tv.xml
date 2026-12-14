@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v49 — eski tüplü turuncu televizyon (sevimli, iri ikon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp"
+    android:height="54dp"
+    android:viewportWidth="100"
+    android:viewportHeight="68">
+
+    <!-- anten -->
+    <path
+        android:strokeColor="#FFB37A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M44,14 L32,4 M56,14 L68,4" />
+
+    <!-- gövde -->
+    <path
+        android:fillColor="#E8732A"
+        android:pathData="M12,12 h76 a8,8 0 0 1 8,8 v34 a8,8 0 0 1 -8,8 h-76 a8,8 0 0 1 -8,-8 v-34 a8,8 0 0 1 8,-8 z" />
+
+    <!-- gövde üst parlaklığı -->
+    <path
+        android:fillColor="#FFB37A"
+        android:fillAlpha="0.45"
+        android:pathData="M12,12 h76 a8,8 0 0 1 8,8 v4 h-92 v-4 a8,8 0 0 1 8,-8 z" />
+
+    <!-- ekran -->
+    <path
+        android:fillColor="#101B31"
+        android:strokeColor="#7FE3FF"
+        android:strokeWidth="2"
+        android:pathData="M17,20 h50 a5,5 0 0 1 5,5 v20 a5,5 0 0 1 -5,5 h-50 a5,5 0 0 1 -5,-5 v-20 a5,5 0 0 1 5,-5 z" />
+
+    <!-- ekran ışığı -->
+    <path
+        android:fillColor="#4FC3E8"
+        android:fillAlpha="0.35"
+        android:pathData="M17,20 h22 l-16,30 h-6 v-25 a5,5 0 0 1 5,-5 z" />
+
+    <!-- düğmeler -->
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M82,26 m-5,0 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0" />
+    <path
+        android:fillColor="#2A2140"
+        android:pathData="M82,26 m-2,0 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0" />
+
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M82,44 m-5,0 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0" />
+    <path
+        android:fillColor="#2A2140"
+        android:pathData="M82,44 m-2,0 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0" />
+
+    <!-- ayaklar -->
+    <path
+        android:fillColor="#FFB37A"
+        android:pathData="M20,62 h8 v4 h-8 z M72,62 h8 v4 h-8 z" />
+</vector>

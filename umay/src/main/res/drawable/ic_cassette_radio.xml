@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v49 — eski kasetli radyo (sevimli, iri ikon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp"
+    android:height="54dp"
+    android:viewportWidth="100"
+    android:viewportHeight="68">
+
+    <!-- anten -->
+    <path
+        android:strokeColor="#FFB37A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M84,14 L94,3" />
+
+    <!-- gövde -->
+    <path
+        android:fillColor="#6B3A17"
+        android:strokeColor="#E8732A"
+        android:strokeWidth="3"
+        android:pathData="M10,14 h80 a6,6 0 0 1 6,6 v32 a6,6 0 0 1 -6,6 h-80 a6,6 0 0 1 -6,-6 v-32 a6,6 0 0 1 6,-6 z" />
+
+    <!-- hoparlör ızgarası -->
+    <path
+        android:fillColor="#2A1A0E"
+        android:pathData="M26,36 m-14,0 a14,14 0 1 0 28,0 a14,14 0 1 0 -28,0" />
+    <path
+        android:strokeColor="#FFB37A"
+        android:strokeWidth="2"
+        android:pathData="M18,30 h16 M16,36 h20 M18,42 h16" />
+
+    <!-- ayar şeridi -->
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M46,20 h38 v7 h-38 z" />
+    <path
+        android:fillColor="#E8732A"
+        android:pathData="M56,20 h3 v7 h-3 z M70,20 h2 v7 h-2 z" />
+
+    <!-- kaset penceresi -->
+    <path
+        android:fillColor="#140E1E"
+        android:strokeColor="#FFB37A"
+        android:strokeWidth="2"
+        android:pathData="M46,32 h38 v18 h-38 z" />
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M55,41 m-5,0 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0" />
+    <path
+        android:fillColor="#140E1E"
+        android:pathData="M55,41 m-2,0 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0" />
+    <path
+        android:fillColor="#FFD9B8"
+        android:pathData="M75,41 m-5,0 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0" />
+    <path
+        android:fillColor="#140E1E"
+        android:pathData="M75,41 m-2,0 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0" />
+
+    <!-- ayak -->
+    <path
+        android:fillColor="#FFB37A"
+        android:pathData="M16,58 h10 v4 h-10 z M74,58 h10 v4 h-10 z" />
+</vector>

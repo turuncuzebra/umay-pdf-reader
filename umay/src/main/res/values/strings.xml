@@ -962,4 +962,10 @@
     <string name="home_move_up">Yukarı taşı</string>
     <string name="home_move_down">Aşağı taşı</string>
     <string name="home_move_done">Kart taşındı</string>
+
+    <string name="home_hide_card">Gizle</string>
+    <string name="home_hidden_toast">Kart gizlendi. Ayarlar > Ana sayfa görünümü</string>
+
+    <string name="home_edit_title">Ana sayfayı düzenle</string>
+    <string name="home_show_card">Göster</string>
 </resources>

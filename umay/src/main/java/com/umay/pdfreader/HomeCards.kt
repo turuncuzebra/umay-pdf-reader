@@ -2,46 +2,49 @@ package com.umay.pdfreader
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Typeface
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
-import org.json.JSONArray
 
 /**
- * v48 — ANA SAYFA KART YÖNETİMİ
+ * v49 — ANA SAYFA KART YÖNETİMİ
  *
- *  1) Kartları gizle/göster. Gizli kart yalnız görünmez olur; arka plan
- *     servisleri (namaz vakti bildirimi, hava, TV kaydı) çalışmaya devam eder.
- *  2) Kartları uzun basıp yukarı/aşağı taşı. Titreşim + ipucu gösterilir.
+ *  1) Göster / gizle. Gizli kart yalnız görünmez olur; arka plan işleri
+ *     (namaz bildirimi, hava yenileme, TV kaydı) çalışmaya devam eder.
+ *  2) Karta uzun bas → kartın hemen altında küçük bir şerit açılır:
+ *     ▲ yukarı, ▼ aşağı, "Gizle", "×" kapat. Seçilen kart hızlı bir
+ *     parıltı (nabız) ile belli olur.
  *
- * Sabit kartlar: Profil, Derslerim, Kitaplık. Gizlenemez ve taşınamaz;
- * böylece ana ekran hiçbir zaman boş kalmaz.
+ * Profil kartı sabittir: taşınamaz, gizlenemez. Ekran hiçbir zaman boş kalmaz.
  */
 object HomeCards {
 
     const val KEY_HIDDEN = "home_hidden_cards"
     const val KEY_ORDER = "home_card_order"
-    const val KEY_HINT_SEEN = "home_drag_hint"
+    private const val KEY_HINT_SEEN = "home_drag_hint"
+    private const val TAG_BAR = "home_card_bar"
 
     data class Card(val key: String, val id: Int, val label: Int, val hideable: Boolean)
 
-    /** Taşınabilir kartlar. */
+    /** Taşınabilir ve gizlenebilir kartlar (profil hariç hepsi). */
     val MOVABLE = listOf(
         Card("prayer", R.id.prayerCard, R.string.home_card_prayer, true),
         Card("weather", R.id.weatherCard, R.string.home_card_weather, true),
+        Card("courses", R.id.cardCourses, R.string.home_card_courses, true),
+        Card("library", R.id.cardLibrary, R.string.home_card_library, true),
         Card("tv", R.id.tvCard, R.string.home_card_tv, true),
         Card("comp", R.id.competitionWindow, R.string.home_card_comp, true),
         Card("tools", R.id.toolsPanel, R.string.home_card_tools, true),
         Card("vault", R.id.vaultCard, R.string.home_card_vault, true)
     )
 
-    /** Gizlenebilir tüm kartlar (sabitler de listede, hideable=false). */
-    val HIDEABLE = MOVABLE + listOf(
-        Card("profile", R.id.greetingCard, R.string.home_card_profile, false),
-        Card("courses", R.id.coursesLabel, R.string.home_card_courses, false),
-        Card("library", R.id.libraryLabel, R.string.home_card_library, false)
-    )
+    /** Ayarlar penceresinde listelenen kartlar. */
+    val HIDEABLE = MOVABLE
 
     private fun prefs(c: Context) = c.getSharedPreferences("umay_home", Context.MODE_PRIVATE)
 
@@ -52,6 +55,12 @@ object HomeCards {
 
     fun setHidden(c: Context, keys: Set<String>) {
         prefs(c).edit().putString(KEY_HIDDEN, keys.joinToString(",")).apply()
+    }
+
+    fun hide(c: Context, key: String, hide: Boolean) {
+        val set = hidden(c).toMutableSet()
+        if (hide) set.add(key) else set.remove(key)
+        setHidden(c, set)
     }
 
     fun order(c: Context): List<String> {
@@ -78,12 +87,9 @@ object HomeCards {
                 v.visibility = View.GONE
                 continue
             }
-            if (!card.hideable) {
-                v.visibility = View.VISIBLE
-                continue
-            }
             v.visibility = if (card.key in hidden) View.GONE else View.VISIBLE
         }
+        activity.findViewById<View>(R.id.greetingCard)?.visibility = View.VISIBLE
     }
 
     /** Kayıtlı sırayı uygular: her taşınabilir yuva sıradaki kartı alır. */
@@ -101,49 +107,217 @@ object HomeCards {
         rebuilt.forEach { parent.addView(it) }
     }
 
-    /**
-     * Uzun basınca kartı taşıma seçenekleri. İlk kullanımda titreşim + ipucu.
-     */
-    fun enableReorder(activity: Activity, parent: ViewGroup) {
-        for (card in MOVABLE) {
-            val v = activity.findViewById<View>(card.id) ?: continue
-            v.setOnLongClickListener {
-                try {
-                    v.performHapticFeedback(
-                        if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.LONG_PRESS
-                        else HapticFeedbackConstants.VIRTUAL_KEY
-                    )
-                } catch (_: Throwable) {
-                }
-                if (!prefs(activity).getBoolean(KEY_HINT_SEEN, false)) {
-                    prefs(activity).edit().putBoolean(KEY_HINT_SEEN, true).apply()
-                    Toast.makeText(activity, R.string.home_drag_hint, Toast.LENGTH_LONG).show()
-                }
-                showMoveSheet(activity, parent, card)
-                true
-            }
-        }
+    /** Başlıktaki ▦ düğmesi: sıralama ve gizleme listesi (güvenilir yol). */
+    fun showEditDialog(activity: Activity, parent: ViewGroup) {
+        val byKey = MOVABLE.associateBy { it.key }
+        val cards = order(activity).mapNotNull { byKey[it] }
+            .filterNot { it.key == "tv" && BuildConfig.PLAY_BUILD }
+        val hidden = hidden(activity)
+        val names = cards.map { c ->
+            val mark = if (c.key in hidden) "◌ " else "● "
+            mark + activity.getString(c.label)
+        }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(R.string.home_edit_title)
+            .setItems(names) { _, which -> showCardActions(activity, parent, cards[which]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
-    private fun showMoveSheet(activity: Activity, parent: ViewGroup, card: Card) {
+    private fun showCardActions(activity: Activity, parent: ViewGroup, card: Card) {
+        val v = activity.findViewById<View>(card.id)
+        val isHidden = card.key in hidden(activity)
         val items = arrayOf(
             activity.getString(R.string.home_move_up),
-            activity.getString(R.string.home_move_down)
+            activity.getString(R.string.home_move_down),
+            activity.getString(if (isHidden) R.string.home_show_card else R.string.home_hide_card)
         )
         androidx.appcompat.app.AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.home_move_title) + " · " + activity.getString(card.label))
+            .setTitle(activity.getString(card.label))
             .setItems(items) { _, which ->
-                val ok = move(parent, activity.findViewById(card.id), which == 0)
-                if (ok) {
-                    saveCurrentOrder(activity, parent)
-                    Toast.makeText(activity, R.string.home_move_done, Toast.LENGTH_SHORT).show()
+                when (which) {
+                    0 -> if (move(parent, v, true)) saveCurrentOrder(activity, parent)
+                    1 -> if (move(parent, v, false)) saveCurrentOrder(activity, parent)
+                    else -> {
+                        val nowHidden = !isHidden
+                        hide(activity, card.key, nowHidden)
+                        v?.visibility = if (nowHidden) View.GONE else View.VISIBLE
+                    }
                 }
+                showEditDialog(activity, parent)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    /** dir=true yukarı, false aşağı. En yakın taşınabilir kartla yer değiştirir. */
+    /** Uzun basma: küçük eylem şeridi + hızlı parıltı. */
+    fun enableReorder(activity: Activity, parent: ViewGroup) {
+        for (card in MOVABLE) {
+            val v = activity.findViewById<View>(card.id) ?: continue
+            v.setOnLongClickListener {
+                haptic(it)
+                if (!prefs(activity).getBoolean(KEY_HINT_SEEN, false)) {
+                    prefs(activity).edit().putBoolean(KEY_HINT_SEEN, true).apply()
+                    Toast.makeText(activity, R.string.home_drag_hint, Toast.LENGTH_LONG).show()
+                }
+                select(activity, parent, card)
+                true
+            }
+            // Derslerim ve Kitaplık içinde kaydırılabilir listeler var; başlıklarından da açılır.
+            headerIds(card.key).forEach { hid ->
+                activity.findViewById<View>(hid)?.setOnLongClickListener {
+                    haptic(it)
+                    select(activity, parent, card)
+                    true
+                }
+            }
+        }
+    }
+
+    private fun headerIds(key: String): List<Int> = when (key) {
+        "courses" -> listOf(R.id.coursesLabel)
+        "library" -> listOf(R.id.libraryLabel)
+        else -> emptyList()
+    }
+
+    /** Açık küçük panel (kartın hemen altında, sayfayı kaydırmaz). */
+    private var popup: android.widget.PopupWindow? = null
+
+    private fun select(activity: Activity, parent: ViewGroup, card: Card) {
+        val v = activity.findViewById<View>(card.id) ?: return
+        if (v.visibility != View.VISIBLE) return
+        dismissPopup()
+        pulse(v)
+
+        val bar = buildBar(activity, parent, card, v)
+        val pw = android.widget.PopupWindow(
+            bar,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        )
+        pw.isOutsideTouchable = true
+        pw.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+        pw.elevation = dp(activity, 8).toFloat()
+        pw.setOnDismissListener { popup = null }
+        popup = pw
+        try {
+            pw.showAsDropDown(v, 0, dp(activity, 4))
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun dismissPopup() {
+        try {
+            popup?.dismiss()
+        } catch (_: Throwable) {
+        }
+        popup = null
+    }
+
+    private fun refreshPopup(activity: Activity, cardView: View) {
+        val pw = popup ?: return
+        try {
+            pw.update(cardView, 0, dp(activity, 4), -1, -1)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** Seçilen kartı belli eden hızlı nabız: büyü + soluklaş. */
+    private fun pulse(v: View) {
+        v.animate().cancel()
+        v.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        v.animate()
+            .scaleX(1.035f).scaleY(1.035f).alpha(0.72f).setDuration(110)
+            .withEndAction {
+                v.animate()
+                    .scaleX(1f).scaleY(1f).alpha(1f).setDuration(140)
+                    .withEndAction {
+                        v.animate().alpha(0.86f).setDuration(110)
+                            .withEndAction { v.animate().alpha(1f).setDuration(140).start() }
+                            .start()
+                    }
+                    .start()
+            }
+            .start()
+    }
+
+    private fun buildBar(activity: Activity, parent: ViewGroup, card: Card, cardView: View): LinearLayout {
+        val bar = LinearLayout(activity)
+        bar.tag = TAG_BAR
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setBackgroundResource(R.drawable.bg_widget_tile)
+        val pad = dp(activity, 8)
+        bar.setPadding(pad, pad, pad, pad)
+        bar.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+
+        bar.addView(button(activity, "▲", 44, 15f, accent = true) {
+            if (move(parent, cardView, true)) {
+                saveCurrentOrder(activity, parent)
+                refreshPopup(activity, cardView)
+            }
+        })
+        bar.addView(button(activity, "▼", 44, 15f, accent = true) {
+            if (move(parent, cardView, false)) {
+                saveCurrentOrder(activity, parent)
+                refreshPopup(activity, cardView)
+            }
+        })
+
+        val hide = TextView(activity)
+        hide.text = activity.getString(R.string.home_hide_card)
+        hide.setTextColor(activity.getColor(R.color.umay_text))
+        hide.textSize = 11f
+        hide.typeface = Typeface.DEFAULT_BOLD
+        hide.gravity = Gravity.CENTER
+        hide.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8))
+        hide.setOnClickListener {
+            hide(activity, card.key, true)
+            cardView.visibility = View.GONE
+            dismissPopup()
+            Toast.makeText(activity, R.string.home_hidden_toast, Toast.LENGTH_SHORT).show()
+        }
+        val hlp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        hlp.marginStart = dp(activity, 6)
+        bar.addView(hide, hlp)
+
+        val close = button(activity, "✕", 34, 13f, accent = false) { dismissPopup() }
+        bar.addView(close)
+
+        return bar
+    }
+
+    private fun button(
+        activity: Activity,
+        text: String,
+        sizeDp: Int,
+        textSize: Float,
+        accent: Boolean,
+        onClick: () -> Unit
+    ): TextView {
+        val tv = TextView(activity)
+        tv.text = text
+        tv.textSize = textSize
+        tv.gravity = Gravity.CENTER
+        tv.typeface = Typeface.DEFAULT_BOLD
+        tv.setTextColor(
+            activity.getColor(if (accent) R.color.umay_accent else R.color.umay_text_dim)
+        )
+        tv.setOnClickListener { onClick() }
+        val lp = LinearLayout.LayoutParams(dp(activity, sizeDp), dp(activity, 34))
+        lp.marginEnd = dp(activity, 4)
+        tv.layoutParams = lp
+        return tv
+    }
+
+    /** dir=true yukarı, false aşağı. */
     private fun move(parent: ViewGroup, view: View?, up: Boolean): Boolean {
         if (view == null) return false
         val idx = parent.indexOfChild(view)
@@ -169,6 +343,18 @@ object HomeCards {
         if (keys.size == MOVABLE.size) setOrder(activity, keys)
     }
 
-    /** Teşhis için: kayıtlı sıra JSON. */
-    fun orderJson(c: Context): String = JSONArray(order(c)).toString()
+    private fun haptic(v: View) {
+        try {
+            v.performHapticFeedback(
+                if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.LONG_PRESS
+                else HapticFeedbackConstants.VIRTUAL_KEY
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun dp(c: Context, value: Int): Int =
+        (value * c.resources.displayMetrics.density).toInt()
+
+    fun orderJson(c: Context): String = order(c).joinToString(",")
 }

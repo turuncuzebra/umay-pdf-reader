@@ -49,7 +49,7 @@ Hedef kullanıcı: üniversite öğrencisi. Arayüz dili Türkçe (İngilizce ç
 | Tüm dosya izni (`MANAGE_EXTERNAL_STORAGE`) | yok | var |
 | `REQUEST_INSTALL_PACKAGES` (APK içi güncelleme) | yok | var |
 | Kişisel tohum verisi (ders programı, hocalar) | yok | var (`src/github/java/...`) |
-| Cleartext HTTP | kapalı | kapalı |
+| Cleartext HTTP | **açık** (`usesCleartextTraffic=true`) | kapalı (play manifest override) |
 | Sınav sayacı `specialUse` servisi | yok | var |
 
 Release derlemesi keystore yoksa **hata verir** (`assemble*Release`).
@@ -222,7 +222,7 @@ teşhis lambaları (`btnDiagBadge` → özellik künyesi).
   (`rumeli.edu.tr` ve alt alan adları).
 
 ### 7.6 Eğlence
-- UMAY Multi TV 10.76: 116 kanal (m3u), radyo 31 istasyon, çoklu ekran,
+- UMAY Multi TV 10.76: 279 kanal (channels.m3u), 10 uluslararası (intl.m3u), 13 ps.m3u, 32 radyo istasyonu (radios.m3u), çoklu ekran,
   kayıt (HLS), kalite seçimi, PiP, widget.
 - Reklamlar: AdMob (şu an test kimliği).
 
@@ -239,7 +239,7 @@ teşhis lambaları (`btnDiagBadge` → özellik künyesi).
 | MGM | Hava durumu | Resmî olmayan kazıma (plan 4.3 açık) |
 | rumeli.edu.tr | Kampüs duyuruları | WebView + alan adı kilidi |
 | AdMob | Reklam | Test kimliği; yayın öncesi gerçek kimlik |
-| Firebase Crashlytics | Hata raporu | Release'te etkin |
+| Firebase Crashlytics | Hata raporu | **kapalı** (`collection_enabled=false`) |
 | AI sağlayıcı | Sohbet/çeviri | Kullanıcı anahtarı veya gömülü anahtar |
 | TV yayınları | HLS | Kanal listesi `assets/channels.m3u` |
 

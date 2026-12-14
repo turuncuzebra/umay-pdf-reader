@@ -80,6 +80,19 @@
                 <!-- v33 — 3 NEON DURUM LAMBASI artık profil kartının sağında:
                      başlıkta 14dp'de kalınca gözden kaçıyordu. -->
 
+                <TextView
+                    android:id="@+id/btnHomeEdit"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="▦"
+                    android:textColor="@color/umay_accent"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
                 <ImageButton
                     android:id="@+id/btnSettings"
                     android:layout_width="42dp"
@@ -414,7 +427,13 @@
             </FrameLayout>
 
 
-            <!-- 4. DERSLER — v40: kahraman kartın HEMEN ALTINDA (kullanıcı isteği) -->
+                        <LinearLayout
+                android:id="@+id/cardCourses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+<!-- 4. DERSLER — v40: kahraman kartın HEMEN ALTINDA (kullanıcı isteği) -->
             <com.umay.pdfreader.NeonCardLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -504,7 +523,10 @@
 
             </com.umay.pdfreader.NeonCardLayout>
 
-            <!-- 4. ŞU AN DİNLENEN — v41: yalnız bir kitap açıkken görünür -->
+            
+            </LinearLayout>
+
+<!-- 4. ŞU AN DİNLENEN — v41: yalnız bir kitap açıkken görünür -->
             <include
                 android:id="@+id/npInclude"
                 layout="@layout/view_now_playing" />
@@ -767,7 +789,13 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 5. KİTAPLIĞIM: arama + sıralama (v25 — neon çerçeveli bölüm) -->
+                        <LinearLayout
+                android:id="@+id/cardLibrary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+<!-- 5. KİTAPLIĞIM: arama + sıralama (v25 — neon çerçeveli bölüm) -->
             <com.umay.pdfreader.NeonCardLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -975,7 +1003,10 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
 
-            <!-- v5.20 - UMAY MULTI TV WIDGET: TV / radyo / 4'lü / kayıt kutuları -->
+            
+            </LinearLayout>
+
+<!-- v5.20 - UMAY MULTI TV WIDGET: TV / radyo / 4'lü / kayıt kutuları -->
             <LinearLayout
                 android:id="@+id/tvCard"
                 android:layout_width="match_parent"
@@ -1035,10 +1066,10 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <LinearLayout
+                                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -1051,105 +1082,83 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="9dp">
+                        android:paddingTop="12dp"
+                        android:paddingBottom="11dp">
 
-                        <com.umay.pdfreader.TvMiniView
-                            android:layout_width="52dp"
-                            android:layout_height="30dp" />
+                        <ImageView
+                            android:layout_width="80dp"
+                            android:layout_height="54dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_crt_tv" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
+                            android:layout_marginTop="6dp"
                             android:text="@string/tv_tile_live"
                             android:textColor="@color/umay_text"
-                            android:textSize="9.5sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/tvTileRadio"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_widget_tile"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="9dp">
+                        android:paddingTop="12dp"
+                        android:paddingBottom="11dp">
 
-                        <com.umay.pdfreader.RadioMiniView
-                            android:layout_width="52dp"
-                            android:layout_height="30dp" />
+                        <ImageView
+                            android:layout_width="80dp"
+                            android:layout_height="54dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_cassette_radio" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
+                            android:layout_marginTop="6dp"
                             android:text="@string/tv_tile_radio"
                             android:textColor="@color/umay_text"
-                            android:textSize="9.5sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tvTileMulti"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_widget_tile"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="9dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="&#x25A6;"
-                            android:textSize="22sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="@string/tv_tile_multi"
-                            android:textColor="@color/umay_text"
-                            android:textSize="9.5sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/tvTileRecords"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_widget_tile"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="9dp">
+                        android:paddingTop="12dp"
+                        android:paddingBottom="11dp">
+
+                        <ImageView
+                            android:layout_width="64dp"
+                            android:layout_height="50dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_rec_cassette" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="&#x23FA;"
-                            android:textSize="22sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
+                            android:layout_marginTop="6dp"
                             android:text="@string/tv_tile_rec"
                             android:textColor="@color/umay_text"
-                            android:textSize="9.5sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
