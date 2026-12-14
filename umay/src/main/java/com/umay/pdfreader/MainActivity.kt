@@ -168,6 +168,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                     AdMobManager.configureRequestConfiguration()
                     AdMobManager.initialize(this)
                     AdMobManager.attachBanner(this, binding.adContainer, "home")
+                    // v59 — geçiş reklamı önceden hazırlanır (ağır iş sonrası için).
+                    AdsManager.warmUp(this)
                     // v58 (12.6) — yarışma akışı günlük tazelenir (adres varsa).
                     try { CompetitionWorker.schedule(this) } catch (_: Throwable) { }
                 } catch (t: Throwable) {
@@ -2301,6 +2303,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                     Toast.LENGTH_SHORT
                 ).show()
                 reload()
+                // v59 — ağır iş bitti: geçiş reklamı (5 dk soğuma, oturumda 1).
+                try { AdsManager.afterHeavyTask(this, "home") } catch (_: Throwable) { }
             },
             onFailure = { e ->
                 binding.progressText.visibility = View.GONE

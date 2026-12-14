@@ -975,6 +975,8 @@
     <string name="reklam_gizlilik_ipucu">Reklamlar için verdiğin izni buradan değiştirebilirsin. Reklamlar yalnız bu izinle gösterilir.</string>
 
     <string name="gizlilik_politikasi">Gizlilik politikası</string>
+    <string name="reklamsiz_sure">2 saat reklamsız</string>
+    <string name="reklamsiz_sure_ipucu">Kısa bir reklam izle, 2 saat boyunca hiç reklam görme. Günde en çok 5 kez.</string>
     <string name="reklamsiz_surum">Reklamsız sürüm</string>
     <string name="reklamsiz_surum_ipucu">Aylık veya yıllık abonelikle reklamlar kapanır, günlük AI hakkı 60 olur. Ödeme Google Play üzerinden yapılır.</string>
 </resources>

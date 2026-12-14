@@ -67,8 +67,11 @@ android {
             ?: System.getenv("UMAY_ADMOB_BANNER") ?: ""
         val admobRewarded = umayLocalProps.getProperty("umay.admobRewarded")
             ?: System.getenv("UMAY_ADMOB_REWARDED") ?: ""
+        val admobInterstitial = umayLocalProps.getProperty("umay.admobInterstitial")
+            ?: System.getenv("UMAY_ADMOB_INTERSTITIAL") ?: ""
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewarded\"")
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitial\"")
 
         // v56 (10.7) — Crashlytics gönderimi. Varsayılan KAPALI.
         // Açmak için: -Pumay.crashlytics=true (gerçek google-services.json şart).

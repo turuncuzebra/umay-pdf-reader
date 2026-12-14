@@ -49,11 +49,14 @@ object AdMobManager {
     // Boşsa Google'ın resmî TEST kimlikleri kullanılır (reklam kapalı kalır).
     const val TEST_BANNER = "ca-app-pub-3940256099942544/6300978111"
     const val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+    const val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
 
     val BANNER_UNIT_ID: String =
         BuildConfig.ADMOB_BANNER_ID.ifBlank { TEST_BANNER }
     val REWARDED_UNIT_ID: String =
         BuildConfig.ADMOB_REWARDED_ID.ifBlank { TEST_REWARDED }
+    val INTERSTITIAL_UNIT_ID: String =
+        BuildConfig.ADMOB_INTERSTITIAL_ID.ifBlank { TEST_INTERSTITIAL }
 
     /**
      * v5.2 (ADIM C / B.6 GUARD) — Koruma katmanı:
@@ -74,7 +77,9 @@ object AdMobManager {
      */
     fun adsEnabled(ctx: Context): Boolean =
         // v59 — reklamsız abonelik varsa hiç reklam yüklenmez.
+        // v59 — Pro abonelik ve "2 saat reklamsız" ödülü de reklamı kapatır.
         !AppPrefs.isPro(ctx) &&
+            System.currentTimeMillis() > AppPrefs.adsFreeUntil(ctx) &&
             AppPrefs.getBool(ctx, AppPrefs.KEY_ADS_ENABLED, true) &&
             !isTestUnit(BANNER_UNIT_ID) && !isTestUnit(REWARDED_UNIT_ID)
 

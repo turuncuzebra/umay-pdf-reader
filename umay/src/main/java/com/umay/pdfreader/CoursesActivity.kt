@@ -68,6 +68,8 @@ class CoursesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityCoursesBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // v59 — dersler üst seviye ekran: alt banner (kural izin verirse).
+        AdsManager.attachBanner(this, binding.adContainer, "courses")
         EdgeToEdge.apply(this, binding.root)
 
         binding.courseRows.layoutManager = LinearLayoutManager(this)

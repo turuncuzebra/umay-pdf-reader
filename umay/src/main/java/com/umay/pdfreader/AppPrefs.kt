@@ -466,6 +466,39 @@ object AppPrefs {
         prefs(ctx).edit().putInt("ai_proxy_left", n).apply()
     }
 
+    // v59 — ödüllü reklamla kazanılan "2 saat reklamsız" süresi.
+    const val KEY_ADS_FREE_UNTIL = "ads_free_until"
+    const val KEY_AD_REWARD_DAY = "ad_reward_day"
+    const val KEY_AD_REWARD_COUNT = "ad_reward_count"
+    const val AD_REWARD_DAILY = 5
+
+    fun adsFreeUntil(ctx: Context): Long = prefs(ctx).getLong(KEY_ADS_FREE_UNTIL, 0L)
+
+    fun setAdsFreeUntil(ctx: Context, millis: Long) {
+        prefs(ctx).edit().putLong(KEY_ADS_FREE_UNTIL, millis).apply()
+    }
+
+    /** Bugün kalan ödüllü reklam hakkı (günde 5). */
+    fun adRewardLeftToday(ctx: Context): Int {
+        val p = prefs(ctx)
+        val t = todayStamp()
+        if (p.getString(KEY_AD_REWARD_DAY, "") != t) return AD_REWARD_DAILY
+        return (AD_REWARD_DAILY - p.getInt(KEY_AD_REWARD_COUNT, 0)).coerceAtLeast(0)
+    }
+
+    /** Bir ödüllü hak harcar. */
+    fun adRewardSpend(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        val t = todayStamp()
+        if (p.getString(KEY_AD_REWARD_DAY, "") != t) {
+            p.edit().putString(KEY_AD_REWARD_DAY, t).putInt(KEY_AD_REWARD_COUNT, 0).apply()
+        }
+        val used = p.getInt(KEY_AD_REWARD_COUNT, 0)
+        if (used >= AD_REWARD_DAILY) return false
+        p.edit().putInt(KEY_AD_REWARD_COUNT, used + 1).apply()
+        return true
+    }
+
     // v59 — REKLAMSIZ ABONELİK durumu (Play Billing).
     const val KEY_PRO_UNTIL = "pro_until"
     const val KEY_PRO_LIFETIME = "pro_lifetime"

@@ -14,10 +14,17 @@
    5) VERİ & GÜVENLİK     : kasa, yedek, transkript, istatistik, log, tanılama
    6) HAKKINDA & GÜNCELLEME: sürüm, APK kurulumu
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_root">
+    android:background="@drawable/bg_gradient_root"
+    android:orientation="vertical">
+
+    <!-- v59 — banner alanı sayfanın altında sabit durur -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -589,6 +596,15 @@
         <LinearLayout style="@style/SettingsCard">
 
             <TextView
+                android:id="@+id/rowAdFree"
+                style="@style/SettingsRow"
+                android:text="@string/reklamsiz_sure" />
+
+            <TextView
+                style="@style/SettingsHint"
+                android:text="@string/reklamsiz_sure_ipucu" />
+
+            <TextView
                 android:id="@+id/rowBilling"
                 style="@style/SettingsRow"
                 android:text="@string/reklamsiz_surum" />
@@ -630,3 +646,10 @@
 
     </LinearLayout>
 </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/umay_frame" />
+</LinearLayout>

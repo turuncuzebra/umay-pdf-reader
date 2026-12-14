@@ -19,7 +19,7 @@ import com.umay.pdfreader.data.*
 object AdsPolicy {
 
     /** Banner'a izin verilen ekranlar. */
-    private val BANNER_SCREENS = setOf("home")
+    private val BANNER_SCREENS = setOf("home", "courses", "settings")
 
     /** Ödüllü videoya izin verilen ekranlar (AI hakkı için). */
     private val REWARDED_SCREENS = setOf("home", "chat", "reader")
@@ -29,6 +29,15 @@ object AdsPolicy {
 
     fun rewardedAllowed(screen: String): Boolean =
         screen.trim().lowercase() in REWARDED_SCREENS
+
+    /**
+     * Geçiş reklamına izin verilen yerler. Yalnız ağır iş biter:
+     * belge içe alma. Sayfa geçişi, kitap açma, okuyucu YOK.
+     */
+    private val INTERSTITIAL_SCREENS = setOf("home", "scanner")
+
+    fun interstitialAllowed(screen: String): Boolean =
+        screen.trim().lowercase() in INTERSTITIAL_SCREENS
 
     /**
      * Reklam gösterilebilir mi?

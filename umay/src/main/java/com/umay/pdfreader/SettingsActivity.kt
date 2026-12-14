@@ -208,6 +208,10 @@ class SettingsActivity : AppCompatActivity() {
         // v55 (10.6) — gizlilik politikası (uygulama içi, internet gerekmez)
         // v59 — reklamsız abonelik (Play Billing)
         binding.rowBilling.setOnClickListener { showBillingDialog() }
+        // v59 — ödüllü reklamla 2 saat reklamsız
+        binding.rowAdFree.setOnClickListener { AdsManager.offerAdFreeTwoHours(this) }
+        // v59 — ayarlar ekranı da üst seviye sayılır: alt banner (kural izin verirse)
+        AdsManager.attachBanner(this, binding.adContainer, "settings")
         binding.rowPrivacyPolicy.setOnClickListener {
             try {
                 android.util.Log.i("SettingsActivity", "gizlilik: aciliyor")

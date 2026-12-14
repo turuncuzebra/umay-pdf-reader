@@ -11,13 +11,15 @@ import org.junit.Test
 /** v58 (11.5) — banner/ödüllü yerleşim kuralları. */
 class AdsPolicyTest {
 
-    @Test fun banner_only_home() {
+    @Test fun banner_only_top_level_screens() {
         assertTrue(AdsPolicy.bannerAllowed("home"))
+        assertTrue(AdsPolicy.bannerAllowed("courses"))
+        assertTrue(AdsPolicy.bannerAllowed("settings"))
         assertFalse(AdsPolicy.bannerAllowed("reader"))
         assertFalse(AdsPolicy.bannerAllowed("chat"))
         assertFalse(AdsPolicy.bannerAllowed("vault"))
-        assertFalse(AdsPolicy.bannerAllowed("settings"))
         assertFalse(AdsPolicy.bannerAllowed("tv"))
+        assertFalse(AdsPolicy.bannerAllowed("scanner"))
     }
 
     @Test fun rewarded_ai_screens() {
@@ -26,6 +28,13 @@ class AdsPolicyTest {
         assertTrue(AdsPolicy.rewardedAllowed("reader"))
         assertFalse(AdsPolicy.rewardedAllowed("vault"))
         assertFalse(AdsPolicy.rewardedAllowed("settings"))
+    }
+
+    @Test fun interstitial_only_heavy_jobs() {
+        assertTrue(AdsPolicy.interstitialAllowed("home"))
+        assertTrue(AdsPolicy.interstitialAllowed("scanner"))
+        assertFalse(AdsPolicy.interstitialAllowed("reader"))
+        assertFalse(AdsPolicy.interstitialAllowed("chat"))
     }
 
     @Test fun show_requires_three_conditions() {
