@@ -966,4 +966,10 @@
     <string name="reklam_gizlilik_ipucu">You can change your ad consent here. Ads are shown only with this consent.</string>
 
     <string name="gizlilik_politikasi">Privacy policy</string>
+
+    <string name="tv_app_missing">TV app not found. We could not set up the built-in TV screen.</string>
+    <string name="reklamsiz_sure">2 hours ad-free</string>
+    <string name="reklamsiz_sure_ipucu">Watch a short ad and see no ads for 2 hours. Up to 5 times a day.</string>
+    <string name="reklamsiz_surum">Ad-free version</string>
+    <string name="reklamsiz_surum_ipucu">A monthly or yearly subscription removes ads and raises the daily AI limit to 60. Payment is handled by Google Play.</string>
 </resources>
