@@ -196,7 +196,8 @@ object HomeCards {
                     }
                     3 -> renameCardDialog(activity, card)
                 }
-                showEditDialog(activity, parent)
+                // Ad değiştirme diyaloğu kendi başına açılır; düzenleme listesi üstüne binmesin.
+                if (which != 3) showEditDialog(activity, parent)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
