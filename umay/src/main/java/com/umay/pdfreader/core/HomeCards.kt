@@ -127,6 +127,38 @@ object HomeCards {
         }
     }
 
+    /**
+     * v5.26 — TÜM ana kartların üst boşluğu tek bir değerden gelir.
+     * Sıralama, gizleme veya yeni kart ekleme bu aralığı bozamaz.
+     */
+    fun applySpacing(activity: Activity, parent: ViewGroup) {
+        val gap = dp(activity, 14)
+        val cardIds = intArrayOf(
+            R.id.greetingCard, R.id.prayerCard, R.id.weatherCard, R.id.cardCourses,
+            R.id.cardLibrary, R.id.tvCard, R.id.competitionWindow, R.id.toolsPanel,
+            R.id.vaultCard, R.id.npCard, R.id.npInclude, R.id.heroWrap
+        )
+        for (id in cardIds) {
+            val v = activity.findViewById<View>(id) ?: continue
+            val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
+            if (lp.topMargin != gap || lp.bottomMargin != 0) {
+                lp.topMargin = gap
+                lp.bottomMargin = 0
+                v.layoutParams = lp
+            }
+        }
+        // Ders/Kitaplık sarmalayıcıları 14dp dış boşluğu taşır; iç panelde
+        // ikinci bir üst boşluk olmasın.
+        for (id in intArrayOf(R.id.coursePanel, R.id.libraryPanel)) {
+            val v = activity.findViewById<View>(id) ?: continue
+            val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
+            if (lp.topMargin != 0) {
+                lp.topMargin = 0
+                v.layoutParams = lp
+            }
+        }
+    }
+
     /** Görünürlük. Gizli kart GONE olur, boşluk kalmaz. */
     fun applyVisibility(activity: Activity) {
         val hidden = hidden(activity)

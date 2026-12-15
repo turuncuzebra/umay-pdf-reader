@@ -226,6 +226,10 @@ class ManualActivity : AppCompatActivity() {
     private fun speakPage(pageIdx: Int, match: Match?) {
         if (pageIdx !in 0 until pageCount) return
         speechGen++
+        // v5.26 — Önceki sayfanın/sonucun sesi TTS kuyruğunda kalmasın;
+        // aksi hâlde yeni açılan sayfa yerine eski metin okunuyordu.
+        pendingSpeak = false
+        try { tts?.stop() } catch (_: Throwable) {}
         speechPage = pageIdx
         speechFromMatch = match != null
         val body = pageSpeechText(pageIdx)

@@ -296,6 +296,8 @@ metin normalizasyonu, ayrıştırıcılar, köprü katmanı.
 6. **Kasa ekranı siyah görünür**: `FLAG_SECURE` (hata değil).
 7. **Flavor eklendikten sonra** `:umay:assembleDebug` geçersizdir.
 8. **Türkçe karakterli mutlak yol** bazı araçlarda bozulur; göreli yol kullan.
+9. **Kart aralığı**: Ana ekran kartlarının margin'ini XML'de tek tek değiştirme; `HomeCards.applySpacing` tek kaynak 14dp'yi uygular. Görünürlük/`applyOrder` sonrası çağrıldığından emin ol (v5.26).
+10. **Kılavuz TTS**: `ManualActivity.speakPage` yeni sayfayı okumadan önce `tts.stop()` çağırmalı; aksi halde önceki sayfanın sesi kuyrukta kalır (v5.26).
 
 ---
 

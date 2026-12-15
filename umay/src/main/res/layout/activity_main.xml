@@ -409,11 +409,12 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Durum/ilerleme yuvası: SABİT yükseklik (zıplama yok) -->
+            <!-- Durum/ilerleme yuvası: yalnız aktarım sırasında görünür; boşken yer kaplamaz -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="18dp"
-                android:layout_marginTop="2dp">
+                android:layout_marginTop="2dp"
+                android:visibility="gone">
 
                 <TextView
                     android:id="@+id/progressText"
@@ -436,9 +437,10 @@
 
 <!-- 4. DERSLER — v40: kahraman kartın HEMEN ALTINDA (kullanıcı isteği) -->
             <com.umay.pdfreader.NeonCardLayout
+                android:id="@+id/coursePanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="0dp"
                 android:background="@drawable/bg_panel"
                 android:orientation="vertical"
                 android:padding="10dp">
@@ -537,7 +539,7 @@
                 android:id="@+id/heroWrap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -801,7 +803,7 @@
             <com.umay.pdfreader.NeonCardLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="0dp"
                 android:background="@drawable/bg_panel"
                 android:orientation="vertical"
                 android:padding="10dp"

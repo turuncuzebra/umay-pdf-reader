@@ -884,6 +884,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         try {
             HomeCards.applyVisibility(this)
             HomeCards.applyOrder(this, binding.homeContent)
+            HomeCards.applySpacing(this, binding.homeContent)
             if (!homeDragReady) {
                 homeDragReady = true
                 HomeCards.enableReorder(this, binding.homeContent)
@@ -2275,23 +2276,35 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         )
     }
 
+    /** Aktarım durumunu gösterir; null ise yuva tamamen gizlenir (boşluk kalmaz). */
+    private fun showImportProgress(text: String?) {
+        val tv = binding.progressText
+        val slot = tv.parent as? View
+        if (text == null) {
+            tv.visibility = View.GONE
+            tv.text = ""
+            slot?.visibility = View.GONE
+        } else {
+            tv.text = text
+            tv.visibility = View.VISIBLE
+            slot?.visibility = View.VISIBLE
+        }
+    }
+
     private fun importPdf(uri: android.net.Uri) {
-        binding.progressText.visibility = View.VISIBLE
-        binding.progressText.text = getString(R.string.dosya_aliniyor)
+        showImportProgress(getString(R.string.dosya_aliniyor))
         BookStore.importPdf(this, uri) { result ->
             runOnUiThread { handleImported(result) }
         }
     }
 
     private fun importImages(uris: List<android.net.Uri>) {
-        binding.progressText.visibility = View.VISIBLE
-        binding.progressText.text = getString(R.string.resim_cevriliyor)
+        showImportProgress(getString(R.string.resim_cevriliyor))
         BookStore.importImages(
             this, uris,
             onProgress = { done, total ->
                 runOnUiThread {
-                    binding.progressText.text =
-                        getString(R.string.sayfa_olusturuluyor, done, total)
+                    showImportProgress(getString(R.string.sayfa_olusturuluyor, done, total))
                 }
             },
             onDone = { result ->
@@ -2305,7 +2318,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         result.fold(
             onSuccess = { book ->
                 AppPrefs.putString(this, AppPrefs.KEY_LAST_BOOK, book.id)
-                binding.progressText.visibility = View.GONE
+                showImportProgress(null)
                 Toast.makeText(
                     this,
                     "${book.title} eklendi",
@@ -2316,7 +2329,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 try { AdsManager.afterHeavyTask(this, "home") } catch (_: Throwable) { }
             },
             onFailure = { e ->
-                binding.progressText.visibility = View.GONE
+                showImportProgress(null)
                 Toast.makeText(
                     this,
                     "Dosya alınamadı: ${e.message}",
