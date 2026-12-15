@@ -470,11 +470,9 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         renderWeatherCard()
 
         // v5.19 - UMAY MULTI TV: canli TV + radyo penceresi
-        // v47 — PAKET C: `play` sürümünde TV modülü manifestten çıkarılır.
-        // Kart gizlenir; tıklama hiç bağlanmaz (ActivityNotFound riski yok).
-        if (BuildConfig.PLAY_BUILD) {
-            binding.tvCard.visibility = android.view.View.GONE
-        } else binding.tvCard.setOnClickListener {
+        // v5.25 — TV/radyo iki flavor'da da açık.
+        binding.tvCard.visibility = android.view.View.VISIBLE
+        binding.tvCard.setOnClickListener {
             openMultiTv("com.umay.pdfreader.tv.MainActivity")
         }
 

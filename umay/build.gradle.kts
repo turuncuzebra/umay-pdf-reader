@@ -30,8 +30,8 @@ android {
         // v24 (28 Eki 2026, AŞAMA 1): ⭐ Favoriler rafı + bildirim/alarm izin
         // merkezi (HyperOS yönlendirmesi) + kapak negatif önbelleği +
         // ders-kaynak backfill — 5.5 / code 23
-        versionCode = 42
-        versionName = "5.24"
+        versionCode = 43
+        versionName = "5.25"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -300,9 +300,10 @@ dependencies {
     implementation("com.google.android.ump:user-messaging-platform:3.0.0")
 
     // v48 — TV portu: yeni UMAY Multi TV (10.76) ExoPlayer/media3 kullanıyor
-    "githubImplementation"("androidx.media3:media3-exoplayer:1.4.1")
-    "githubImplementation"("androidx.media3:media3-exoplayer-hls:1.4.1")
-    "githubImplementation"("androidx.media3:media3-ui:1.4.1")
+    // v5.25 — TV/radyo iki flavor'da da açık.
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
 
     // ── Play Core ──
     implementation("com.google.android.play:review-ktx:2.0.2")

@@ -132,10 +132,6 @@ object HomeCards {
         val hidden = hidden(activity)
         for (card in HIDEABLE) {
             val v = activity.findViewById<View>(card.id) ?: continue
-            if (card.key == "tv" && BuildConfig.PLAY_BUILD) {
-                v.visibility = View.GONE
-                continue
-            }
             v.visibility = if (card.key in hidden) View.GONE else View.VISIBLE
         }
         activity.findViewById<View>(R.id.greetingCard)?.visibility = View.VISIBLE
@@ -161,7 +157,6 @@ object HomeCards {
     fun showEditDialog(activity: Activity, parent: ViewGroup) {
         val byKey = MOVABLE.associateBy { it.key }
         val cards = order(activity).mapNotNull { byKey[it] }
-            .filterNot { it.key == "tv" && BuildConfig.PLAY_BUILD }
         val hidden = hidden(activity)
         val names = cards.map { c ->
             val mark = if (c.key in hidden) "◌ " else "● "

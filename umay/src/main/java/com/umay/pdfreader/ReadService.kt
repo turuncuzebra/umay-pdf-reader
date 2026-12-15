@@ -275,6 +275,16 @@ class ReadService : Service() {
 
     fun openBook(id: String, page: Int, sentence: Int) {
         if (playing) pauseInternal()   // başka kitaba geçerken okumayı durdur
+        // v5.25 — Eski kitabın/sayfanın bekleyen ses parça işi ya da önden
+        // hazırlanmış (ahead) önbelleği yeni açılan sayfaya taşmasın.
+        try { speakJob?.cancel() } catch (_: Throwable) { }
+        speakJob = null
+        try { aheadJob?.cancel() } catch (_: Throwable) { }
+        aheadJob = null
+        aheadPage = -1
+        aheadPrepared = false
+        aheadChunks = emptyList()
+        wantPlay = false
         bookId = id
         BookStore.loadBooks(this).firstOrNull { it.id == id }?.let { b ->
             pageCount = b.pageCount

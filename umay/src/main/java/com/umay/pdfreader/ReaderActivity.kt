@@ -834,11 +834,15 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
 
         binding.btnPlayPause.setOnClickListener {
             val svc = service ?: return@setOnClickListener
-            // Okuma HER ZAMAN ekrandaki sayfadan başlasın (senkron güvenlik ağı)
-            if (!svc.playing && svc.currentPage != displayedPage) {
-                svc.gotoPage(displayedPage + 1)
+            if (svc.playing) {
+                svc.pause()
+            } else {
+                // Okuma HER ZAMAN ekrandaki sayfadan başlasın (senkron güvenlik ağı)
+                if (svc.currentPage != displayedPage) {
+                    svc.gotoPage(displayedPage + 1)
+                }
+                svc.play()
             }
-            svc.toggle()
             binding.btnReadHere.visibility = View.GONE
         }
         binding.btnPrev.setOnClickListener { service?.prevPage() }
@@ -881,9 +885,9 @@ class ReaderActivity : AppCompatActivity(), ReadService.Listener, ExtractionBus.
         // Sayfadan okumaya başla: atlama sonrası duraklatıldıysa görünür
         binding.btnReadHere.setOnClickListener {
             val svc = service ?: return@setOnClickListener
-            val typed = binding.pageInput.text.toString().toIntOrNull()
-            val target = if (typed != null && typed > 0) typed else displayedPage + 1
-            svc.gotoPage(target)
+            // v5.25 — Ekranda görünen sayfadan başla (eski sayfa kutusu değeri
+            // yeni açılan sayfanın önüne geçmesin).
+            svc.gotoPage(displayedPage + 1)
             binding.btnReadHere.visibility = View.GONE
             svc.play()
         }

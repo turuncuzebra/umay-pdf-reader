@@ -58,3 +58,9 @@
 - **Telefon verisi:** BLG203/205/MAT203/YPZ201 derslerine 61 yeni kaynak (PPTX/DOCX → PDF dönüşümlü, 1.696 sayfa metni) eklendi; ders kartları: Veri 25, NTP 24, ML ~, Olasılık ~. Ayrık Matematik ve Lineer Cebir'in tüm belgeleri/kitapları silindi (ders kartları ve finalleri korundu).
 - **Takvim:** 7 proje sunumu + 6 final (en yeni program) alarmı açık olarak eklendi; 5 vize kaydı korundu; prospektüsteki 4 proje ödevi (BLG203, BLG205, MAT203, YPZ201) hatırlatıcılı eklendi.
 - **Doğrulama:** `testPlayDebugUnitTest` + `testGithubDebugUnitTest`, `assemblePlayDebug`, `assembleGithubDebug`, `bundlePlayRelease` başarılı; playDebug telefona kuruldu (5.24 / 42). TR/EN string parity: 868 / 868.
+
+## 10. v5.25 / 43 — TV/radyo geri geldi + okuma sayfası senkronizasyonu
+- **TV/radyo iki flavor'da da açık:** `tv/*` sınıfları, m3u/json kanal-radyo varlıkları, TV manifest bileşenleri ve media3 bağımlılıkları `main` kaynağına taşındı; `HomeCards`, `SettingsActivity`, `MainActivity` içindeki `PLAY_BUILD` TV gizleme filtreleri kaldırıldı. Play manifestinden `usesCleartextTraffic=false` kaldırıldı (HTTP/HLS yayınları için).
+- **Okuma başlangıç sayfası:** `ReadService.openBook` artık önceki kitabın/sayfanın `speakJob`, `aheadJob` ve önden hazırlanmış `aheadChunks` önbelleğini sıfırlıyor; `ReaderActivity` oynat/duraklat ve "buradan oku" ekranda görünen sayfayı (`displayedPage`) kullanıyor. Böylece kitap içi arama, sohbet "Sayfa N" bağlantısı veya kılavuz aramasıyla açılan sayfadan okuma başlıyor.
+- **Logo:** 512×512 mağaza ikonu `docs/PLAY-GORSELLER/umay-ikon-512.png` (ve yuvarlak sürüm) hazır; Play Console'a yükleme bu oturumda panel erişimi olmadığı için yapılamadı.
+- **AAB:** `umay/build/outputs/bundle/playRelease/umay-play-release.aab` (5.25 / 43) kapalı test yüklemesi için hazır.

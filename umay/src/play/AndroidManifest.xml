@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  v47 — PLAY FLAVOR TEMİZLİĞİ (Paket C).
+  v5.25 — PLAY FLAVOR AYARLARI.
 
-  Mağaza sürümünde olmayacaklar:
-    • TV / radyo modülü (uygulama değil, yayın hakları riski)
+  Mağaza sürümünde olmayanlar:
     • MANAGE_EXTERNAL_STORAGE (Play "tüm dosyalar" iznini kabul etmez)
     • REQUEST_INSTALL_PACKAGES (APK içi güncelleme yalnız Play Core ile)
-  GitHub sürümü bunları aynen korur.
+  TV/radyo modülü v5.25'te geri getirildi; iki flavor'da da var.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -23,9 +22,7 @@
         android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
         tools:node="remove" />
 
-    <application
-        android:usesCleartextTraffic="false"
-        tools:replace="usesCleartextTraffic">
+    <application>
         <!-- 10.3 — okuma servisi mağazada yalnız mediaPlayback; specialUse gerekmez -->
         <service
             android:name=".ReadService"
@@ -34,5 +31,6 @@
         <!-- 0.9 — specialUse ön plan servisi Play'de yok -->
         <service android:name=".ExamCountdownService" tools:node="remove" />
         <!-- Cihazı Tara: Play'de MANAGE_EXTERNAL_STORAGE yok; ekran SAF klasör seçiciyle çalışır. -->
+        <!-- v5.25 — TV/radyo yayınları (HTTP/HLS) için cleartext ana manifestten gelir. -->
     </application>
 </manifest>

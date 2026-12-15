@@ -45,11 +45,11 @@ Hedef kullanıcı: üniversite öğrencisi. Arayüz dili Türkçe (İngilizce ç
 | | `play` | `github` |
 |---|---|---|
 | `BuildConfig.PLAY_BUILD` | true | false |
-| TV / radyo modülü | **yok** (manifestten `tools:node="remove"`) | var |
+| TV / radyo modülü | var (v5.25'te geri getirildi) | var |
 | Tüm dosya izni (`MANAGE_EXTERNAL_STORAGE`) | yok | var |
 | `REQUEST_INSTALL_PACKAGES` (APK içi güncelleme) | yok | var |
 | Kişisel tohum verisi (ders programı, hocalar) | yok | var (`src/github/java/...`) |
-| Cleartext HTTP | **açık** (`usesCleartextTraffic=true`) | kapalı (play manifest override) |
+| Cleartext HTTP | açık (TV/radyo HTTP yayınları için) | açık |
 | Sınav sayacı `specialUse` servisi | yok | var |
 
 Release derlemesi keystore yoksa **hata verir** (`assemble*Release`).
@@ -243,7 +243,7 @@ teşhis lambaları (`btnDiagBadge` → özellik künyesi).
 | AdMob | Reklam | Test kimliği; yayın öncesi gerçek kimlik |
 | Firebase Crashlytics | Hata raporu | Varsayılan **kapalı**; `-Pumay.crashlytics=true` + gerçek `google-services.json` ile açılır |
 | AI sağlayıcı | Sohbet/çeviri | Kullanıcı anahtarı veya sunucu proxy'si (`umay.aiProxyUrl`). **APK'da anahtar yok** |
-| TV yayınları | HLS | Kanal listesi `assets/channels.m3u` (yalnız github flavor) |
+| TV yayınları | HLS | Kanal listesi `assets/channels.m3u` (her iki flavor) |
 | Yarışma akışı | Günlük tarih tazeleme | `umay.competitionFeedUrl` (JSON) + `CompetitionWorker` (24 saat) |
 
 ---

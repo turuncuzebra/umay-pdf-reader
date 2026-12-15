@@ -824,9 +824,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showHomeCardsDialog() {
-        val cards = HomeCards.HIDEABLE.filter {
-            it.hideable && !(it.key == "tv" && BuildConfig.PLAY_BUILD)
-        }
+        val cards = HomeCards.HIDEABLE.filter { it.hideable }
         val hidden = HomeCards.hidden(this)
         val labels = cards.map { getString(it.label) }.toTypedArray()
         val checked = cards.map { it.key !in hidden }.toBooleanArray()
