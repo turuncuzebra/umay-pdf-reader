@@ -121,9 +121,15 @@ class CourseDetailActivity : AppCompatActivity() {
     // "helper" kategorisi "doc" rafında birleştirildi (geriye dönük veri korunur).
     private val categories: List<Pair<String, String>>
         get() = listOf(
-            "book" to getString(R.string.shelf_books),
-            "slide" to getString(R.string.shelf_slides),
-            "doc" to getString(R.string.shelf_docs)
+            "book" to CourseShelfStore.builtInName(
+                this, courseId, "book", getString(R.string.shelf_books)
+            ),
+            "slide" to CourseShelfStore.builtInName(
+                this, courseId, "slide", getString(R.string.shelf_slides)
+            ),
+            "doc" to CourseShelfStore.builtInName(
+                this, courseId, "doc", getString(R.string.shelf_docs)
+            )
         )
 
     /** Raf filtresi: "doc" rafı hem `doc` hem eski `helper` satırlarını gösterir. */
@@ -191,7 +197,7 @@ class CourseDetailActivity : AppCompatActivity() {
             val books = docs
                 .filter { inShelf(it.doc.category, cat) && it.doc.id !in inCustom }
                 .mapNotNull { it.book }
-            addShelfBlock(label, books, null) { pickResources(cat, null) }
+            addShelfBlock(label, books, null, cat) { pickResources(cat, null) }
         }
 
         CourseShelfStore.shelves(this, courseId).forEach { shelf ->
@@ -215,6 +221,7 @@ class CourseDetailActivity : AppCompatActivity() {
         title: String,
         books: List<Book>,
         custom: CourseShelfStore.Shelf?,
+        builtInCategory: String? = null,
         onAdd: () -> Unit
     ) {
         val block = layoutInflater.inflate(R.layout.item_dynamic_shelf, binding.courseShelfContainer, false)
@@ -236,6 +243,8 @@ class CourseDetailActivity : AppCompatActivity() {
         }
         if (custom != null) {
             header.setOnLongClickListener { customShelfMenu(custom); true }
+        } else if (builtInCategory != null) {
+            header.setOnLongClickListener { builtInShelfMenu(builtInCategory, title); true }
         }
 
         val rv = block.findViewById<RecyclerView>(R.id.dynShelfList)
@@ -930,18 +939,60 @@ class CourseDetailActivity : AppCompatActivity() {
             .show()
     }
 
-    /** Ödev kartı menüsü: durum değiştir / sil. */
+    /** Ödev kartı menüsü: durum değiştir / hatırlatıcı aç-kapat / sil. */
     private fun homeworkMenu(hw: Homework) {
         val doneLabel = if (hw.done) getString(R.string.hw_mark_open)
         else getString(R.string.hw_mark_done)
+        val alarmLabel = getString(
+            if (hw.alarm) R.string.exam_alarm_off else R.string.exam_alarm_on
+        )
         AlertDialog.Builder(this)
             .setTitle(hw.title)
-            .setItems(arrayOf(doneLabel, getString(R.string.sil))) { _, which ->
+            .setItems(arrayOf(doneLabel, alarmLabel, getString(R.string.sil))) { _, which ->
                 when (which) {
                     0 -> CourseStore.setHomeworkDone(this, hw.id, !hw.done)
-                    1 -> CourseStore.deleteHomework(this, hw.id)
+                    1 -> CourseStore.setHomeworkAlarm(this, hw.id, !hw.alarm)
+                    2 -> CourseStore.deleteHomework(this, hw.id)
                 }
                 refresh()
+            }
+            .setNegativeButton(R.string.kapat, null)
+            .show()
+    }
+
+    /** Yerleşik raf menüsü: rafı yeniden adlandır veya varsayılan adına dön. */
+    private fun builtInShelfMenu(category: String, currentTitle: String) {
+        val actions = arrayOf(
+            getString(R.string.raf_adlandir),
+            getString(R.string.raf_varsayilan)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(currentTitle)
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> {
+                        val input = EditText(this).apply {
+                            setText(currentTitle)
+                            hint = getString(R.string.raf_adi)
+                            setSelection(text.length)
+                        }
+                        AlertDialog.Builder(this)
+                            .setTitle(R.string.raf_adlandir)
+                            .setView(input)
+                            .setPositiveButton(R.string.kaydet) { _, _ ->
+                                CourseShelfStore.renameBuiltIn(
+                                    this, courseId, category, input.text.toString()
+                                )
+                                refresh()
+                            }
+                            .setNegativeButton(R.string.iptal, null)
+                            .show()
+                    }
+                    1 -> {
+                        CourseShelfStore.resetBuiltIn(this, courseId, category)
+                        refresh()
+                    }
+                }
             }
             .setNegativeButton(R.string.kapat, null)
             .show()

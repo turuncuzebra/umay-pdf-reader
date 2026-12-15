@@ -29,6 +29,7 @@ object HomeCards {
 
     const val KEY_HIDDEN = "home_hidden_cards"
     const val KEY_ORDER = "home_card_order"
+    private const val KEY_LABELS = "home_card_labels"
     private const val KEY_HINT_SEEN = "home_drag_hint"
     private const val TAG_BAR = "home_card_bar"
 
@@ -81,6 +82,51 @@ object HomeCards {
         prefs(c).edit().remove(KEY_HIDDEN).remove(KEY_ORDER).apply()
     }
 
+    // ── Kart adları (öğrenci olmayan kullanıcı da kartı yeniden adlandırabilsin) ──
+
+    fun labelViewId(key: String): Int? = when (key) {
+        "prayer" -> R.id.prayerCardTitle
+        "weather" -> R.id.weatherCardTitle
+        "courses" -> R.id.coursesLabel
+        "library" -> R.id.libraryLabel
+        "comp" -> R.id.compLabel
+        "tools" -> R.id.toolsLabel
+        "vault" -> R.id.vaultLabel
+        else -> null
+    }
+
+    private fun labels(c: Context): org.json.JSONObject = try {
+        org.json.JSONObject(prefs(c).getString(KEY_LABELS, "{}") ?: "{}")
+    } catch (_: Throwable) { org.json.JSONObject() }
+
+    /** Kartın görünen adı: kullanıcı özel ad verdiyse o, yoksa varsayılan metin. */
+    fun label(c: Context, key: String, defaultRes: Int): String {
+        val custom = labels(c).optString(key, "").trim()
+        return custom.ifEmpty { c.getString(defaultRes) }
+    }
+
+    fun setLabel(c: Context, key: String, name: String) {
+        val obj = labels(c)
+        val clean = name.trim()
+        if (clean.isEmpty()) obj.remove(key) else obj.put(key, clean)
+        prefs(c).edit().putString(KEY_LABELS, obj.toString()).apply()
+    }
+
+    fun resetLabel(c: Context, key: String) {
+        val obj = labels(c)
+        obj.remove(key)
+        prefs(c).edit().putString(KEY_LABELS, obj.toString()).apply()
+    }
+
+    /** Tüm kart başlıklarına özel adları uygular (varsayılan metinler korunur). */
+    fun applyLabels(activity: Activity) {
+        for (card in MOVABLE) {
+            val id = labelViewId(card.key) ?: continue
+            val tv = activity.findViewById<TextView>(id) ?: continue
+            tv.text = label(activity, card.key, card.label)
+        }
+    }
+
     /** Görünürlük. Gizli kart GONE olur, boşluk kalmaz. */
     fun applyVisibility(activity: Activity) {
         val hidden = hidden(activity)
@@ -93,6 +139,7 @@ object HomeCards {
             v.visibility = if (card.key in hidden) View.GONE else View.VISIBLE
         }
         activity.findViewById<View>(R.id.greetingCard)?.visibility = View.VISIBLE
+        applyLabels(activity)
     }
 
     /** Kayıtlı sırayı uygular: her taşınabilir yuva sıradaki kartı alır. */
@@ -118,7 +165,7 @@ object HomeCards {
         val hidden = hidden(activity)
         val names = cards.map { c ->
             val mark = if (c.key in hidden) "◌ " else "● "
-            mark + activity.getString(c.label)
+            mark + label(activity, c.key, c.label)
         }.toTypedArray()
         androidx.appcompat.app.AlertDialog.Builder(activity)
             .setTitle(R.string.home_edit_title)
@@ -130,27 +177,53 @@ object HomeCards {
     private fun showCardActions(activity: Activity, parent: ViewGroup, card: Card) {
         val v = activity.findViewById<View>(card.id)
         val isHidden = card.key in hidden(activity)
-        val items = arrayOf(
-            activity.getString(R.string.home_move_up),
-            activity.getString(R.string.home_move_down),
-            activity.getString(if (isHidden) R.string.home_show_card else R.string.home_hide_card)
-        )
+        val canRename = labelViewId(card.key) != null
+        val items = ArrayList<String>()
+        items.add(activity.getString(R.string.home_move_up))
+        items.add(activity.getString(R.string.home_move_down))
+        items.add(activity.getString(if (isHidden) R.string.home_show_card else R.string.home_hide_card))
+        if (canRename) items.add(activity.getString(R.string.home_rename_card))
         androidx.appcompat.app.AlertDialog.Builder(activity)
-            .setTitle(activity.getString(card.label))
-            .setItems(items) { _, which ->
+            .setTitle(label(activity, card.key, card.label))
+            .setItems(items.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> if (move(parent, v, true)) saveCurrentOrder(activity, parent)
                     1 -> if (move(parent, v, false)) saveCurrentOrder(activity, parent)
-                    else -> {
+                    2 -> {
                         val nowHidden = !isHidden
                         hide(activity, card.key, nowHidden)
                         v?.visibility = if (nowHidden) View.GONE else View.VISIBLE
                     }
+                    3 -> renameCardDialog(activity, card)
                 }
                 showEditDialog(activity, parent)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun renameCardDialog(activity: Activity, card: Card) {
+        val input = android.widget.EditText(activity).apply {
+            setText(label(activity, card.key, card.label))
+            hint = activity.getString(R.string.home_rename_hint)
+            setSelection(text.length)
+        }
+        val dlg = androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(R.string.home_rename_card)
+            .setView(input)
+            .setPositiveButton(R.string.kaydet) { _, _ ->
+                setLabel(activity, card.key, input.text.toString())
+                applyLabels(activity)
+                Toast.makeText(activity, R.string.home_card_renamed, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.iptal, null)
+        if (labels(activity).optString(card.key, "").isNotBlank()) {
+            dlg.setNeutralButton(R.string.home_rename_reset) { _, _ ->
+                resetLabel(activity, card.key)
+                applyLabels(activity)
+            }
+        }
+        dlg.show()
     }
 
     /** Uzun basma: küçük eylem şeridi + hızlı parıltı. */

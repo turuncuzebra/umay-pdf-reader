@@ -333,13 +333,14 @@ object Reminder {
             }
         }
 
-        // Ödevler: teslimine 0..3 gün kaldı ve henüz teslim edilmedi
+        // Ödevler: teslimine 0..7 gün kaldı ve henüz teslim edilmedi
+        // v5.24 — proje teslimleri de 1 hafta öncesinden hatırlatılır.
         // v16 (YENİ GÖREV 2): yalnız alarmı AÇIK olan ödev/proje hatırlatılır
         CourseStore.allHomework(ctx).forEach { (hw, courseName) ->
             if (hw.done) return@forEach
             if (!hw.alarm) return@forEach
             val days = Academy.daysLeft(hw.dueMillis, now)
-            if (days in 0..3) {
+            if (days in 0..7) {
                 val label = courseName.ifBlank { hw.title }
                 val subject = if (courseName.isBlank()) hw.title
                 else "$courseName – ${hw.title}"

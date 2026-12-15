@@ -495,10 +495,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         } catch (_: Throwable) { }
 
         // v13 (T8) — Tüm cihazı tara (SD kart dahil)
-        // v47 (0.4) — `play`: tüm dosya izni istenmez, derin tarama gizlenir.
-        if (BuildConfig.PLAY_BUILD) {
-            binding.btnDeepScan.visibility = android.view.View.GONE
-        } else binding.btnDeepScan.setOnClickListener {
+        // v5.24 — Play'de de açık: MANAGE_EXTERNAL_STORAGE yok, SAF klasör seçiciyle taranır.
+        binding.btnDeepScan.setOnClickListener {
             try {
                 startActivity(Intent(this, DeepDocumentPickerActivity::class.java))
             } catch (t: Throwable) {

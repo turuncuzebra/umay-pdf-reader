@@ -989,4 +989,27 @@
     <string name="manual_next_page">Next page ▶</string>
     <string name="manual_open_error">Could not open the guide — please try again.</string>
     <string name="manual_loading">Loading guide…</string>
+    <string name="manual_tts_play">▶ Listen</string>
+    <string name="manual_tts_pause">⏸ Pause</string>
+    <string name="manual_tts_resume">▶ Resume</string>
+    <string name="manual_tts_stop">⏹ Stop</string>
+    <string name="manual_tts_page">Reading · Page %1$d</string>
+    <string name="manual_tts_result">Reading result · Page %1$d</string>
+    <string name="manual_tts_stopped">Stopped — Resume/Listen continues from there.</string>
+    <string name="manual_tts_ready">Voice ready — tap Listen.</string>
+    <string name="manual_tts_wait">Preparing speech engine…</string>
+    <string name="manual_zoom_hint">Pinch to zoom, drag to pan</string>
+    <string name="manual_zoom_reset">Fit</string>
+    <string name="manual_zoom_in_desc">Zoom in</string>
+    <string name="manual_zoom_out_desc">Zoom out</string>
+    <string name="manual_zoom_percent">%1$d%%</string>
+    <string name="manual_page_desc">Guide page — pinch to zoom, drag to pan</string>
+    <string name="home_rename_card">✎ Rename card</string>
+    <string name="home_rename_hint">Name shown on the card</string>
+    <string name="home_rename_reset">Reset to default name</string>
+    <string name="home_card_renamed">Card name updated ✓</string>
+    <string name="raf_varsayilan">Reset to default name</string>
+    <string name="deep_pick_folder">📁 Scan Device — Pick Folder</string>
+    <string name="deep_play_hint">Pick a folder (e.g. Download or Documents) to find PDF, Word, PPTX and TXT files on your phone. Subfolders are scanned too; selected files are added to the Device Scan pool and library.</string>
+    <string name="deep_folder_empty">No supported documents found in this folder.</string>
 </resources>

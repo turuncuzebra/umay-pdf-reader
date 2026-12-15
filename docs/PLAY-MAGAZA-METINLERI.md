@@ -68,7 +68,7 @@ Dosyaların cihazında kalır. Okuduğun belgeler sunucuya yüklenmez.
 Yapay zekâ yardımı kullanıldığında yalnızca sorduğun metin ve ilgili sayfa parçaları seçtiğin sağlayıcıya gönderilir.
 Gizlilik politikası: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
 
-Tanıtım videosu: <YOUTUBE_LINKI>
+Tanıtım videosu: https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share
 
 Umay PDF Okuyucu, İstanbul Rumeli Üniversitesi öğrencileri için geliştirildi.
 ```
@@ -213,7 +213,7 @@ PRIVACY
 Your files stay on your device. Documents you read are not uploaded. When you use the AI helper, only your question and the relevant page excerpts are sent to the provider you choose.
 Privacy policy: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
 
-Trailer video: <YOUTUBE_LINK>
+Trailer video: https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share
 
 Note: the interface is available in Turkish and English; the built-in PDF guide is in Turkish.
 ```
@@ -268,7 +268,7 @@ GİZLİLİK
 Okuduğun belgeler cihazında kalır. Yapay zekâ kullanıldığında yalnız sorduğun metin ve ilgili sayfa parçaları seçtiğin sağlayıcıya gönderilir.
 Gizlilik politikası: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
 
-Tanıtım videosu: <YOUTUBE_LINKI>
+Tanıtım videosu: https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share
 
 ANAHTAR KELİMELER: pdf okuyucu, pdf reader, pdf aç, ders notu, üniversite, sınav takvimi, ders programı, belge tarayıcı, gece modu, sesli okuma, kitap içi sohbet, yapay zeka, ücretsiz gemini api anahtarı, kullanım kılavuzu, canlı tv, radyo, ders rafı, not tut
 ```
@@ -315,7 +315,7 @@ PRIVACY
 Your documents stay on your device. When AI is used, only your question and the relevant page excerpts are sent to the provider you choose.
 Privacy policy: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html
 
-Trailer video: <YOUTUBE_LINK>
+Trailer video: https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share
 
 KEYWORDS: pdf reader, pdf viewer, open pdf, course notes, university, exam calendar, class schedule, document scanner, night mode, read aloud, in-book chat, ai helper, free gemini api key, user guide, live tv, radio, study shelf
 ```
@@ -328,8 +328,8 @@ Video hazır ve masaüstüne kaydedildi:
 - Kopyaları: `Desktop/Umay PDF Reader İnceleme/` ve `docs/video/`.
 
 Kullanıcı YouTube'a yükleyip linki verince:
-1. Bu dosyada TR tam açıklamadaki `<YOUTUBE_LINKI>` ve anahtar kelimeli TR açıklamadaki `<YOUTUBE_LINKI>` yerine bağlantıyı yaz.
-2. EN tam açıklamadaki `<YOUTUBE_LINK>` ve anahtar kelimeli EN açıklamadaki `<YOUTUBE_LINK>` yerine aynı bağlantıyı yaz.
+1. Bu dosyada TR tam açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` ve anahtar kelimeli TR açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` yerine bağlantıyı yaz.
+2. EN tam açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` ve anahtar kelimeli EN açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` yerine aynı bağlantıyı yaz.
 3. Play Console > Mağaza girişi > **Tanıtım videosu** alanına YouTube bağlantısını ekle.
 
 ## 14. Yapay zekâ anahtarı ve reklam notu (15 Aralık 2026)

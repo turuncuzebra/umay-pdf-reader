@@ -33,7 +33,6 @@
             tools:replace="android:foregroundServiceType" />
         <!-- 0.9 — specialUse ön plan servisi Play'de yok -->
         <service android:name=".ExamCountdownService" tools:node="remove" />
-        <!-- 0.4 — tüm dosya izni isteyen derin tarama ekranı yok -->
-        <activity android:name=".DeepDocumentPickerActivity" tools:node="remove" />
+        <!-- Cihazı Tara: Play'de MANAGE_EXTERNAL_STORAGE yok; ekran SAF klasör seçiciyle çalışır. -->
     </application>
 </manifest>

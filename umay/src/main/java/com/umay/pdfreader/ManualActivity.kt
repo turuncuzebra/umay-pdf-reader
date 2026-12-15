@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.umay.pdfreader.core.EdgeToEdge
 import com.umay.pdfreader.databinding.ActivityManualBinding
+import com.umay.pdfreader.tts.TtsManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -32,10 +33,15 @@ import java.util.concurrent.Executors
  *
  * - PDF, `assets/legal/kullanim-kilavuzu.pdf` içinden önbelleğe kopyalanır ve
  *   Android [PdfRenderer] ile sayfa sayfa çizilir; internet gerekmez.
+ * - Sayfa iki parmakla büyütülebilir, sürükleyerek kaydırılabilir; +/- ve
+ *   "Sığdır" düğmeleri de vardır.
  * - Arama, PDF ile birlikte üretilen `legal/kullanim-kilavugu-index.json`
  *   dizini üzerinde çalışır. Türkçe karakterler sadeleştirilerek aranır.
  * - Eşleşen her sayfa bir sonuçtur: sayfa numarası çipleri gösterilir,
  *   "Önceki / İleri" ile sonuçlar arasında geçilir ve ilgili sayfaya atlanır.
+ * - Sesli okuma: Oku/Duraklat/Devam/Durdur. Okuma cümle parçaları hâlinde
+ *   yapılır; duraklatınca kalınan parçadan devam eder. Arama sonucu seçilince
+ *   o sayfa/sonuç otomatik okunur.
  */
 class ManualActivity : AppCompatActivity() {
 
@@ -63,6 +69,23 @@ class ManualActivity : AppCompatActivity() {
     private val chips = ArrayList<TextView>()
     private var matchIdx = -1
 
+    // ── Sesli okuma durumu ─────────────────────────────────────────────
+    private var tts: TtsManager? = null
+    private var ttsReady = false
+    private var speechState = STATE_STOPPED
+    private var speechChunks: List<String> = emptyList()
+    private var speechChunkIdx = 0
+    private var speechGen = 0
+    private var speechPage = 0
+    private var speechFromMatch = false
+    private var pendingSpeak = false
+
+    companion object {
+        private const val STATE_STOPPED = 0
+        private const val STATE_PLAYING = 1
+        private const val STATE_PAUSED = 2
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityManualBinding.inflate(layoutInflater)
@@ -73,8 +96,26 @@ class ManualActivity : AppCompatActivity() {
         binding.btnSearch.setOnClickListener { runSearch() }
         binding.btnNextMatch.setOnClickListener { stepMatch(+1) }
         binding.btnPrevMatch.setOnClickListener { stepMatch(-1) }
-        binding.btnPrevPage.setOnClickListener { showPage(currentPage - 1) }
-        binding.btnNextPage.setOnClickListener { showPage(currentPage + 1) }
+        binding.btnPrevPage.setOnClickListener {
+            stopSpeech(silent = true)
+            showPage(currentPage - 1)
+        }
+        binding.btnNextPage.setOnClickListener {
+            stopSpeech(silent = true)
+            showPage(currentPage + 1)
+        }
+
+        // TTS: Oku / Duraklat / Devam / Durdur
+        binding.btnTtsPlay.setOnClickListener { toggleSpeech() }
+        binding.btnTtsStop.setOnClickListener { stopSpeech(silent = false) }
+
+        // Yakınlaştırma düğmeleri
+        binding.pageImage.onZoomChanged = { pct ->
+            binding.zoomLabel.text = getString(R.string.manual_zoom_percent, pct)
+        }
+        binding.btnZoomIn.setOnClickListener { binding.pageImage.zoomIn() }
+        binding.btnZoomOut.setOnClickListener { binding.pageImage.zoomOut() }
+        binding.btnZoomReset.setOnClickListener { binding.pageImage.resetZoom() }
 
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
@@ -94,9 +135,210 @@ class ManualActivity : AppCompatActivity() {
         binding.searchStatus.text = getString(R.string.manual_loading)
         binding.btnPrevMatch.alpha = 0.45f
         binding.btnNextMatch.alpha = 0.45f
+        binding.zoomLabel.text = getString(R.string.manual_zoom_percent, 100)
 
+        initTts()
         loadIndex()
         exec.execute { openManual() }
+    }
+
+    // ── Sesli okuma ────────────────────────────────────────────────────
+
+    private fun initTts() {
+        try {
+            tts = TtsManager(
+                this,
+                { ok -> runOnUiThread {
+                    ttsReady = ok
+                    if (ok && pendingSpeak && speechState == STATE_PLAYING) {
+                        pendingSpeak = false
+                        speakChunk()
+                    } else updateSpeechUi()
+                } },
+                { id -> runOnUiThread { onChunkFinished(id) } },
+                { id -> runOnUiThread { onChunkFinished(id) } }
+            )
+        } catch (t: Throwable) {
+            tts = null
+            ttsReady = false
+        }
+        updateSpeechUi()
+    }
+
+    /** Metni cümle sınırlarına göre ~240 karakterlik parçalara ayırır. */
+    private fun splitForSpeech(text: String): List<String> {
+        val clean = text.replace('\n', ' ').replace(Regex("\\s+"), " ").trim()
+        if (clean.isEmpty()) return emptyList()
+        val sentences = ArrayList<String>()
+        var start = 0
+        var i = 0
+        while (i < clean.length) {
+            val ch = clean[i]
+            if (ch == '.' || ch == '!' || ch == '?' || ch == ':' || ch == ';') {
+                var j = i + 1
+                while (j < clean.length && clean[j] == ' ') j++
+                if (i + 1 - start >= 20) {
+                    sentences.add(clean.substring(start, i + 1).trim())
+                    start = j
+                }
+                i = j
+            } else i++
+        }
+        if (start < clean.length) sentences.add(clean.substring(start).trim())
+        if (sentences.isEmpty()) sentences.add(clean)
+
+        val chunks = ArrayList<String>()
+        val sb = StringBuilder()
+        fun flush() {
+            val t = sb.toString().trim()
+            if (t.isNotEmpty()) chunks.add(t)
+            sb.setLength(0)
+        }
+        for (s in sentences) {
+            if (s.isEmpty()) continue
+            if (s.length > 240) {
+                flush()
+                var p = 0
+                while (p < s.length) {
+                    var end = minOf(p + 220, s.length)
+                    if (end < s.length) {
+                        val cut = s.lastIndexOf(' ', end)
+                        if (cut > p + 60) end = cut
+                    }
+                    chunks.add(s.substring(p, end).trim())
+                    p = end
+                }
+                continue
+            }
+            if (sb.isNotEmpty() && sb.length + s.length + 1 > 240) flush()
+            if (sb.isNotEmpty()) sb.append(' ')
+            sb.append(s)
+        }
+        flush()
+        return chunks
+    }
+
+    private fun pageSpeechText(pageIdx: Int): String {
+        val raw = fullTexts.getOrNull(pageIdx) ?: ""
+        return raw.replace(" · ", ". ")
+    }
+
+    private fun speakPage(pageIdx: Int, match: Match?) {
+        if (pageIdx !in 0 until pageCount) return
+        speechGen++
+        speechPage = pageIdx
+        speechFromMatch = match != null
+        val body = pageSpeechText(pageIdx)
+        val text = if (match != null) {
+            getString(R.string.manual_search_hit, match.page) + ". " +
+                match.snippet.replace("…", " ").trim() + ". " + body
+        } else body
+        val list = splitForSpeech(text)
+        if (list.isEmpty()) {
+            Toast.makeText(this, R.string.manual_tts_wait, Toast.LENGTH_SHORT).show()
+            return
+        }
+        speechChunks = list
+        speechChunkIdx = 0
+        speechState = STATE_PLAYING
+        pendingSpeak = !ttsReady
+        updateSpeechUi()
+        if (ttsReady) speakChunk()
+    }
+
+    private fun speakChunk() {
+        if (speechState != STATE_PLAYING) return
+        if (speechChunkIdx !in speechChunks.indices) {
+            speechState = STATE_STOPPED
+            speechChunks = emptyList()
+            speechChunkIdx = 0
+            updateSpeechUi()
+            return
+        }
+        val manager = tts
+        if (manager == null || !ttsReady) {
+            pendingSpeak = true
+            updateSpeechUi()
+            return
+        }
+        pendingSpeak = false
+        manager.speak(speechChunks[speechChunkIdx], "manual-$speechGen-$speechChunkIdx")
+    }
+
+    private fun onChunkFinished(utteranceId: String?) {
+        if (utteranceId == null || !utteranceId.startsWith("manual-")) return
+        val gen = utteranceId.removePrefix("manual-").substringBefore('-').toIntOrNull() ?: return
+        if (gen != speechGen || speechState != STATE_PLAYING) return
+        speechChunkIdx++
+        if (speechChunkIdx >= speechChunks.size) {
+            speechState = STATE_STOPPED
+            speechChunks = emptyList()
+            speechChunkIdx = 0
+            updateSpeechUi()
+            return
+        }
+        speakChunk()
+    }
+
+    private fun toggleSpeech() {
+        when (speechState) {
+            STATE_PLAYING -> {
+                // Duraklat: kalınan cümle parçası korunur (devam edince oradan başlar).
+                speechState = STATE_PAUSED
+                pendingSpeak = false
+                try { tts?.stop() } catch (_: Throwable) {}
+                updateSpeechUi()
+            }
+            STATE_PAUSED -> {
+                if (speechChunks.isEmpty() || speechChunkIdx !in speechChunks.indices) {
+                    speechState = STATE_STOPPED
+                    toggleSpeech()
+                    return
+                }
+                speechState = STATE_PLAYING
+                pendingSpeak = !ttsReady
+                updateSpeechUi()
+                if (ttsReady) speakChunk()
+            }
+            else -> {
+                val pg = currentPage
+                val activeMatch = if (
+                    matches.isNotEmpty() && matchIdx in matches.indices &&
+                    matches[matchIdx].page == pg + 1
+                ) matches[matchIdx] else null
+                speakPage(pg, activeMatch)
+            }
+        }
+    }
+
+    private fun stopSpeech(silent: Boolean) {
+        speechGen++
+        speechState = STATE_STOPPED
+        pendingSpeak = false
+        speechChunks = emptyList()
+        speechChunkIdx = 0
+        speechFromMatch = false
+        try { tts?.stop() } catch (_: Throwable) {}
+        updateSpeechUi()
+        if (!silent) binding.ttsStatus.text = getString(R.string.manual_tts_stopped)
+    }
+
+    private fun updateSpeechUi() {
+        binding.btnTtsPlay.text = when (speechState) {
+            STATE_PLAYING -> getString(R.string.manual_tts_pause)
+            STATE_PAUSED -> getString(R.string.manual_tts_resume)
+            else -> getString(R.string.manual_tts_play)
+        }
+        binding.btnTtsStop.alpha = if (speechState == STATE_STOPPED) 0.45f else 1f
+        binding.ttsStatus.text = when {
+            speechState != STATE_STOPPED -> getString(
+                if (speechFromMatch) R.string.manual_tts_result else R.string.manual_tts_page,
+                speechPage + 1
+            )
+            tts == null -> ""
+            !ttsReady -> getString(R.string.manual_tts_wait)
+            else -> getString(R.string.manual_tts_ready)
+        }
     }
 
     // ── PDF ────────────────────────────────────────────────────────────
@@ -204,7 +446,8 @@ class ManualActivity : AppCompatActivity() {
         return try {
             page = r.openPage(idx)
             val pg = page
-            val targetW = (resources.displayMetrics.widthPixels * 1.15f).toInt().coerceAtLeast(720)
+            // Yakınlaştırmada yazılar seçilsin diye ekran genişliğinin ~1.25 katı çözünürlük
+            val targetW = (resources.displayMetrics.widthPixels * 1.25f).toInt().coerceAtLeast(720)
             val targetH = (targetW * pg.height / pg.width.toFloat()).toInt().coerceAtLeast(1)
             val bmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
             bmp.eraseColor(Color.WHITE)
@@ -228,10 +471,10 @@ class ManualActivity : AppCompatActivity() {
         binding.btnNextPage.isEnabled = p < pageCount - 1
         binding.btnPrevPage.alpha = if (p > 0) 1f else 0.4f
         binding.btnNextPage.alpha = if (p < pageCount - 1) 1f else 0.4f
-        binding.scrollPage.scrollTo(0, 0)
 
         val cached = cache.get(p)
         if (cached != null) {
+            binding.pageImage.resetZoom()
             binding.pageImage.setImageBitmap(cached)
             return
         }
@@ -243,8 +486,8 @@ class ManualActivity : AppCompatActivity() {
                 cache.put(generation, bmp)
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed && currentPage == generation) {
+                        binding.pageImage.resetZoom()
                         binding.pageImage.setImageBitmap(bmp)
-                        binding.scrollPage.scrollTo(0, 0)
                     }
                 }
             }
@@ -354,6 +597,7 @@ class ManualActivity : AppCompatActivity() {
         matchIdx = if (matches.isEmpty()) -1 else 0
         rebuildChips()
         if (matches.isEmpty()) {
+            stopSpeech(silent = true)
             binding.searchStatus.text = getString(R.string.manual_search_none, q)
             binding.searchSnippet.visibility = View.GONE
             return
@@ -389,7 +633,11 @@ class ManualActivity : AppCompatActivity() {
         binding.btnPrevMatch.alpha = 1f
         binding.btnNextMatch.alpha = 1f
         highlightChips()
-        if (jump) showPage(m.page - 1)
+        if (jump) {
+            showPage(m.page - 1)
+            // Arama sonucu: eşleşen sayfa/sonuç otomatik okunur (Duraklat/Durdur ile kontrol edilir).
+            speakPage(m.page - 1, m)
+        }
     }
 
     private fun dp(v: Int): Int = TypedValue.applyDimension(
@@ -460,6 +708,12 @@ class ManualActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        try {
+            speechGen++
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Throwable) {}
+        tts = null
         try {
             exec.execute {
                 try { renderer?.close() } catch (_: Throwable) {}

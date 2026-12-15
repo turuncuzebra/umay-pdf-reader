@@ -76,6 +76,8 @@ class CoursesActivity : AppCompatActivity() {
         binding.courseRows.adapter = adapter
         binding.btnBack.setOnClickListener { finish() }
         binding.btnAddCourse.setOnClickListener { addCourse() }
+        // Kart adı değiştirildiyse (ör. "İşlerim") Dersler sayfası başlığı da aynı adı kullanır.
+        binding.coursesTitle.text = HomeCards.label(this, "courses", R.string.derslerim)
         reload()
     }
 

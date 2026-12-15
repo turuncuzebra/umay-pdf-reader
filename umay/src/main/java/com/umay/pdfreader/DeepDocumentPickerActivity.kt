@@ -20,6 +20,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -107,6 +108,26 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
     private val safLauncher = registerForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> if (!uris.isNullOrEmpty()) importFromSaf(uris) }
+
+    /** Play uyumlu tarama: SAF klasör ağacı seç (MANAGE_EXTERNAL_STORAGE gerekmez). */
+    private var safTreeUri: Uri? = null
+    private val treeLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri == null) {
+            if (found.isEmpty() && statusText.text.isEmpty()) {
+                statusText.text = getString(R.string.deep_ready)
+            }
+            return@registerForActivityResult
+        }
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (_: Throwable) {}
+        safTreeUri = uri
+        startSafTreeScan(uri)
+    }
 
     /**
      * Taranan dosya: kimlik + scan anındaki metadata.
@@ -349,6 +370,14 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
         findViewById<android.widget.TextView>(R.id.btnPoolOrganize)?.setOnClickListener {
             confirmPoolOrganize()
         }
+        if (BuildConfig.PLAY_BUILD) {
+            // Play: MANAGE_EXTERNAL_STORAGE yok → sabit klasör aktarımı/havuz düzenleme gizlenir,
+            // tarama SAF klasör seçiciyle yapılır.
+            findViewById<View>(R.id.btnFolderImport)?.visibility = View.GONE
+            findViewById<View>(R.id.btnPoolOrganize)?.visibility = View.GONE
+            btnScan.text = getString(R.string.deep_pick_folder)
+            statusText.text = getString(R.string.deep_play_hint)
+        }
         btnTypeFilter = findViewById(R.id.btnTypeFilter)
         btnStatusFilter = findViewById(R.id.btnStatusFilter)
         btnSort = findViewById(R.id.btnSort)
@@ -417,6 +446,12 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
     }
 
     private fun ensurePermissionThenScan() {
+        // Play build: tüm dosyalara erişim izni kullanılmaz; kullanıcı bir klasör seçer,
+        // alt klasörler taranır, seçilenler havuz + kütüphaneye aktarılır.
+        if (BuildConfig.PLAY_BUILD) {
+            openTreePicker()
+            return
+        }
         if (Build.VERSION.SDK_INT >= 30 && !hasAllFilesAccess()) {
             if (promptedAllFiles) {
                 // Ayarlardan izin VERİLMEDEN dönüldü → modal döngü YOK:
@@ -499,6 +534,105 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
             startScan()
         } else {
             ActivityCompat.requestPermissions(this, arrayOf(perm), 100)
+        }
+    }
+
+    /** Play modu: SAF klasör seçiciyi açar (content URI tabanlı tarama). */
+    private fun openTreePicker() {
+        try {
+            treeLauncher.launch(safTreeUri)
+        } catch (t: Throwable) {
+            BookStore.logError(this, "deep/treePicker", t)
+            Toast.makeText(this, R.string.deep_saf_error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** SAF ağacında alt klasörleriyle desteklenen belgeleri arar. */
+    private fun scanSafTree(treeUri: Uri): List<Found> {
+        val out = ArrayList<Found>()
+        val rootId = try {
+            DocumentsContract.getTreeDocumentId(treeUri)
+        } catch (_: Throwable) {
+            return out
+        }
+        val visited = HashSet<String>()
+        fun walk(docId: String, depth: Int) {
+            if (depth > 8 || out.size >= 1200) return
+            if (!visited.add(docId)) return
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
+            try {
+                contentResolver.query(
+                    children,
+                    arrayOf(
+                        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                        DocumentsContract.Document.COLUMN_MIME_TYPE,
+                        DocumentsContract.Document.COLUMN_SIZE,
+                        DocumentsContract.Document.COLUMN_LAST_MODIFIED
+                    ),
+                    null, null, null
+                )?.use { c ->
+                    while (c.moveToNext() && out.size < 1200) {
+                        val id = c.getString(0) ?: continue
+                        val name = c.getString(1) ?: continue
+                        val mime = c.getString(2)
+                        if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
+                            walk(id, depth + 1)
+                            continue
+                        }
+                        val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                        if (ext !in EXTS) continue
+                        val uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, id)
+                        out.add(
+                            Found(
+                                name = name,
+                                path = uri.toString(),
+                                ext = ext,
+                                size = c.getLong(3),
+                                modified = c.getLong(4)
+                            )
+                        )
+                    }
+                }
+            } catch (t: Throwable) {
+                BookStore.logError(this, "deep/scanSafTree", t)
+            }
+        }
+        walk(rootId, 0)
+        return out
+    }
+
+    private fun startSafTreeScan(treeUri: Uri) {
+        if (!scanning.compareAndSet(false, true)) return
+        statusText.text = getString(R.string.deep_scanning)
+        btnScan.isEnabled = false
+        scope.launch {
+            val results = scanSafTree(treeUri)
+            val srcKeys = BookStore.sourceKeysSnapshot(this@DeepDocumentPickerActivity)
+            if (srcKeys.isNotEmpty()) {
+                results.forEach { f ->
+                    val key = BookStore.sourceKeyOf(
+                        this@DeepDocumentPickerActivity, Uri.parse(f.path)
+                    )
+                    f.added = key != null && srcKeys.contains(key)
+                }
+            }
+            withContext(Dispatchers.Main) {
+                scanning.set(false)
+                btnScan.isEnabled = true
+                found.clear()
+                found.addAll(results)
+                selectedPaths.clear()
+                thumbPending.clear()
+                thumbCache.evictAll()
+                rebuildVisible()
+                updateSelectionLabel()
+                statusText.text = if (results.isEmpty()) {
+                    getString(R.string.deep_folder_empty)
+                } else {
+                    getString(R.string.deep_found, results.size)
+                }
+            }
         }
     }
 
@@ -588,6 +722,10 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
     }
 
     private fun startScan() {
+        if (BuildConfig.PLAY_BUILD) {
+            openTreePicker()
+            return
+        }
         if (!scanning.compareAndSet(false, true)) return
         statusText.text = getString(R.string.deep_scanning)
         btnScan.isEnabled = false
@@ -768,6 +906,8 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
      */
     private fun requestThumb(f: Found) {
         if (f.ext != "pdf" || f.thumbFailed || f.thumb != null) return
+        // SAF content URI'leri File ile açılamaz; küçük önizleme atlanır.
+        if (f.path.startsWith("content://")) return
         if (!thumbPending.add(f.path)) return
         thumbExecutor.execute {
             var bmp: Bitmap? = null
@@ -873,7 +1013,9 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
             chk.isChecked = selectedPaths.contains(f.path)
             meta.text = metaOf(f)
 
-            val exists = File(f.path).exists()
+            // SAF content URI'leri File ile sorgulanamaz; sağlayıcı hâlâ erişilebilir sayılır.
+            val isContent = f.path.startsWith("content://")
+            val exists = if (isContent) true else File(f.path).exists()
             when {
                 !exists -> {
                     st.text = getString(R.string.deep_status_gone)
@@ -898,7 +1040,7 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
                 img.setImageDrawable(null)
                 thumbLabel.visibility = View.VISIBLE
                 thumbLabel.text = f.ext.uppercase(Locale.ROOT)
-                if (exists) ensureThumb(f)
+                if (exists && !isContent) ensureThumb(f)
             }
             return v
         }
@@ -1025,9 +1167,12 @@ class DeepDocumentPickerActivity : AppCompatActivity() {
             var alreadyCount = 0
             var failCount = 0
             paths.forEachIndexed { i, path ->
-                val f = File(path)
-                if (!f.exists()) { failCount++; return@forEachIndexed }
-                val uri = android.net.Uri.fromFile(f)
+                val isContent = path.startsWith("content://")
+                val uri = if (isContent) Uri.parse(path) else {
+                    val f = File(path)
+                    if (!f.exists()) { failCount++; return@forEachIndexed }
+                    Uri.fromFile(f)
+                }
                 // v21: aynı dosya zaten kütüphanedeyse yeni kayıt açma
                 val already = BookStore.sourceKeyOf(this@DeepDocumentPickerActivity, uri)
                     ?.let { BookStore.findBySourceKey(this@DeepDocumentPickerActivity, it) } != null

@@ -1,4 +1,4 @@
-# Play Durum — 15 Aralık 2026 (v5.23 / 41)
+# Play Durum — 15 Aralık 2026 (v5.24 / 42)
 
 ## 1. Ücretsiz Google API / kullanıcı anahtarı
 - Uygulamada **gömülü Google API anahtarı yoktur**; `AI_PROXY_URL` da boştur.
@@ -35,7 +35,7 @@
 ## 6. Video
 - `docs/video/umay-pdf-okuyucu-tanitim.mp4`: 1080×2340, 30 fps, 160,93 sn, 21,9 MB, sessiz. Kapak: `umay-pdf-okuyucu-tanitim-kapak.png`.
 - Masaüstü kopyaları: `Desktop/Umay-PDF-Okuyucu-Tanitim-2026-12-15.mp4`, `Desktop/Umay-PDF-Okuyucu-Tanitim-Kapak.png` ve `Desktop/Umay PDF Reader İnceleme/` altında.
-- YouTube linki gelince `docs/PLAY-MAGAZA-METINLERI.md` içindeki `<YOUTUBE_LINKI>` / `<YOUTUBE_LINK>` yerlerine yazılacak ve Play Console'daki Tanıtım videosu alanına eklenecek.
+- YouTube linki `docs/PLAY-MAGAZA-METINLERI.md` içine işlendi (TR/EN tam + anahtar kelimeli açıklamalar): https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share — Play Console > Mağaza girişi > Tanıtım videosu alanına kullanıcı ekleyecek.
 
 ## 7. Doğrulama
 - `:umay:testPlayDebugUnitTest` ve `:umay:testGithubDebugUnitTest` geçti.
@@ -46,4 +46,15 @@
 1. Play Console > Mağaza girişi: yeni 512 ikonu yükle, güncel TR/EN açıklamayı yapıştır, tanıtım videosu linkini ekle.
 2. YouTube linkini bu sohbete ver → açıklamaya işlenecek.
 3. AdMob'da PDF Reader uygulaması + birimler oluştur, App ID/unit ID'leri gönder; test cihazlarını ekle. (Multi TV hesabı açılana kadar reklamlar yayında olmayacak.)
-4. Play'e yüklenecek imzalı release AAB'yi üret.
+4. Play'e yüklenecek imzalı release AAB hazır: `umay/build/outputs/bundle/playRelease/umay-play-release.aab` (43 MB) — Play Console > Kapalı test > yeni sürüm (42 / 5.24) olarak kullanıcı yükleyecek.
+
+## 9. v5.24 / 42 — 15 Aralık 2026 akşam güncellemesi
+- **YouTube:** https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share mağaza metinlerine eklendi.
+- **Yeniden adlandırma:** Ana ekran kartları (uzun bas → ✎ Kartı yeniden adlandır; Dersler kartı adı Dersler sayfası başlığına da yansır), ders içindeki yerleşik raflar (Ders Kitapları / Slayt Dosyaları / Dokümanlar) ve özel raflar uzun basılarak adlandırılabilir; varsayılan ada dönülebilir. Kart adları `umay_prefs.xml` `home_card_labels`, raf adları `umay_course_shelf_names` içinde.
+- **Cihazı Tara geri geldi (Play dahil):** Play'de MANAGE_EXTERNAL_STORAGE yok; SAF klasör seçici (`OpenDocumentTree`) ile seçilen klasör ve alt klasörleri taranır, PDF/Word/PPTX/TXT bulunur, işaretliler Cihaz Tarama havuzuna + kütüphaneye aktarılır. GitHub sürümünde eski tam tarama aynen durur. Telefonda SAF klasör taraması 8 belgeyle doğrulandı.
+- **Kılavuz:** `ZoomableImageView` ile iki parmakla büyütme (100–400%), sürükleme, +/−/Sığdır düğmeleri; sesli okuma (▶ Oku / ⏸ Duraklat / ▶ Devam / ⏹ Durdur) cümle parçası bazlı; arama sonucu seçilince ilgili sayfa otomatik okunur. Telefonda doğrulandı: %130 zoom, "takvim" araması 6 sayfa, otomatik okuma başladı (12 parça), duraklat/devam aynı parçadan sürdü.
+- **Play TTS düzeltmesi:** Play sürümünde Edge Neural kapalı olduğundan `TtsManager` artık Play'de yerleşik TTS'i kullanır (eski GitHub kurulumundan kalan `tts_mode=edge` okumayı sessiz bırakmıyor).
+- **Alarm:** Sınav/proje alarmı düzenleme diyaloğunda aç/kapat düğmesi; ödev/proje menüsüne "hatırlatıcı aç/kapat" eklendi; `updateExam` artık tür/ağırlık/alarmı sıfırlamıyor. Sınav ve ödev hatırlatıcıları 1 hafta (0..7 gün) kala başlar.
+- **Telefon verisi:** BLG203/205/MAT203/YPZ201 derslerine 61 yeni kaynak (PPTX/DOCX → PDF dönüşümlü, 1.696 sayfa metni) eklendi; ders kartları: Veri 25, NTP 24, ML ~, Olasılık ~. Ayrık Matematik ve Lineer Cebir'in tüm belgeleri/kitapları silindi (ders kartları ve finalleri korundu).
+- **Takvim:** 7 proje sunumu + 6 final (en yeni program) alarmı açık olarak eklendi; 5 vize kaydı korundu; prospektüsteki 4 proje ödevi (BLG203, BLG205, MAT203, YPZ201) hatırlatıcılı eklendi.
+- **Doğrulama:** `testPlayDebugUnitTest` + `testGithubDebugUnitTest`, `assemblePlayDebug`, `assembleGithubDebug`, `bundlePlayRelease` başarılı; playDebug telefona kuruldu (5.24 / 42). TR/EN string parity: 868 / 868.

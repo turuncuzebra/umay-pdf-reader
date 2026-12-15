@@ -996,4 +996,27 @@
     <string name="manual_next_page">Sonraki sayfa ▶</string>
     <string name="manual_open_error">Kılavuz açılamadı — lütfen tekrar dene.</string>
     <string name="manual_loading">Kılavuz yükleniyor…</string>
+    <string name="manual_tts_play">▶ Oku</string>
+    <string name="manual_tts_pause">⏸ Duraklat</string>
+    <string name="manual_tts_resume">▶ Devam</string>
+    <string name="manual_tts_stop">⏹ Durdur</string>
+    <string name="manual_tts_page">Okunuyor · Sayfa %1$d</string>
+    <string name="manual_tts_result">Sonuç okunuyor · Sayfa %1$d</string>
+    <string name="manual_tts_stopped">Durduruldu — Devam/Oku ile kaldığın yerden sürer.</string>
+    <string name="manual_tts_ready">Ses hazır — Oku\'ya bas.</string>
+    <string name="manual_tts_wait">Ses motoru hazırlanıyor…</string>
+    <string name="manual_zoom_hint">İki parmakla büyüt, sürükleyerek kaydır</string>
+    <string name="manual_zoom_reset">Sığdır</string>
+    <string name="manual_zoom_in_desc">Yakınlaştır</string>
+    <string name="manual_zoom_out_desc">Uzaklaştır</string>
+    <string name="manual_zoom_percent">%1$d%%</string>
+    <string name="manual_page_desc">Kılavuz sayfası — iki parmakla büyüt, sürükleyerek kaydır</string>
+    <string name="home_rename_card">✎ Kartı yeniden adlandır</string>
+    <string name="home_rename_hint">Kartta görünecek ad</string>
+    <string name="home_rename_reset">Varsayılan ada dön</string>
+    <string name="home_card_renamed">Kart adı güncellendi ✓</string>
+    <string name="raf_varsayilan">Varsayılan ada dön</string>
+    <string name="deep_pick_folder">📁 Cihazı Tara — Klasör Seç</string>
+    <string name="deep_play_hint">Telefondaki PDF, Word, PPTX, TXT belgelerini bulmak için bir klasör seç (ör. Download veya Documents). Alt klasörler de taranır; işaretlediklerin Cihaz Tarama havuzuna ve kütüphaneye eklenir.</string>
+    <string name="deep_folder_empty">Klasörde desteklenen belge bulunamadı.</string>
 </resources>

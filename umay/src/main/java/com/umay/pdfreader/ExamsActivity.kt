@@ -233,6 +233,20 @@ class ExamsActivity : AppCompatActivity() {
         }
         box.addView(noteInput)
 
+        // Hatırlatıcı aç/kapat: kullanıcı sınav/proje alarmını tek dokunuşla kapatabilir.
+        var alarmOn = e.exam.alarm
+        val alarmBtn = TextView(this).apply {
+            setTextColor(getColor(R.color.umay_accent))
+            setPadding(0, dp(12), 0, dp(4))
+            isClickable = true
+            fun paint() {
+                setText(if (alarmOn) R.string.exam_alarm_on else R.string.exam_alarm_off)
+            }
+            paint()
+            setOnClickListener { alarmOn = !alarmOn; paint() }
+        }
+        box.addView(alarmBtn)
+
         AlertDialog.Builder(this)
             .setTitle(e.exam.title)
             .setView(box)
@@ -240,7 +254,8 @@ class ExamsActivity : AppCompatActivity() {
                 CourseStore.updateExam(
                     this, e.exam.id,
                     titleInput.text.toString(), cal.timeInMillis,
-                    noteInput.text.toString()
+                    noteInput.text.toString(),
+                    type = e.exam.type, weight = e.exam.weight, alarm = alarmOn
                 )
                 Toast.makeText(this, R.string.sinav_guncellendi, Toast.LENGTH_SHORT).show()
                 refreshAll()

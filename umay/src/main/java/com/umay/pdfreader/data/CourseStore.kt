@@ -518,6 +518,13 @@ object CourseStore {
             db(ctx).writableDatabase.update("homework", cv, "id = ?", arrayOf(id)) > 0
         }
 
+    /** Ödev/proje hatırlatıcısını aç/kapat (alarm=1 açık, 0 kapalı). */
+    fun setHomeworkAlarm(ctx: Context, id: String, alarm: Boolean): Boolean =
+        safe(ctx, "setHomeworkAlarm", false) {
+            val cv = ContentValues().apply { put("alarm", if (alarm) 1 else 0) }
+            db(ctx).writableDatabase.update("homework", cv, "id = ?", arrayOf(id)) > 0
+        }
+
     fun deleteHomework(ctx: Context, id: String): Boolean = safe(ctx, "deleteHomework", false) {
         db(ctx).writableDatabase.delete("homework", "id = ?", arrayOf(id)) > 0
     }

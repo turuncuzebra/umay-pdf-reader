@@ -138,4 +138,37 @@ object CourseShelfStore {
     /** Kaynağın bulunduğu özel raf (yoksa null → yerleşik kategorisi geçerli). */
     fun shelfOfDoc(ctx: Context, courseId: String, docId: String): Shelf? =
         shelves(ctx, courseId).firstOrNull { docId in it.docIds }
+
+    // ── Yerleşik raf adları (Ders Kitapları / Slayt Dosyaları / Dokümanlar) ──
+    // Öğrenci olmayan kullanıcı da bu rafları kendi işine göre adlandırabilsin.
+
+    private const val PREFS_NAMES = "umay_course_shelf_names"
+
+    private fun namesPrefs(ctx: Context) =
+        ctx.applicationContext.getSharedPreferences(PREFS_NAMES, Context.MODE_PRIVATE)
+
+    private fun courseNames(ctx: Context, courseId: String): JSONObject = try {
+        JSONObject(namesPrefs(ctx).getString(courseId, "{}") ?: "{}")
+    } catch (_: Throwable) {
+        JSONObject()
+    }
+
+    /** Yerleşik rafın adı (özel ad yoksa varsayılan dil metni). */
+    fun builtInName(ctx: Context, courseId: String, category: String, fallback: String): String {
+        val custom = courseNames(ctx, courseId).optString(category, "").trim()
+        return custom.ifEmpty { fallback }
+    }
+
+    fun renameBuiltIn(ctx: Context, courseId: String, category: String, newName: String) {
+        val obj = courseNames(ctx, courseId)
+        val clean = newName.trim()
+        if (clean.isEmpty()) obj.remove(category) else obj.put(category, clean)
+        namesPrefs(ctx).edit().putString(courseId, obj.toString()).apply()
+    }
+
+    fun resetBuiltIn(ctx: Context, courseId: String, category: String) {
+        val obj = courseNames(ctx, courseId)
+        obj.remove(category)
+        namesPrefs(ctx).edit().putString(courseId, obj.toString()).apply()
+    }
 }

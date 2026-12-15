@@ -116,7 +116,10 @@ class TtsManager(
      * Burada yalnız cihazdan gelen durum toplanır.
      */
     private fun policyState(): TtsEnginePolicy.State = TtsEnginePolicy.State(
-        mode = AppPrefs.getString(appContext, AppPrefs.KEY_TTS_MODE, "edge"),
+        // Play sürümünde Edge Neural yok (mağaza kuralı) → cihazın yerleşik TTS'i kullanılır.
+        // Eski GitHub kurulumundan kalan "edge" tercihi Play'de okumayı sessiz bırakmasın.
+        mode = if (BuildConfig.PLAY_BUILD) "builtin"
+        else AppPrefs.getString(appContext, AppPrefs.KEY_TTS_MODE, "edge"),
         edgeBlockedUntil = AppPrefs.getLong(appContext, AppPrefs.KEY_EDGE_BLOCKED_UNTIL, 0L),
         now = System.currentTimeMillis(),
         online = networkAvailable(),
