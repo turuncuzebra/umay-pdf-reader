@@ -957,6 +957,7 @@
     <string name="home_card_comp">Proje Yarışmaları</string>
     <string name="home_card_tools">Araçlar</string>
     <string name="home_card_vault">Gizli Kasa</string>
+    <string name="home_card_nowplaying">Şu an dinlenen</string>
 
     <string name="home_move_title">Kartı taşı</string>
     <string name="home_move_up">Yukarı taşı</string>

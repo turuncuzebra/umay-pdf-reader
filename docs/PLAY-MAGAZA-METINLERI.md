@@ -124,8 +124,8 @@ Toplanan veriler:
 | Cihaz veya diğer kimlikler | Evet | Evet (AdMob) | Reklam | Reklam kimliği |
 
 Ek sorular:
-- Veriler aktarım sırasında şifreleniyor mu: **Evet**
-- Kullanıcı verilerinin silinmesini isteyebilir mi: **Evet** (uygulamayı silmek yeterli, tüm veriler cihazda)
+- Veriler aktarım sırasında şifreleniyor mu: **Evet** (16 Ara 2026'da Console'da düzeltildi; önceden yanlışlıkla Hayır işaretliydi)
+- Kullanıcı verilerinin silinmesini isteyebilir mi: **Evet** — veri silme URL'si: https://turuncuzebra.github.io/umay-pdf-reader/gizlilik.html (Console'da düzeltildi; önceden "Hayır, 90 gün içinde otomatik silinir" işaretliydi)
 
 ## 9. Zorunlu hazırlıklar
 
@@ -251,7 +251,7 @@ KULLANIM KILAVUZU
 DERS RAFLARI VE KÜTÜPHANE
 • Her ders için ayrı raf: ders notu, slayt ve kitaplar dersin altında kalır
 • Klasörden toplu içe aktarma, kitaplıkta arama, favoriler rafı
-• Kart gizle, sırala, raf sırasını değiştir
+• Profil dışındaki tüm kartları yukarı aşağı taşı, gizle
 
 SINAV TAKVİMİ VE DERS PROGRAMI
 • Sınav takvimi, not takibi, AGNO/transkript hesaplayıcı
@@ -320,12 +320,17 @@ Trailer video: https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share
 KEYWORDS: pdf reader, pdf viewer, open pdf, course notes, university, exam calendar, class schedule, document scanner, night mode, read aloud, in-book chat, ai helper, free gemini api key, user guide, live tv, radio, study shelf
 ```
 
-## 13. Tanıtım videosu (YouTube linki)
-
+## 13. Tanıtım videosu (YouTube linki + altyazılı yatay/dikey çıktılar)
 Video hazır ve masaüstüne kaydedildi:
 - `Desktop/Umay-PDF-Okuyucu-Tanitim-2026-12-15.mp4` (1080×2340, 30 fps, H.264, 2:41, sessiz)
 - Kapak: `Desktop/Umay-PDF-Okuyucu-Tanitim-Kapak.png`
 - Kopyaları: `Desktop/Umay PDF Reader İnceleme/` ve `docs/video/`.
+
+16 Aralık 2026 — altyazılı iki yeni çıktı (`docs/video/`):
+- **Dikey (Instagram Reels, 1080×1920, 9:16):** `umay-pdf-okuyucu-tanitim-dikey-altyazili.mp4` — 30 fps, H.264, 160,93 sn, 20 MB. Video 852×1640 ortada, alt 280 px siyah altyazı alanı; ekran içeriği kırpılmadı.
+- **Yatay (1920×1080, 16:9):** `umay-pdf-okuyucu-tanitim-yatay-altyazili.mp4` — 30 fps, H.264, 160,93 sn, 9,4 MB. Video ortada 446×858, sağ/sol marka/özellik alanları, alt 220 px siyah altyazı alanı.
+- 39 zamanlı altyazı (bölüm etiketi + sayfayı anlatan açıklama). Metin dosyaları: `umay-pdf-okuyucu-tanitim-altyazi.srt`, `umay-pdf-okuyucu-tanitim-altyazi-dikey.ass`, `umay-pdf-okuyucu-tanitim-altyazi-yatay.ass`.
+- İçerikteki anlatım 8 bölümü kapsar: Ana Ekran, Ders Rafları, Ders Programı, Sınavlar ve Notlar, PDF Okuyucu, Kitap İçi Sohbet, Araçlar, Tema ve Dil.
 
 Kullanıcı YouTube'a yükleyip linki verince:
 1. Bu dosyada TR tam açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` ve anahtar kelimeli TR açıklamadaki `https://youtube.com/shorts/ySU0Fa5ZNYU?feature=share` yerine bağlantıyı yaz.

@@ -298,6 +298,10 @@ metin normalizasyonu, ayrıştırıcılar, köprü katmanı.
 8. **Türkçe karakterli mutlak yol** bazı araçlarda bozulur; göreli yol kullan.
 9. **Kart aralığı**: Ana ekran kartlarının margin'ini XML'de tek tek değiştirme; `HomeCards.applySpacing` tek kaynak 14dp'yi uygular. Görünürlük/`applyOrder` sonrası çağrıldığından emin ol (v5.26).
 10. **Kılavuz TTS**: `ManualActivity.speakPage` yeni sayfayı okumadan önce `tts.stop()` çağırmalı; aksi halde önceki sayfanın sesi kuyrukta kalır (v5.26).
+11. **Kart uzun basma**: Ana ekranda kart köküne `setOnLongClickListener` yetmez; `tvHeader`, `tvTileLive/Radio/Records`, `competitionCard`, `continueCard`, `tools` butonları gibi tıklanabilir çocuklar dokunuşu kendisi alır. `HomeCards.touchTargets` bu hedefleri kapsamalı (v5.27).
+12. **Kart listesi**: `MOVABLE` 10 karttır (profil hariç; `np`/`hero` dahil). Yeni kart eklerken `home_card_order` eski 8'li kaydını migration etmeyi ve `HIDEABLE` filtresini korumayı unutma; `np/hero` popup'ında "Gizle" olmamalı (v5.27).
+13. **Tanıtım videosu**: Kaynak videonun alt 2080..2340 px arası eski altyazı şeridi; ekran içeriği 0..2077 px. Yeni altyazılı çıktı için bu şeridi kesip (ekran içeriğini kırpmadan) siyah altyazı alanı ekle; dikey 1080×1920, yatay 1920×1080 (v5.27).
+14. **Play veri güvenliği**: Aktarım şifreleme sorusu Evet, veri silme Evet + gizlilik URL'si olmalı; önceki kayıt Hayır/90 gün yanlıştı, 16 Ara 2026'da düzeltildi.
 
 ---
 

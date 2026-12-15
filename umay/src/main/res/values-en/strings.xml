@@ -948,6 +948,7 @@
     <string name="home_card_comp">Project contests</string>
     <string name="home_card_tools">Tools</string>
     <string name="home_card_vault">Private vault</string>
+    <string name="home_card_nowplaying">Now playing</string>
 
     <string name="home_move_title">Move card</string>
     <string name="home_move_up">Move up</string>

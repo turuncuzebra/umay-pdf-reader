@@ -1,0 +1,195 @@
+1
+00:00:00,000 --> 00:00:04,000
+UMAY PDF OKUYUCU
+PDF oku, ders çalış, dinle: hepsi tek uygulamada.
+
+2
+00:00:04,000 --> 00:00:08,000
+01 · ANA EKRAN
+Dersler, kitaplar ve araçlar tek ekranda.
+
+3
+00:00:08,000 --> 00:00:12,000
+01 · ANA EKRAN
+Profil kartında okul ve bölüm bilgilerin yer alır.
+
+4
+00:00:12,000 --> 00:00:16,000
+01 · ANA EKRAN
+Namaz vakitleri ve hava durumu kartları güncel bilgiyi gösterir.
+
+5
+00:00:16,000 --> 00:00:19,000
+01 · ANA EKRAN
+Derslerim, kitaplık, TV ve radyo kartlarına hızlı erişim.
+
+6
+00:00:19,000 --> 00:00:22,000
+01 · ANA EKRAN
+Kartları yukarı aşağı taşı, istediğini gizle: düzen sende.
+
+7
+00:00:22,000 --> 00:00:24,270
+02 · DERS RAFLARI
+Her ders için ayrı raf; kitaplar ders ders düzenli.
+
+8
+00:00:24,270 --> 00:00:28,000
+02 · DERS RAFLARI
+Ders ekle, klasörden içerik aktar, sıralamayı değiştir.
+
+9
+00:00:28,000 --> 00:00:31,000
+02 · DERS RAFLARI
+Kitap kapağına dokun, PDF’i kaldığın yerden aç.
+
+10
+00:00:31,000 --> 00:00:35,000
+02 · DERS RAFLARI
+Dersin sınavlarını ve notlarını aynı rafta takip et.
+
+11
+00:00:35,000 --> 00:00:39,000
+03 · DERS PROGRAMI
+Haftalık ders programı tek bakışta.
+
+12
+00:00:39,000 --> 00:00:43,000
+03 · DERS PROGRAMI
+Ders programını PDF veya fotoğraftan içe aktar.
+
+13
+00:00:43,000 --> 00:00:48,000
+03 · DERS PROGRAMI
+Dersleri renkleriyle gör; hatırlatmalarla haftayı planla.
+
+14
+00:00:48,300 --> 00:00:53,000
+04 · SINAVLAR VE NOTLAR
+Sınav takvimi, notlar ve AGNO takibi tek yerde.
+
+15
+00:00:53,000 --> 00:00:57,000
+04 · SINAVLAR VE NOTLAR
+Sınav tarihlerini ekle, yaklaşan sınavları takip et.
+
+16
+00:00:57,000 --> 00:01:01,000
+04 · SINAVLAR VE NOTLAR
+Notları gir; ders ortalaması ve AGNO otomatik hesaplanır.
+
+17
+00:01:01,000 --> 00:01:03,000
+04 · SINAVLAR VE NOTLAR
+Transkript hesaplayıcı ile dönem sonunu planla.
+
+18
+00:01:03,000 --> 00:01:07,000
+05 · PDF OKUYUCU
+Büyük PDF dosyalarını hızlı aç, sayfalar arasında gez.
+
+19
+00:01:07,000 --> 00:01:11,000
+05 · PDF OKUYUCU
+Sayfa görünümü, gece modu, sığdırma ve hızlı sayfa geçişi.
+
+20
+00:01:11,000 --> 00:01:15,000
+05 · PDF OKUYUCU
+Metin ara, yer imi ekle; son okuduğun sayfadan devam et.
+
+21
+00:01:15,000 --> 00:01:19,000
+05 · PDF OKUYUCU
+Sesli okuma: dinle, hızını ayarla, uyku zamanlayıcısını kullan.
+
+22
+00:01:19,000 --> 00:01:23,000
+06 · KİTAP İÇİ SOHBET
+Kitabın içinde ara; sorunu yaz, cevabı sayfa referansıyla al.
+
+23
+00:01:23,000 --> 00:01:27,000
+06 · KİTAP İÇİ SOHBET
+PDF içinde metin ara, sonuçlardan ilgili sayfaya atla.
+
+24
+00:01:27,000 --> 00:01:31,000
+06 · KİTAP İÇİ SOHBET
+Sohbete soru yaz; cevap kitabın ilgili sayfasına bağlanır.
+
+25
+00:01:31,000 --> 00:01:35,000
+06 · KİTAP İÇİ SOHBET
+Yapay zekâ anahtarını kendin ekle ya da çevrimdışı aramayı kullan.
+
+26
+00:01:35,000 --> 00:01:40,400
+06 · KİTAP İÇİ SOHBET
+Sohbet geçmişi ve sayfa referanslarıyla ders çalışmak kolay.
+
+27
+00:01:40,400 --> 00:01:44,000
+07 · ARAÇLAR
+Cihazı tara, rafı yönet, kampüs duyurularını ve kasayı aç.
+
+28
+00:01:44,000 --> 00:01:49,000
+07 · ARAÇLAR
+PDF seç, resimlerden PDF yap, kitapları kamera ile tara.
+
+29
+00:01:49,000 --> 00:01:54,000
+07 · ARAÇLAR
+Tüm cihazı tara; ders dosyalarını toplu içe aktar.
+
+30
+00:01:54,000 --> 00:01:58,000
+07 · ARAÇLAR
+Rafları düzenle; belgeleri derslere ve dersliklere ayır.
+
+31
+00:01:58,000 --> 00:02:03,000
+07 · ARAÇLAR
+Proje yarışmaları, kampüs duyuruları ve canlı TV/radyo.
+
+32
+00:02:03,000 --> 00:02:07,000
+07 · ARAÇLAR
+Gizli Kasa: PIN veya parmak iziyle korunan şifreli alan.
+
+33
+00:02:07,000 --> 00:02:11,900
+08 · TEMA VE DİL
+Özel Tema Tasarımcısı, Türkçe ve İngilizce dil desteği.
+
+34
+00:02:11,900 --> 00:02:17,000
+08 · TEMA VE DİL
+Tema renklerini, fontunu ve köşe yuvarlaklığını kendin seç.
+
+35
+00:02:17,000 --> 00:02:23,000
+08 · TEMA VE DİL
+Hazır temalar: Stack, Okyanus, Orman, Lavanta ve daha fazlası.
+
+36
+00:02:23,000 --> 00:02:28,000
+08 · TEMA VE DİL
+Gece modu, okuma tipi ve ekran düzenini ihtiyacına göre ayarla.
+
+37
+00:02:28,000 --> 00:02:32,500
+08 · TEMA VE DİL
+Ayarlardan dili Türkçe veya İngilizce yap; kılavuz cihazında.
+
+38
+00:02:32,500 --> 00:02:35,730
+08 · TEMA VE DİL
+Tüm araçlar ve kişiselleştirme senin elinde.
+
+39
+00:02:35,730 --> 00:02:40,933
+UMAY PDF OKUYUCU
+Derslerin, kitapların ve araçların tek yerde. İyi çalışmalar!
+

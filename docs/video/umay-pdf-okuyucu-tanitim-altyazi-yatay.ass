@@ -1,0 +1,94 @@
+[Script Info]
+ScriptType: v4.00+
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+PlayResX: 1920
+PlayResY: 1080
+Collisions: Normal
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Label,Segoe UI,26,&H00FFE500,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,1.5,0,1,0,0,8,30,30,0,1
+Style: Main,Segoe UI,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0.4,0,1,0,0,8,30,30,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.00,Label,,0,0,0,,{\an8\pos(960,882)}UMAY PDF OKUYUCU
+Dialogue: 1,0:00:00.00,0:00:04.00,Main,,0,0,0,,{\an8\pos(960,922)}PDF oku, ders çalış, dinle: hepsi tek uygulamada.
+Dialogue: 0,0:00:04.00,0:00:08.00,Label,,0,0,0,,{\an8\pos(960,882)}01 · ANA EKRAN
+Dialogue: 1,0:00:04.00,0:00:08.00,Main,,0,0,0,,{\an8\pos(960,922)}Dersler, kitaplar ve araçlar tek ekranda.
+Dialogue: 0,0:00:08.00,0:00:12.00,Label,,0,0,0,,{\an8\pos(960,882)}01 · ANA EKRAN
+Dialogue: 1,0:00:08.00,0:00:12.00,Main,,0,0,0,,{\an8\pos(960,922)}Profil kartında okul ve bölüm bilgilerin yer alır.
+Dialogue: 0,0:00:12.00,0:00:16.00,Label,,0,0,0,,{\an8\pos(960,882)}01 · ANA EKRAN
+Dialogue: 1,0:00:12.00,0:00:16.00,Main,,0,0,0,,{\an8\pos(960,922)}Namaz vakitleri ve hava durumu kartları güncel bilgiyi gösterir.
+Dialogue: 0,0:00:16.00,0:00:19.00,Label,,0,0,0,,{\an8\pos(960,882)}01 · ANA EKRAN
+Dialogue: 1,0:00:16.00,0:00:19.00,Main,,0,0,0,,{\an8\pos(960,922)}Derslerim, kitaplık, TV ve radyo kartlarına hızlı erişim.
+Dialogue: 0,0:00:19.00,0:00:22.00,Label,,0,0,0,,{\an8\pos(960,882)}01 · ANA EKRAN
+Dialogue: 1,0:00:19.00,0:00:22.00,Main,,0,0,0,,{\an8\pos(960,922)}Kartları yukarı aşağı taşı, istediğini gizle: düzen sende.
+Dialogue: 0,0:00:22.00,0:00:24.27,Label,,0,0,0,,{\an8\pos(960,882)}02 · DERS RAFLARI
+Dialogue: 1,0:00:22.00,0:00:24.27,Main,,0,0,0,,{\an8\pos(960,922)}Her ders için ayrı raf; kitaplar ders ders düzenli.
+Dialogue: 0,0:00:24.27,0:00:28.00,Label,,0,0,0,,{\an8\pos(960,882)}02 · DERS RAFLARI
+Dialogue: 1,0:00:24.27,0:00:28.00,Main,,0,0,0,,{\an8\pos(960,922)}Ders ekle, klasörden içerik aktar, sıralamayı değiştir.
+Dialogue: 0,0:00:28.00,0:00:31.00,Label,,0,0,0,,{\an8\pos(960,882)}02 · DERS RAFLARI
+Dialogue: 1,0:00:28.00,0:00:31.00,Main,,0,0,0,,{\an8\pos(960,922)}Kitap kapağına dokun, PDF’i kaldığın yerden aç.
+Dialogue: 0,0:00:31.00,0:00:35.00,Label,,0,0,0,,{\an8\pos(960,882)}02 · DERS RAFLARI
+Dialogue: 1,0:00:31.00,0:00:35.00,Main,,0,0,0,,{\an8\pos(960,922)}Dersin sınavlarını ve notlarını aynı rafta takip et.
+Dialogue: 0,0:00:35.00,0:00:39.00,Label,,0,0,0,,{\an8\pos(960,882)}03 · DERS PROGRAMI
+Dialogue: 1,0:00:35.00,0:00:39.00,Main,,0,0,0,,{\an8\pos(960,922)}Haftalık ders programı tek bakışta.
+Dialogue: 0,0:00:39.00,0:00:43.00,Label,,0,0,0,,{\an8\pos(960,882)}03 · DERS PROGRAMI
+Dialogue: 1,0:00:39.00,0:00:43.00,Main,,0,0,0,,{\an8\pos(960,922)}Ders programını PDF veya fotoğraftan içe aktar.
+Dialogue: 0,0:00:43.00,0:00:48.00,Label,,0,0,0,,{\an8\pos(960,882)}03 · DERS PROGRAMI
+Dialogue: 1,0:00:43.00,0:00:48.00,Main,,0,0,0,,{\an8\pos(960,922)}Dersleri renkleriyle gör; hatırlatmalarla haftayı planla.
+Dialogue: 0,0:00:48.30,0:00:53.00,Label,,0,0,0,,{\an8\pos(960,882)}04 · SINAVLAR VE NOTLAR
+Dialogue: 1,0:00:48.30,0:00:53.00,Main,,0,0,0,,{\an8\pos(960,922)}Sınav takvimi, notlar ve AGNO takibi tek yerde.
+Dialogue: 0,0:00:53.00,0:00:57.00,Label,,0,0,0,,{\an8\pos(960,882)}04 · SINAVLAR VE NOTLAR
+Dialogue: 1,0:00:53.00,0:00:57.00,Main,,0,0,0,,{\an8\pos(960,922)}Sınav tarihlerini ekle, yaklaşan sınavları takip et.
+Dialogue: 0,0:00:57.00,0:01:01.00,Label,,0,0,0,,{\an8\pos(960,882)}04 · SINAVLAR VE NOTLAR
+Dialogue: 1,0:00:57.00,0:01:01.00,Main,,0,0,0,,{\an8\pos(960,922)}Notları gir; ders ortalaması ve AGNO otomatik hesaplanır.
+Dialogue: 0,0:01:01.00,0:01:03.00,Label,,0,0,0,,{\an8\pos(960,882)}04 · SINAVLAR VE NOTLAR
+Dialogue: 1,0:01:01.00,0:01:03.00,Main,,0,0,0,,{\an8\pos(960,922)}Transkript hesaplayıcı ile dönem sonunu planla.
+Dialogue: 0,0:01:03.00,0:01:07.00,Label,,0,0,0,,{\an8\pos(960,882)}05 · PDF OKUYUCU
+Dialogue: 1,0:01:03.00,0:01:07.00,Main,,0,0,0,,{\an8\pos(960,922)}Büyük PDF dosyalarını hızlı aç, sayfalar arasında gez.
+Dialogue: 0,0:01:07.00,0:01:11.00,Label,,0,0,0,,{\an8\pos(960,882)}05 · PDF OKUYUCU
+Dialogue: 1,0:01:07.00,0:01:11.00,Main,,0,0,0,,{\an8\pos(960,922)}Sayfa görünümü, gece modu, sığdırma ve hızlı sayfa geçişi.
+Dialogue: 0,0:01:11.00,0:01:15.00,Label,,0,0,0,,{\an8\pos(960,882)}05 · PDF OKUYUCU
+Dialogue: 1,0:01:11.00,0:01:15.00,Main,,0,0,0,,{\an8\pos(960,922)}Metin ara, yer imi ekle; son okuduğun sayfadan devam et.
+Dialogue: 0,0:01:15.00,0:01:19.00,Label,,0,0,0,,{\an8\pos(960,882)}05 · PDF OKUYUCU
+Dialogue: 1,0:01:15.00,0:01:19.00,Main,,0,0,0,,{\an8\pos(960,922)}Sesli okuma: dinle, hızını ayarla, uyku zamanlayıcısını kullan.
+Dialogue: 0,0:01:19.00,0:01:23.00,Label,,0,0,0,,{\an8\pos(960,882)}06 · KİTAP İÇİ SOHBET
+Dialogue: 1,0:01:19.00,0:01:23.00,Main,,0,0,0,,{\an8\pos(960,922)}Kitabın içinde ara; sorunu yaz, cevabı sayfa referansıyla al.
+Dialogue: 0,0:01:23.00,0:01:27.00,Label,,0,0,0,,{\an8\pos(960,882)}06 · KİTAP İÇİ SOHBET
+Dialogue: 1,0:01:23.00,0:01:27.00,Main,,0,0,0,,{\an8\pos(960,922)}PDF içinde metin ara, sonuçlardan ilgili sayfaya atla.
+Dialogue: 0,0:01:27.00,0:01:31.00,Label,,0,0,0,,{\an8\pos(960,882)}06 · KİTAP İÇİ SOHBET
+Dialogue: 1,0:01:27.00,0:01:31.00,Main,,0,0,0,,{\an8\pos(960,922)}Sohbete soru yaz; cevap kitabın ilgili sayfasına bağlanır.
+Dialogue: 0,0:01:31.00,0:01:35.00,Label,,0,0,0,,{\an8\pos(960,882)}06 · KİTAP İÇİ SOHBET
+Dialogue: 1,0:01:31.00,0:01:35.00,Main,,0,0,0,,{\an8\pos(960,922)}Yapay zekâ anahtarını kendin ekle ya da çevrimdışı aramayı kullan.
+Dialogue: 0,0:01:35.00,0:01:40.40,Label,,0,0,0,,{\an8\pos(960,882)}06 · KİTAP İÇİ SOHBET
+Dialogue: 1,0:01:35.00,0:01:40.40,Main,,0,0,0,,{\an8\pos(960,922)}Sohbet geçmişi ve sayfa referanslarıyla ders çalışmak kolay.
+Dialogue: 0,0:01:40.40,0:01:44.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:01:40.40,0:01:44.00,Main,,0,0,0,,{\an8\pos(960,922)}Cihazı tara, rafı yönet, kampüs duyurularını ve kasayı aç.
+Dialogue: 0,0:01:44.00,0:01:49.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:01:44.00,0:01:49.00,Main,,0,0,0,,{\an8\pos(960,922)}PDF seç, resimlerden PDF yap, kitapları kamera ile tara.
+Dialogue: 0,0:01:49.00,0:01:54.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:01:49.00,0:01:54.00,Main,,0,0,0,,{\an8\pos(960,922)}Tüm cihazı tara; ders dosyalarını toplu içe aktar.
+Dialogue: 0,0:01:54.00,0:01:58.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:01:54.00,0:01:58.00,Main,,0,0,0,,{\an8\pos(960,922)}Rafları düzenle; belgeleri derslere ve dersliklere ayır.
+Dialogue: 0,0:01:58.00,0:02:03.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:01:58.00,0:02:03.00,Main,,0,0,0,,{\an8\pos(960,922)}Proje yarışmaları, kampüs duyuruları ve canlı TV/radyo.
+Dialogue: 0,0:02:03.00,0:02:07.00,Label,,0,0,0,,{\an8\pos(960,882)}07 · ARAÇLAR
+Dialogue: 1,0:02:03.00,0:02:07.00,Main,,0,0,0,,{\an8\pos(960,922)}Gizli Kasa: PIN veya parmak iziyle korunan şifreli alan.
+Dialogue: 0,0:02:07.00,0:02:11.90,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:07.00,0:02:11.90,Main,,0,0,0,,{\an8\pos(960,922)}Özel Tema Tasarımcısı, Türkçe ve İngilizce dil desteği.
+Dialogue: 0,0:02:11.90,0:02:17.00,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:11.90,0:02:17.00,Main,,0,0,0,,{\an8\pos(960,922)}Tema renklerini, fontunu ve köşe yuvarlaklığını kendin seç.
+Dialogue: 0,0:02:17.00,0:02:23.00,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:17.00,0:02:23.00,Main,,0,0,0,,{\an8\pos(960,922)}Hazır temalar: Stack, Okyanus, Orman, Lavanta ve daha fazlası.
+Dialogue: 0,0:02:23.00,0:02:28.00,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:23.00,0:02:28.00,Main,,0,0,0,,{\an8\pos(960,922)}Gece modu, okuma tipi ve ekran düzenini ihtiyacına göre ayarla.
+Dialogue: 0,0:02:28.00,0:02:32.50,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:28.00,0:02:32.50,Main,,0,0,0,,{\an8\pos(960,922)}Ayarlardan dili Türkçe veya İngilizce yap; kılavuz cihazında.
+Dialogue: 0,0:02:32.50,0:02:35.73,Label,,0,0,0,,{\an8\pos(960,882)}08 · TEMA VE DİL
+Dialogue: 1,0:02:32.50,0:02:35.73,Main,,0,0,0,,{\an8\pos(960,922)}Tüm araçlar ve kişiselleştirme senin elinde.
+Dialogue: 0,0:02:35.73,0:02:40.93,Label,,0,0,0,,{\an8\pos(960,882)}UMAY PDF OKUYUCU
+Dialogue: 1,0:02:35.73,0:02:40.93,Main,,0,0,0,,{\an8\pos(960,922)}Derslerin, kitapların ve araçların tek yerde. İyi çalışmalar!
