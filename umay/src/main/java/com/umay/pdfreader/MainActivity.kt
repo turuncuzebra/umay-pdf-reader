@@ -1648,8 +1648,16 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
 
     private fun applyFilter() {
         val q = binding.searchInput.text.toString().trim()
-        var filtered = if (q.isEmpty()) books else books.filter { book ->
-            TextUtil.normalize(book.title).contains(TextUtil.normalize(q))
+        // v5.28 — Arama, uygulamaya yüklenmiş TÜM kitaplar üzerinde çalışır:
+        // raf, ders, sıralama veya görünürlük filtresi uygulanmadan önce tek
+        // liste (`books` = BookStore'daki tüm kayıtlar, kilitli kasa hariç).
+        // Çok kelimeli aramada kelimelerin hepsi başlıkta geçmeli; sıra farkı
+        // ve Türkçe büyük/küçük harf farkı sonucu değiştirmez.
+        val tokens = if (q.isEmpty()) emptyList() else
+            TextUtil.normalize(q).split(Regex("\\s+")).filter { it.isNotBlank() }
+        val filtered = if (tokens.isEmpty()) books else books.filter { book ->
+            val hay = TextUtil.normalize(book.title)
+            tokens.all { hay.contains(it) }
         }
         // v24 — "Okuma Kitapları" filtresi kaldırıldı (kullanıcı isteği):
         // yalnız Alfabetik / En son eklenen sıralaması kaldı.
@@ -1760,6 +1768,56 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         }
         shelfViews.forEachIndexed { i, v ->
             if (lists[i].isEmpty()) v.visibility = View.GONE
+        }
+        // v5.28 — sıra, arama sonucu veya görünürlük değişse de raflar
+        // arasındaki boşluk tek yerden yeniden uygulanır.
+        normalizeShelfSpacing()
+    }
+
+    /**
+     * v5.28 — KİTAPLIK RAF BOŞLUKLARI (tek kural).
+     *
+     * Yerleşik raflar (favoriler, ders kitapları, slaytlar, cihaz taraması) ve
+     * özel raf kapsayıcısı aynı 12dp üst boşluğu alır. Özel raflar tek bir
+     * `shelfDynamicWrap` içinde çizildiği için kapsayıcının kendi boşluğu 0'dır;
+     * her özel raf kartı ayrı ayrı 12dp üst boşluk alır. Böylece raflar hangi
+     * sırada olursa olsun, biri boşken gizlense veya arama sonrası geri gelse de
+     * iki raf birbirine yapışmaz ve iki boşluk üst üste binmez.
+     */
+    private fun normalizeShelfSpacing() {
+        try {
+            val gap = (12f * resources.displayMetrics.density).toInt()
+            val blocks = listOf(
+                binding.shelfFavorites,
+                binding.shelfDersKitaplari,
+                binding.shelfDersSlaytNotlar,
+                binding.shelfDynamicWrap,
+                binding.shelfCihangTaramalari
+            )
+            for (v in blocks) {
+                val lp = v.layoutParams as? LinearLayout.LayoutParams ?: continue
+                val targetTop = if (v === binding.shelfDynamicWrap) 0 else gap
+                if (lp.topMargin != targetTop || lp.bottomMargin != 0) {
+                    lp.topMargin = targetTop
+                    lp.bottomMargin = 0
+                    v.layoutParams = lp
+                }
+            }
+            val wrap = binding.shelfDynamicWrap
+            var visibleChildren = 0
+            for (i in 0 until wrap.childCount) {
+                val child = wrap.getChildAt(i)
+                val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
+                if (lp.topMargin != gap || lp.bottomMargin != 0) {
+                    lp.topMargin = gap
+                    lp.bottomMargin = 0
+                    child.layoutParams = lp
+                }
+                if (child.visibility == View.VISIBLE) visibleChildren++
+            }
+            if (visibleChildren == 0) wrap.visibility = View.GONE
+        } catch (t: Throwable) {
+            BookStore.logError(this, "normalizeShelfSpacing", t)
         }
     }
 
@@ -1941,9 +1999,15 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 header.findViewById<TextView>(R.id.shelfAdd)?.setOnClickListener {
                     openShelfDetail(shelf.id, shelf.name)
                 }
+                // v5.28 — özel raf da diğer raflarla aynı aralığı alır.
+                (block.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                    lp.topMargin = (12f * resources.displayMetrics.density).toInt()
+                    lp.bottomMargin = 0
+                    block.layoutParams = lp
+                }
                 container.addView(block)
             }
-            container.visibility = View.VISIBLE
+            container.visibility = if (container.childCount > 0) View.VISIBLE else View.GONE
         } catch (t: Throwable) {
             // ADIM 1: hatalar sessizce yutulmaz → umay_error.log
             BookStore.logError(this, "renderDynamicShelves", t)

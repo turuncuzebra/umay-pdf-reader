@@ -144,29 +144,29 @@ object HomeCards {
     }
 
     /**
-     * v5.26 — TÜM ana kartların üst boşluğu tek bir değerden gelir.
-     * Sıralama, gizleme veya yeni kart ekleme bu aralığı bozamaz.
+     * v5.28 — TÜM ana kartların üst boşluğu tek bir değerden gelir.
+     * Kart listesi elle sayılmaz: homeContent'in başlık çubuğu dışındaki
+     * bütün doğrudan çocukları 14dp üst boşluk alır. Böylece sıralama,
+     * gizleme/gösterme, içerikle otomatik açılan kartlar ve ileride eklenecek
+     * yeni bir kart da aralığı bozamaz. GONE kartın boşluğu zaten yer kaplamaz.
      */
     fun applySpacing(activity: Activity, parent: ViewGroup) {
         val gap = dp(activity, 14)
-        val cardIds = intArrayOf(
-            R.id.greetingCard, R.id.prayerCard, R.id.weatherCard, R.id.cardCourses,
-            R.id.cardLibrary, R.id.tvCard, R.id.competitionWindow, R.id.toolsPanel,
-            R.id.vaultCard, R.id.npCard, R.id.npInclude, R.id.heroWrap
-        )
-        for (id in cardIds) {
-            val v = activity.findViewById<View>(id) ?: continue
-            val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
-            if (lp.topMargin != gap || lp.bottomMargin != 0) {
-                lp.topMargin = gap
+        for (i in 0 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            val lp = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
+            val isHeader = child.findViewById<View>(R.id.titleText) != null
+            val targetTop = if (isHeader) 0 else gap
+            if (lp.topMargin != targetTop || lp.bottomMargin != 0) {
+                lp.topMargin = targetTop
                 lp.bottomMargin = 0
-                v.layoutParams = lp
+                child.layoutParams = lp
             }
         }
         // Ders/Kitaplık sarmalayıcıları 14dp dış boşluğu taşır; iç panelde
         // ikinci bir üst boşluk olmasın.
         for (id in intArrayOf(R.id.coursePanel, R.id.libraryPanel)) {
-            val v = activity.findViewById<View>(id) ?: continue
+            val v = parent.findViewById<View>(id) ?: continue
             val lp = v.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
             if (lp.topMargin != 0) {
                 lp.topMargin = 0
@@ -184,23 +184,33 @@ object HomeCards {
         }
         activity.findViewById<View>(R.id.greetingCard)?.visibility = View.VISIBLE
         applyLabels(activity)
+        (activity.findViewById<View>(R.id.greetingCard)?.parent as? ViewGroup)
+            ?.let { applySpacing(activity, it) }
     }
 
     /** Kayıtlı sırayı uygular: her taşınabilir yuva sıradaki kartı alır. */
     fun applyOrder(activity: Activity, parent: ViewGroup) {
         val current = (0 until parent.childCount).map { parent.getChildAt(it) }
         val movables = current.filter { isMovable(it) }
-        if (movables.size < 2) return
+        if (movables.size < 2) {
+            applySpacing(activity, parent)
+            return
+        }
         val byKey = MOVABLE.associateBy { it.key }
         val ordered = order(activity).mapNotNull { byKey[it] }
             .mapNotNull { activity.findViewById<View>(it.id) }
         val pool = (ordered + movables.filter { it !in ordered }).toMutableList()
-        if (pool.size != movables.size) return
+        if (pool.size != movables.size) {
+            applySpacing(activity, parent)
+            return
+        }
         val rebuilt = current.map { if (isMovable(it)) pool.removeAt(0) else it }
         // Sıra zaten doğruysa görünümü söküp yeniden kurma (kaydırma/odak bozulmasın).
-        if (rebuilt.map { it.id } == current.map { it.id }) return
-        parent.removeAllViews()
-        rebuilt.forEach { parent.addView(it) }
+        if (rebuilt.map { it.id } != current.map { it.id }) {
+            parent.removeAllViews()
+            rebuilt.forEach { parent.addView(it) }
+        }
+        applySpacing(activity, parent)
     }
 
     /** Başlıktaki ▦ düğmesi: sıralama ve gizleme listesi (güvenilir yol). */
@@ -241,12 +251,19 @@ object HomeCards {
             .setTitle(label(activity, card.key, card.label))
             .setItems(items.toTypedArray()) { _, which ->
                 when (which) {
-                    0 -> if (move(parent, v, true)) saveCurrentOrder(activity, parent)
-                    1 -> if (move(parent, v, false)) saveCurrentOrder(activity, parent)
+                    0 -> if (move(parent, v, true)) {
+                        saveCurrentOrder(activity, parent)
+                        applySpacing(activity, parent)
+                    }
+                    1 -> if (move(parent, v, false)) {
+                        saveCurrentOrder(activity, parent)
+                        applySpacing(activity, parent)
+                    }
                     hideIndex -> if (hideIndex >= 0) {
                         val nowHidden = !isHidden
                         hide(activity, card.key, nowHidden)
                         v?.visibility = if (nowHidden) View.GONE else View.VISIBLE
+                        applySpacing(activity, parent)
                     }
                     renameIndex -> if (renameIndex >= 0) renameCardDialog(activity, card)
                 }
@@ -401,12 +418,14 @@ object HomeCards {
         bar.addView(button(activity, "▲", 44, 15f, accent = true) {
             if (move(parent, cardView, true)) {
                 saveCurrentOrder(activity, parent)
+                applySpacing(activity, parent)
                 refreshPopup(activity, cardView)
             }
         })
         bar.addView(button(activity, "▼", 44, 15f, accent = true) {
             if (move(parent, cardView, false)) {
                 saveCurrentOrder(activity, parent)
+                applySpacing(activity, parent)
                 refreshPopup(activity, cardView)
             }
         })
@@ -423,6 +442,7 @@ object HomeCards {
             hide.setOnClickListener {
                 hide(activity, card.key, true)
                 cardView.visibility = View.GONE
+                applySpacing(activity, parent)
                 dismissPopup()
                 Toast.makeText(activity, R.string.home_hidden_toast, Toast.LENGTH_SHORT).show()
             }
