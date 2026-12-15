@@ -98,3 +98,22 @@
   e-postalarla giriş yapan hesaplarda açılır. Önce
   https://play.google.com/apps/testing/com.umay.pdfreader adresine girip
   "Test'e katıl" denmeli, sonra uygulama Play'den indirilmeli.
+
+
+## 15 Aralık 2026 (akşam) — 19 test kullanıcısı ve tanıtım videosu
+
+- **PDF test listesi 19 kişiye çıkarıldı:** "Umay PDF Okuyucu - Kapalı Test"
+  listesine Multi TV'nin 18 kişilik listesinden eksik olan 4 kişi
+  (`celeparda808@gmail.com`, `midst351@gmail.com`, `muratinanci01@gmail.com`,
+  `senellkerem@gmail.com`) ve geliştirici hesabı (`cengizkilic1980@gmail.com`)
+  eklendi. **Multi TV listesine (18 kişi) ve incelemesine dokunulmadı.**
+- **Test bağlantısı:** "App not available" ekranının nedeni, açılan hesabın seçili
+  test listesinde olmaması ve test kanalı değişikliğinin hâlâ Google incelemesinde
+  olmasıydı. Değişiklik yeniden incelemeye gönderildi; durum "İncelemede".
+  İnceleme bitince https://play.google.com/apps/testing/com.umay.pdfreader
+  listesindeki hesaplarla açılır.
+- **Detaylı tanıtım videosu hazırlandı:** `docs/video/umay-pdf-okuyucu-tanitim.mp4`
+  (1080×2340 dikey, 30 fps, H.264, 2 dk 41 sn, sessiz; kapak:
+  `docs/video/umay-pdf-okuyucu-tanitim-kapak.png`). Bölümler: Ana Ekran, Ders
+  Rafları, Ders Programı, Sınavlar ve Notlar, PDF Okuyucu, Kitap İçi Sohbet,
+  Araçlar, Tema ve Dil. Telefondaki gerçek uygulama ekran kaydıyla hazırlandı.

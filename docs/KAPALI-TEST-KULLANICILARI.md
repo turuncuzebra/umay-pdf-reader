@@ -51,3 +51,33 @@ kavcartaha@gmail.com, aysedilmaccc@gmail.com, mid5t35l@gmail.com, ahmetreis1543@
 ```
 
 Not: 15 adres var; kapalı test için en az 12 kişi gerekir, bu liste yeterli.
+
+
+## 15 Aralık 2026 (akşam) — 19 kişilik güncel liste
+
+Play Console'daki **"Umay PDF Okuyucu - Kapalı Test"** listesi artık **19 e-posta**
+içerir:
+
+- Önceki 14 geçerli e-posta (yukarıdaki liste; `mid5t35l@gmail.com` geçersiz olduğu
+  için yok).
+- UMAY Multi TV - Kapalı Test (Alpha) listesindeki 18 kişiyle karşılaştırıldı;
+  PDF listesinde eksik olan **4 kişi** eklendi:
+  - celeparda808@gmail.com
+  - midst351@gmail.com (`mid5t35l@gmail.com` yerine doğru adres; Multi TV listesinde vardı)
+  - muratinanci01@gmail.com
+  - senellkerem@gmail.com
+- Geliştirici hesabı eklendi: **cengizkilic1980@gmail.com** (test bağlantısını açmak için).
+
+Toplam: **19 test kullanıcısı**. **UMAY Multi TV listesine dokunulmadı**;
+Multi TV 18 kullanıcı ve inceleme durumu aynen kaldı.
+
+## Kapalı test bağlantısı neden "App not available" gösteriyor?
+
+1. Bağlantıyı açan Google hesabı (ekran görüntüsünde Cengiz Kılıç) seçili test
+   listesinde yoktu. Artık `cengizkilic1980@gmail.com` listede.
+2. Kapalı test kanalı ve test kullanıcısı değişikliği Google incelemesinde.
+   İnceleme **"İncelemede"** durumundan çıkınca bağlantı çalışır.
+3. Bağlantı yalnız test listesindeki e-postayla oturum açmış hesaplarda açılır.
+   Gizli pencerede veya doğru hesapla giriş yapın:
+   https://play.google.com/apps/testing/com.umay.pdfreader
+   "Test'e katıl" deyip uygulamayı Play'den indirin.
