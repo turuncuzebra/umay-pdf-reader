@@ -138,7 +138,7 @@
     <string name="ceviri_model_hazirlanamadi">Çeviri modeli şu an indirilemedi — internet bağlantısını kontrol et; okuma kesintiye uğramaz, çevrimdışı özet her zaman çalışır.</string>
     <string name="ay_api_baslik">Yapay Zekâ Sohbet (opsiyonel)</string>
     <string name="ay_api_key">API Anahtarı</string>
-    <string name="ay_api_key_aciklama">Ücretsiz Gemini anahtarını aistudio.google.com al\'dan alabilirsin (AIza ile başlar). Boş bırakırsan sohbet çevrimdışı çalışır (PDF içi arama).</string>
+    <string name="ay_api_key_aciklama">Ücretsiz Gemini anahtarını aistudio.google.com/app/apikey adresinden alabilirsin (AIza ile başlar). Anahtar yalnız telefonunda saklanır; boş bırakırsan sohbet çevrimdışı PDF araması yapar.</string>
     <string name="ay_api_model">Model / Adres</string>
     <string name="ay_api_model_aciklama">Boş bırakırsan uygun model otomatik bulunur. Örn: gemini-2.5-flash ya da OpenAI-uyumlu bir adres</string>
     <string name="ay_api_test">Bağlantıyı test et</string>
@@ -481,8 +481,8 @@
     <string name="ay_ai_provider">AI Sağlayıcı</string>
     <string name="ay_api_base">Sunucu adresi (OpenAI uyumlu uç nokta)</string>
     <string name="ay_api_guide">Ücretsiz anahtar rehberi (adım adım)</string>
-    <string name="ay_api_key_builtin_hint">Gerek yok — gömülü ücretsiz Gemini anahtarı devrede</string>
-    <string name="guide_gemini">ÜCRETSİZ Gemini anahtarı (önerilen — kod gerekmez, uygulamada gömülü anahtar zaten var):\n\n1) aistudio.google.com adresine Git\n2) Google hesabınla giriş yap (ücretsiz)\n3) Sol menüden \"Get API key\" / \"API anahtarı al\" tıkla\n4) \"Create API key\" de → anahtar (AIza… ile başlar) kopyalanır\n5) Buraya yapıştır → Test et → Kaydet\n\nÜcretsiz kota günlük yeterli; kredi kartı GEREKMEZ.</string>
+    <string name="ay_api_key_builtin_hint">Ücretsiz Gemini API anahtarını buraya yapıştır (AIza… ile başlar)</string>
+    <string name="guide_gemini">ÜCRETSİZ Google Gemini API anahtarı (önerilen):\n\n1) Tarayıcıda aistudio.google.com/app/apikey adresini aç\n2) Google hesabınla giriş yap\n3) \"Create API key\" veya \"API anahtarı oluştur\" düğmesine bas\n4) Anahtarı kopyala (AIza… ile başlar)\n5) Buraya yapıştır → Bağlantıyı test et → Kaydet\n\n• Google AI Studio ücretsiz katmanını kullanır; kredi kartı gerekmez.\n• Anahtar uygulamaya gömülü değildir; yalnız senin telefonunda saklanır.\n• Ücretsiz kota ve hız sınırı Google hesabına bağlıdır.</string>
     <string name="guide_openrouter">ÜCRETSİZ OpenRouter anahtarı (birçok ücretsiz model):\n\n1) openrouter.ai adresine Git\n2) Sign in ile giriş yap (Google/GitHub)\n3) Sol menüden Keys → \"Create Key\" tıkla\n4) Anahtarı kopyala (sk-or-… ile başlar)\n5) Buraya yapıştır → Test et → Kaydet\n6) Model alanına ücretsiz model yaz (örn. \"deepseek/deepseek-chat-v3-0324:free\" — openrouter.ai/models listesinden seçebilirsin)</string>
     <string name="guide_openai">OpenAI anahtarı (ücretli servis — dikkatli kullan):\n\n1) platform.openai.com adresine Git\n2) Kayıt ol / giriş yap\n3) API keys bölümünden \"Create new secret key\"\n4) Anahtarı kopyala (sk-… ile başlar)\n5) Buraya yapıştır → Test et → Kaydet\n\n⚠ OpenAI kotaları ÜCRETLİDİR; ücretsiz istiyorsan Gemini veya OpenRouter seç.</string>
     <string name="guide_custom">Özel sunucu (OpenAI uyumlu — Ollama, LM Studio, vLLM, LocalAI):\n\n1) Bilgisayarında Ollama/LM Studio gibi bir yerel sunucu çalıştır\n2) Adresi yaz (örn. http://192.168.1.4:11434/v1/chat/completions)\n3) Yerel sunucunun API anahtarını gir (yoksa \"ollama\" yaz)\n4) Model adını gir (örn. llama3.1)\n5) Test et → Kaydet\n\nTelefon ile bilgisayar aynı Wi-Fi ağında olmalı.</string>
@@ -979,4 +979,21 @@
     <string name="reklamsiz_sure_ipucu">Kısa bir reklam izle, 2 saat boyunca hiç reklam görme. Günde en çok 5 kez.</string>
     <string name="reklamsiz_surum">Reklamsız sürüm</string>
     <string name="reklamsiz_surum_ipucu">Aylık veya yıllık abonelikle reklamlar kapanır, günlük AI hakkı 60 olur. Ödeme Google Play üzerinden yapılır.</string>
+    <!-- v60 — uygulama içi PDF kullanım kılavuzu -->
+    <string name="manual_btn">📘 Kullanım Kılavuzu (PDF)</string>
+    <string name="manual_btn_hint">Tüm özellikler, ekran görüntüleri, ücretsiz API anahtarı ve sorun giderme — tek PDF.</string>
+    <string name="manual_title">Kullanım Kılavuzu</string>
+    <string name="manual_search_hint">Kılavuzda ara: API anahtarı, sesli okuma…</string>
+    <string name="manual_search">Ara</string>
+    <string name="manual_prev_match">Önceki</string>
+    <string name="manual_next_match">İleri</string>
+    <string name="manual_search_empty">Bir konu veya kelime yaz.</string>
+    <string name="manual_search_none">\"%1$s\" için sonuç bulunamadı. Farklı bir kelime dene.</string>
+    <string name="manual_search_status">%1$d sayfada eşleşme · %2$d/%3$d</string>
+    <string name="manual_search_hit">Sayfa %1$d</string>
+    <string name="manual_page_info">%1$d / %2$d</string>
+    <string name="manual_prev_page">◀ Önceki sayfa</string>
+    <string name="manual_next_page">Sonraki sayfa ▶</string>
+    <string name="manual_open_error">Kılavuz açılamadı — lütfen tekrar dene.</string>
+    <string name="manual_loading">Kılavuz yükleniyor…</string>
 </resources>

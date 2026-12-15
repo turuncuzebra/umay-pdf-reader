@@ -71,6 +71,11 @@ içerir:
 Toplam: **19 test kullanıcısı**. **UMAY Multi TV listesine dokunulmadı**;
 Multi TV 18 kullanıcı ve inceleme durumu aynen kaldı.
 
+## Masaüstü kaydı (15 Aralık 2026)
+
+- 19 kişilik liste + notlar: `Desktop/Geliştirmeye çalıştığım mobile aplikasyonlar/test kullanıcı mail listesi.txt`.
+- Bu adresler Play kapalı test kullanıcısıdır; AdMob test cihazı değildir. AdMob test cihazı cihaz reklam kimliği ile eklenir ve PDF Reader AdMob uygulaması henüz oluşturulmadığından AdMob test cihazı kaydı yoktur.
+
 ## Kapalı test bağlantısı neden "App not available" gösteriyor?
 
 1. Bağlantıyı açan Google hesabı (ekran görüntüsünde Cengiz Kılıç) seçili test

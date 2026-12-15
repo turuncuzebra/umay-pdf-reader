@@ -143,7 +143,7 @@
     <string name="ceviri_model_hazirlanamadi">The translation model cannot be downloaded right now — check your connection; reading continues and offline summaries always work.</string>
     <string name="ay_api_baslik">AI Chat (optional)</string>
     <string name="ay_api_key">API Key</string>
-    <string name="ay_api_key_aciklama">Get a free Gemini key at aistudio.google.com (starts with AIza). Leave empty to use offline chat (in-PDF search).</string>
+    <string name="ay_api_key_aciklama">Get a free Gemini key at aistudio.google.com/app/apikey (starts with AIza). The key stays on your phone; leave it empty to use offline PDF search.</string>
     <string name="ay_api_model">Model / Address</string>
     <string name="ay_api_model_aciklama">Leave empty to auto-detect a suitable model. E.g. gemini-2.5-flash or an OpenAI-compatible address</string>
     <string name="ay_api_test">Test connection</string>
@@ -479,8 +479,8 @@
     <string name="ay_ai_provider">AI Provider</string>
     <string name="ay_api_base">Server address (OpenAI-compatible endpoint)</string>
     <string name="ay_api_guide">Free key guide (step by step)</string>
-    <string name="ay_api_key_builtin_hint">Not needed — the built-in free Gemini key is active</string>
-    <string name="guide_gemini">FREE Gemini key (recommended — no code needed; the app already ships a built-in key):\n\n1) Go to aistudio.google.com\n2) Sign in with your Google account (free)\n3) Click \"Get API key\" in the left menu\n4) Click \"Create API key\" → copy the key (starts with AIza…)\n5) Paste it here → Test → Save\n\nThe free daily quota is usually enough; NO credit card required.</string>
+    <string name="ay_api_key_builtin_hint">Paste your free Gemini API key here (starts with AIza…)</string>
+    <string name="guide_gemini">FREE Google Gemini API key (recommended):\n\n1) Open aistudio.google.com/app/apikey in your browser\n2) Sign in with your Google account\n3) Click \"Create API key\"\n4) Copy the key (starts with AIza…)\n5) Paste it here → Test connection → Save\n\n• Uses the free Google AI Studio tier; no credit card required.\n• The key is not embedded in the app; it is stored only on your phone.\n• Your free quota and rate limits depend on your Google account.</string>
     <string name="guide_openrouter">FREE OpenRouter key (many free models):\n\n1) Go to openrouter.ai\n2) Sign in (Google/GitHub)\n3) Click Keys → \"Create Key\" in the left menu\n4) Copy the key (starts with sk-or-…)\n5) Paste it here → Test → Save\n6) Enter a free model in the model field (e.g. \"deepseek/deepseek-chat-v3-0324:free\" — pick from openrouter.ai/models)</string>
     <string name="guide_openai">OpenAI key (paid service — use carefully):\n\n1) Go to platform.openai.com\n2) Sign up / sign in\n3) Go to API keys → \"Create new secret key\"\n4) Copy the key (starts with sk-…)\n5) Paste it here → Test → Save\n\n⚠ OpenAI quotas are PAID; choose Gemini or OpenRouter for free usage.</string>
     <string name="guide_custom">Custom server (OpenAI-compatible — Ollama, LM Studio, vLLM, LocalAI):\n\n1) Run a local server like Ollama/LM Studio on your computer\n2) Enter its address (e.g. http://192.168.1.4:11434/v1/chat/completions)\n3) Enter the server API key (type \"ollama\" if none)\n4) Enter the model name (e.g. llama3.1)\n5) Test → Save\n\nPhone and computer must be on the same Wi-Fi network.</string>
@@ -972,4 +972,21 @@
     <string name="reklamsiz_sure_ipucu">Watch a short ad and see no ads for 2 hours. Up to 5 times a day.</string>
     <string name="reklamsiz_surum">Ad-free version</string>
     <string name="reklamsiz_surum_ipucu">A monthly or yearly subscription removes ads and raises the daily AI limit to 60. Payment is handled by Google Play.</string>
+    <!-- v60 — built-in PDF user guide -->
+    <string name="manual_btn">📘 User Guide (PDF)</string>
+    <string name="manual_btn_hint">Every feature with screenshots, free API key steps and troubleshooting — one PDF.</string>
+    <string name="manual_title">User Guide</string>
+    <string name="manual_search_hint">Search the guide: API key, read aloud…</string>
+    <string name="manual_search">Search</string>
+    <string name="manual_prev_match">Previous</string>
+    <string name="manual_next_match">Next</string>
+    <string name="manual_search_empty">Type a topic or a word.</string>
+    <string name="manual_search_none">No results for \"%1$s\". Try a different word.</string>
+    <string name="manual_search_status">%1$d pages match · %2$d/%3$d</string>
+    <string name="manual_search_hit">Page %1$d</string>
+    <string name="manual_page_info">%1$d / %2$d</string>
+    <string name="manual_prev_page">◀ Previous page</string>
+    <string name="manual_next_page">Next page ▶</string>
+    <string name="manual_open_error">Could not open the guide — please try again.</string>
+    <string name="manual_loading">Loading guide…</string>
 </resources>

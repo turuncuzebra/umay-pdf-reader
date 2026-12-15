@@ -257,6 +257,15 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnThemeStudio.setOnClickListener {
             startActivity(android.content.Intent(this, ThemeStudioActivity::class.java))
         }
+        // v60 — uygulama içi detaylı PDF kullanım kılavuzu + konu arama
+        binding.btnManual.setOnClickListener {
+            try {
+                startActivity(android.content.Intent(this, ManualActivity::class.java))
+            } catch (t: Throwable) {
+                BookStore.logError(this, "settingsManual", t)
+                Toast.makeText(this, R.string.manual_open_error, Toast.LENGTH_SHORT).show()
+            }
+        }
         // v14 (V5.0 §6) — Transkript & AGNO hesaplayıcı
         binding.btnTranscript.setOnClickListener {
             startActivity(android.content.Intent(this, TranscriptActivity::class.java))

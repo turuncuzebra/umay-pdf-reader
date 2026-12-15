@@ -1,0 +1,49 @@
+# Play Durum — 15 Aralık 2026 (v5.23 / 41)
+
+## 1. Ücretsiz Google API / kullanıcı anahtarı
+- Uygulamada **gömülü Google API anahtarı yoktur**; `AI_PROXY_URL` da boştur.
+- Kullanıcı kendi ücretsiz Gemini anahtarını Google AI Studio'dan (`aistudio.google.com/app/apikey`, `AIza…`, kredi kartı gerekmez) alır ve **Ayarlar > Yapay Zekâ** bölümüne ekler. Anahtar cihazda saklanır, APK'ya gömülmez.
+- Anahtar yoksa kitap içi sohbet **çevrimdışı PDF arama modunda** sayfa numaralı alıntılarla çalışır. Alternatif sağlayıcılar: OpenRouter ücretsiz modeller, OpenAI, yerel Ollama/LM Studio.
+- Yanıltıcı "gömülü anahtar var" metinleri TR/EN düzeltildi (`ay_api_key_aciklama`, `ay_api_key_builtin_hint`, `guide_gemini`).
+- Mağaza açıklamaları (TR/EN tam + anahtar kelimeli) bu bilgiyle güncellendi: `docs/PLAY-MAGAZA-METINLERI.md`.
+
+## 2. Reklamlar — kontrol sonucu
+- AdMob kodu tamdır: banner (ana ekran), ödüllü, geçiş, UMP onayı, G içerik derecelendirmesi, reklamsız abonelik/2 saat ödül guard'ı.
+- Ancak reklamlar **şu an devre dışı**:
+  - `local.properties` içinde `umay.admobBanner` / `umay.admobRewarded` / `umay.admobInterstitial` yok → `BuildConfig` alanları boş → Google'ın resmî test birimleri kullanılıyor.
+  - `AdMobManager.adsEnabled()` test birimlerini görünce `false` döner; banner eklenmez, ödüllü kapı kullanıcıyı kilitlemez.
+  - Manifest'teki `com.google.android.gms.ads.APPLICATION_ID` hâlâ Google test App ID'si (`ca-app-pub-3940256099942544~3347511713`).
+  - `com.umay.pdfreader` için gerçek AdMob uygulaması/reklam birimleri oluşturulmamıştır. Multi TV hesabı askıda (D-87); Multi TV kimlikleri kullanılmaz.
+- Yayına almak için (kullanıcı, AdMob paneli): uygulama oluştur → gerçek App ID'yi manifeste, 3 birim ID'sini `local.properties`'e yaz → yeni AAB → AdMob'da test cihazlarını ekle. Reklamlar ancak bundan sonra gösterilir.
+
+## 3. Test kullanıcıları / test cihazları
+- Play Console "Umay PDF Okuyucu - Kapalı Test" listesi **19 e-posta** (14 geçerli önceki + celeparda808, midst351, muratinanci01, senellkerem + geliştirici cengizkilic1980). Multi TV listesine dokunulmadı.
+- Masaüstü kaydı: `Desktop/Geliştirmeye çalıştığım mobile aplikasyonlar/test kullanıcı mail listesi.txt`.
+- **AdMob test cihazı e-postayla tanımlanmaz**; cihaz reklam kimliği (Advertising ID) gerekir. PDF Reader AdMob uygulaması olmadığı için şu an AdMob test cihazı kaydı yoktur; uygulama açılınca AdMob > Cihazlar bölümüne test cihazları eklenmeli.
+
+## 4. Uygulama içi Kullanım Kılavuzu
+- Ayarlar > **Kullanım Kılavuzu (PDF)**: 28 sayfa, ekran görüntüleriyle resimli Türkçe PDF; `assets/legal/kullanim-kilavugu.pdf` (8,57 MB) uygulamada PdfRenderer ile açılır. Kopya: `docs/KULLANIM-KILAVUZU.pdf`, `Desktop/Umay PDF Reader İnceleme/Umay-PDF-Okuyucu-Kullanim-Kilavuzu.pdf`.
+- Arama: Türkçe karakter sadeleştirmeli (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c). Eşleşen tüm sayfa numaraları çip olarak listelenir; İleri/Önceki ve çiplerle sayfalar arasında atlanır.
+- Telefonda doğrulandı: kılavuz açıldı (1/28), "api anahtari" araması 9 sayfa (`3,16,17,18,19,22,26,27,28`), "kasa" araması 8 sayfa, sayfa 3'e atladı, çipler 3/4/6/23/25 göründü.
+- Not: Bu cihazda büyük asset'ler `AssetManager.open` ile açılamadığı için `ZipFile` fallback yüklemesi eklendi; dizin dosya adı `kullanim-kilavugu-index.json`.
+
+## 5. Logo
+- Tek kanonik logo: mevcut puzzle işareti (navy #0B0E14, cyan #00E5FF sol parça + çıkıntı, turuncu #FF6B00 sağ parça). Uygulama manifesti `@drawable/ic_app` bu logoyu kullanır.
+- 512×512 mağaza ikonu: `docs/PLAY-GORSELLER/umay-ikon-512.png` (+ yuvarlak sürüm) ve `Desktop/Umay PDF Reader İnceleme/PLAY-GORSELLER/umay-ikon-512.png`. Play Console'a bu dosya yüklenmeli.
+- Video ve kılavuzdaki marka işareti aynı logodur.
+
+## 6. Video
+- `docs/video/umay-pdf-okuyucu-tanitim.mp4`: 1080×2340, 30 fps, 160,93 sn, 21,9 MB, sessiz. Kapak: `umay-pdf-okuyucu-tanitim-kapak.png`.
+- Masaüstü kopyaları: `Desktop/Umay-PDF-Okuyucu-Tanitim-2026-12-15.mp4`, `Desktop/Umay-PDF-Okuyucu-Tanitim-Kapak.png` ve `Desktop/Umay PDF Reader İnceleme/` altında.
+- YouTube linki gelince `docs/PLAY-MAGAZA-METINLERI.md` içindeki `<YOUTUBE_LINKI>` / `<YOUTUBE_LINK>` yerlerine yazılacak ve Play Console'daki Tanıtım videosu alanına eklenecek.
+
+## 7. Doğrulama
+- `:umay:testPlayDebugUnitTest` ve `:umay:testGithubDebugUnitTest` geçti.
+- `:umay:assemblePlayDebug` ve `:umay:assembleGithubDebug` başarılı; playDebug APK telefona `adb install -r` ile kuruldu (5.23 / 41), veriler korundu.
+- TR/EN string parity: 845 / 845.
+
+## 8. Panelde bekleyen kullanıcı işleri
+1. Play Console > Mağaza girişi: yeni 512 ikonu yükle, güncel TR/EN açıklamayı yapıştır, tanıtım videosu linkini ekle.
+2. YouTube linkini bu sohbete ver → açıklamaya işlenecek.
+3. AdMob'da PDF Reader uygulaması + birimler oluştur, App ID/unit ID'leri gönder; test cihazlarını ekle. (Multi TV hesabı açılana kadar reklamlar yayında olmayacak.)
+4. Play'e yüklenecek imzalı release AAB'yi üret.

@@ -180,6 +180,14 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- v60 — uygulama içi PDF kullanım kılavuzu + konu arama -->
+        <activity
+            android:name=".ManualActivity"
+            android:exported="false"
+            android:label="@string/manual_title"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- v55 (10.6) — gizlilik politikası (yerel HTML) -->
         <activity
             android:name=".LegalActivity"

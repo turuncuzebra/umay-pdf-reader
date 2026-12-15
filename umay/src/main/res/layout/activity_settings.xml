@@ -96,6 +96,15 @@
                 android:text="@string/tema_studio_title" />
 
             <TextView
+                android:id="@+id/btnManual"
+                style="@style/SettingsRowAccent"
+                android:text="@string/manual_btn" />
+
+            <TextView
+                style="@style/SettingsHint"
+                android:text="@string/manual_btn_hint" />
+
+            <TextView
                 android:id="@+id/shelfThemeLabel"
                 style="@style/SettingsCardTitle"
                 android:layout_marginTop="14dp"

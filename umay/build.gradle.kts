@@ -172,6 +172,13 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    // v60 — uygulama içi kılavuz PDF'i AssetManager ile güvenle açılabilsin:
+    // sıkıştırılmadan (stored) paketlenir; aksi halde büyük sıkıştırılmış varlık
+    // bazı cihazlarda AssetManager.open tarafından bulunamıyor.
+    androidResources {
+        noCompress += "pdf"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
