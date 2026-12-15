@@ -27,6 +27,14 @@ Play kapalı testi için 14 geçerli e-posta çıktı (onaylandı).
 - **11 – 251205027@stu.rumeli.edu.tr**: kullanıcı tam adresi verdi, listeye eklendi.
   Toplam **14 e-posta** onaylandı.
 
+## 15 Aralık 2026 — Play Console sonucu
+
+- Play Console listesi **"Umay PDF Okuyucu - Kapalı Test"** adıyla oluşturuldu ve
+  kanala seçildi.
+- `mid5t35l@gmail.com` Play Console tarafından **geçersiz** sayıldı (CSV yüklemesinde
+  hata verdi) ve listeden çıkarıldı. Kalan **14 geçerli e-posta** yeterli.
+- Test bağlantısı: https://play.google.com/apps/testing/com.umay.pdfreader
+
 ## Notlar
 
 - Play kapalı testi için **en az 12 kullanıcı** ve **14 gün kesintisiz kayıt** kuralı var.

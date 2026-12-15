@@ -78,3 +78,23 @@
   https://play.google.com/apps/testing/com.umay.pdfreader çalışır;
   ardından `umay_noads` abonelik ürünleri (aylık 39,90 TL, yıllık 199 TL)
   tanımlanabilir.
+
+## 15 Aralık 2026 — test bağlantısı ve mağaza adı düzeltmesi
+
+- **Test bağlantısının çalışmama nedeni bulundu:** Kapalı test kanalında seçili
+  test kullanıcı listesi eski **"UMAY Multi TV - Kapalı Test (Alpha)"** listesiydi
+  (18 kişi). Arkadaşların e-postaları listede yoktu; bu yüzden test bağlantısı
+  onlara kapalıydı.
+- **Yeni liste oluşturuldu:** "Umay PDF Okuyucu - Kapalı Test" — 14 geçerli
+  e-posta (CSV ile yüklendi). `mid5t35l@gmail.com` Play Console tarafından
+  geçersiz sayıldı, listeden çıkarıldı. Kalan 14 kişi 12 kişilik şartı karşılıyor.
+  Liste kanala seçildi, kaydedildi ve incelemeye gönderildi.
+- **Mağaza adı düzeltildi:** Türkçe mağaza girişindeki uygulama adı yanlışlıkla
+  **"İngilizce"** yazıyordu. **"Umay PDF Okuyucu"** olarak düzeltildi, kaydedildi
+  ve test kullanıcısı değişikliğiyle birlikte incelemeye gönderildi.
+- **Dil kontrolü:** Uygulamada 829 Türkçe ve 829 İngilizce metin var; eksik yok.
+  İngilizce mağaza girişi (en-US) zaten dolu: "Umay PDF Reader".
+- **Not:** Test bağlantısı inceleme bitince ve yalnızca test listesindeki
+  e-postalarla giriş yapan hesaplarda açılır. Önce
+  https://play.google.com/apps/testing/com.umay.pdfreader adresine girip
+  "Test'e katıl" denmeli, sonra uygulama Play'den indirilmeli.
