@@ -21,7 +21,8 @@ import androidx.core.app.NotificationCompat
 enum class WeatherAlert(val label: String, val key: String) {
     RAIN("Yağmur", "weather_warn_rain"),
     STORM("Fırtına", "weather_warn_storm"),
-    SNOW("Kar", "weather_warn_snow")
+    SNOW("Kar", "weather_warn_snow"),
+    TIPI("Tipi", "weather_warn_tipi")
 }
 
 private val RAIN_CODES = setOf("SY", "Y", "MS", "HY", "ÇY")
@@ -32,8 +33,12 @@ private const val STORM_WIND_KMH = 50
 fun WeatherStore.alertsFor(day: WeatherDay): List<WeatherAlert> {
     val code = day.conditionCode.uppercase()
     val out = ArrayList<WeatherAlert>()
-    if (code == "G" || (day.wind ?: 0) >= STORM_WIND_KMH) out.add(WeatherAlert.STORM)
-    if (code in SNOW_CODES) out.add(WeatherAlert.SNOW)
+    val windy = (day.wind ?: 0) >= STORM_WIND_KMH
+    if (code == "G" || windy) out.add(WeatherAlert.STORM)
+    if (code in SNOW_CODES) {
+        out.add(WeatherAlert.SNOW)
+        if (windy) out.add(WeatherAlert.TIPI)
+    }
     if (code in RAIN_CODES) out.add(WeatherAlert.RAIN)
     return out
 }

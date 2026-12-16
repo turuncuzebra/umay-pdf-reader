@@ -205,48 +205,56 @@ object DocumentConverter {
 
     private fun epubParagraphs(src: File): List<String> {
         val out = mutableListOf<String>()
-        java.util.zip.ZipInputStream(src.inputStream().buffered()).use { zip ->
-            // 1) container.xml → OPF yolu
-            var opfPath = ""
-            var entry = zip.nextEntry
-            while (entry != null) {
-                if (entry.name == "META-INF/container.xml") {
-                    val xml = zip.readBytes()
-                    val pull = newXmlPullParser()
-                    pull.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
-                    pull.setInput(ByteArrayInputStream(xml), "UTF-8")
-                    var ev = pull.eventType
-                    while (ev != XmlPullParser.END_DOCUMENT) {
-                        if (ev == XmlPullParser.START_TAG && pull.name == "rootfile") {
-                            opfPath = pull.getAttributeValue(null, "full-path") ?: ""
-                            if (opfPath.isEmpty()) {
-                                pull.getAttributeValue("urn:oasis:names:tc:opendocument:xmlns:container", "full-path")
-                                    ?.let { opfPath = it }
-                            }
-                            if (opfPath.isNotEmpty()) break
-                        }
-                        ev = pull.next()
+        // ZipFile rastgele erişim sağlar; bazı EPUB'larda OPF, container.xml'den
+        // ÖNCE yer alır. Tek yönlü ZipInputStream bu durumda OPF'u bulamıyordu.
+        java.util.zip.ZipFile(src).use { zip ->
+            fun readEntry(name: String): ByteArray? {
+                val e = zip.getEntry(name) ?: return null
+                return zip.getInputStream(e).use { it.readBytes() }
+            }
+            fun normPath(p: String): String {
+                val parts = ArrayList<String>()
+                for (seg in p.replace('\\', '/').split('/')) {
+                    when (seg) {
+                        "", "." -> {}
+                        ".." -> if (parts.isNotEmpty()) parts.removeAt(parts.size - 1)
+                        else -> parts.add(seg)
                     }
                 }
-                if (opfPath.isNotEmpty()) break
-                entry = zip.nextEntry
+                return parts.joinToString("/")
+            }
+
+            // 1) container.xml → OPF yolu
+            var opfPath = ""
+            val containerXml = readEntry("META-INF/container.xml")
+            if (containerXml != null) {
+                val pull = newXmlPullParser()
+                pull.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
+                pull.setInput(ByteArrayInputStream(containerXml), "UTF-8")
+                var ev = pull.eventType
+                while (ev != XmlPullParser.END_DOCUMENT) {
+                    if (ev == XmlPullParser.START_TAG && pull.name == "rootfile") {
+                        opfPath = pull.getAttributeValue(null, "full-path") ?: ""
+                        if (opfPath.isEmpty()) {
+                            pull.getAttributeValue("urn:oasis:names:tc:opendocument:xmlns:container", "full-path")
+                                ?.let { opfPath = it }
+                        }
+                        if (opfPath.isNotEmpty()) break
+                    }
+                    ev = pull.next()
+                }
             }
             require(opfPath.isNotEmpty()) { "Geçerli EPUB değil: container.xml bulunamadı" }
+            val opfNorm = normPath(opfPath)
+            val opf = (readEntry(opfPath) ?: readEntry(opfNorm)
+                ?: (zip.entries().asSequence().firstOrNull {
+                    !it.isDirectory && it.name.equals(opfPath, ignoreCase = true)
+                }?.let { zip.getInputStream(it).use { s -> s.readBytes() } }))
+                ?: throw IllegalArgumentException("Geçerli EPUB değil: OPF ($opfPath) bulunamadı")
+            val slash = opfNorm.lastIndexOf('/')
+            val baseDir = if (slash >= 0) opfNorm.substring(0, slash) else ""
 
             // 2) OPF → manifest (id → href) + spine (idref sırası)
-            var opfBytes: ByteArray? = null
-            var baseDir = ""
-            entry = zip.nextEntry
-            while (entry != null) {
-                if (entry.name == opfPath) {
-                    opfBytes = zip.readBytes()
-                    baseDir = opfPath.substringBeforeLast('/', "")
-                    break
-                }
-                entry = zip.nextEntry
-            }
-            val opf = requireNotNull(opfBytes) { "Geçerli EPUB değil: OPF ($opfPath) bulunamadı" }
-
             val idToHref = mutableMapOf<String, String>()
             val spineIds = mutableListOf<String>()
             run {
@@ -269,31 +277,14 @@ object DocumentConverter {
                 }
             }
 
-            // 3) Tüm içerik XHTML'lerini tek geçişte oku (zip tek yönlü)
-            //    Entry adları OPF dizini önekli olabilir (OEBPS/ch1.xhtml);
-            //    href'ler OPF'e göreli → öneki düşürerek eşleştir.
-            val wanted = spineIds.mapNotNull { idToHref[it]?.substringBefore('#') }
-                .filter { it.isNotEmpty() }.toSet()
-            val docsByHref = mutableMapOf<String, ByteArray>()
-            entry = zip.nextEntry
-            while (entry != null) {
-                if (!entry.isDirectory) {
-                    val name = entry.name.removePrefix("./")
-                    val rel = if (baseDir.isNotEmpty() && name.startsWith("$baseDir/")) {
-                        name.removePrefix("$baseDir/")
-                    } else name
-                    if (wanted.contains(rel)) {
-                        docsByHref[rel] = zip.readBytes()
-                    }
-                }
-                entry = zip.nextEntry
-            }
-
-            // 4) Spine sırasına göre metin çıkarma
+            // 3) Spine sırasına göre metin çıkarma (yol OPF dizinine göre çözülür)
             for (id in spineIds) {
                 val href = idToHref[id]?.substringBefore('#') ?: continue
-                val bytes = docsByHref[href] ?: continue
-                extractXhtmlParagraphs(bytes, out)
+                if (href.isBlank()) continue
+                val hrefNorm = normPath(href)
+                val full = normPath(if (baseDir.isNotEmpty()) "$baseDir/$hrefNorm" else hrefNorm)
+                val bytes = readEntry(full) ?: readEntry(hrefNorm) ?: readEntry(href)
+                if (bytes != null) extractXhtmlParagraphs(bytes, out)
             }
         }
         if (out.isEmpty()) throw IllegalArgumentException("EPUB'ta metin bulunamadı")

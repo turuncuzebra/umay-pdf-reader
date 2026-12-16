@@ -29,6 +29,8 @@ object HomeCards {
 
     const val KEY_HIDDEN = "home_hidden_cards"
     const val KEY_ORDER = "home_card_order"
+    const val SHELF_PREFIX = "shelf:"
+    fun shelfKey(shelfId: String) = SHELF_PREFIX + shelfId
     private const val KEY_LABELS = "home_card_labels"
     private const val KEY_HINT_SEEN = "home_drag_hint"
     private const val TAG_BAR = "home_card_bar"
@@ -77,16 +79,28 @@ object HomeCards {
         val raw = prefs(c).getString(KEY_ORDER, "") ?: ""
         val saved = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         val known = MOVABLE.map { it.key }
-        val base = saved.filter { it in known }.distinct()
+        // v5.29 — sıra artık raf kartlarını da içerir: "shelf:<raf kimliği>".
+        val base = saved.filter { it in known || it.startsWith(SHELF_PREFIX) }.distinct()
         if (base.isEmpty()) return known
+        val cards = base.filter { it in known }
+        val shelves = base.filter { it.startsWith(SHELF_PREFIX) }
+        // Eski/bozuk kayıt: yalnız raf anahtarları kalmışsa kartları geri koy,
+        // rafları Kitaplık kartının hemen altına yerleştir.
+        if (cards.isEmpty()) {
+            val out = known.toMutableList()
+            val lib = out.indexOf("library")
+            val at = if (lib >= 0) lib + 1 else out.size
+            out.addAll(at, shelves)
+            return out
+        }
         // Eski 8 kartlık kayıt: np/hero sabit yuvalardaydı (3. taşınabilir karttan sonra).
-        // Görünüm değişmesin diye onları aynı yere ekleyip 10 kartlık sıraya yükselt.
-        if ("np" !in base && "hero" !in base) {
-            val cut = minOf(3, base.size)
-            val merged = (base.take(cut) + listOf("np", "hero") + base.drop(cut)).toMutableList()
+        if (shelves.isEmpty() && "np" !in base && "hero" !in base) {
+            val cut = minOf(3, cards.size)
+            val merged = (cards.take(cut) + listOf("np", "hero") + cards.drop(cut)).toMutableList()
             for (k in known) if (k !in merged) merged.add(k)
             return merged
         }
+        // Kullanıcının kart+raf karışık sırası aynen korunur.
         return base + known.filter { it !in base }
     }
 
@@ -156,7 +170,12 @@ object HomeCards {
             val child = parent.getChildAt(i)
             val lp = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
             val isHeader = child.findViewById<View>(R.id.titleText) != null
-            val targetTop = if (isHeader) 0 else gap
+            val isShelf = keyOf(child)?.startsWith(SHELF_PREFIX) == true
+            val targetTop = when {
+                isHeader -> 0
+                isShelf -> dp(activity, 12)
+                else -> gap
+            }
             if (lp.topMargin != targetTop || lp.bottomMargin != 0) {
                 lp.topMargin = targetTop
                 lp.bottomMargin = 0
@@ -188,43 +207,190 @@ object HomeCards {
             ?.let { applySpacing(activity, it) }
     }
 
-    /** Kayıtlı sırayı uygular: her taşınabilir yuva sıradaki kartı alır. */
+    /** Kayıtlı sırayı uygular: her taşınabilir yuva sıradaki kartı/rafı alır. */
     fun applyOrder(activity: Activity, parent: ViewGroup) {
         val current = (0 until parent.childCount).map { parent.getChildAt(it) }
-        val movables = current.filter { isMovable(it) }
+        val movables = current.filter { keyOf(it) != null }
         if (movables.size < 2) {
             applySpacing(activity, parent)
             return
         }
-        val byKey = MOVABLE.associateBy { it.key }
-        val ordered = order(activity).mapNotNull { byKey[it] }
-            .mapNotNull { activity.findViewById<View>(it.id) }
-        val pool = (ordered + movables.filter { it !in ordered }).toMutableList()
+        val byKey = movables.associateBy { keyOf(it)!! }
+        val orderedKeys = order(activity).filter { it in byKey }.toMutableList()
+        val remaining = movables.mapNotNull { keyOf(it) }.filter { it !in orderedKeys }
+        // Eski kayıtta raf anahtarı yoksa (raflar Kitaplık içindeydi) rafları
+        // Kitaplık kartının hemen altına koy; diğer eksik kartları sona ekle.
+        val shelfRemain = remaining.filter { it.startsWith(SHELF_PREFIX) }
+        if (shelfRemain.isNotEmpty()) {
+            val lib = orderedKeys.indexOf("library")
+            val at = if (lib >= 0) lib + 1 else orderedKeys.size
+            orderedKeys.addAll(at, shelfRemain)
+        }
+        orderedKeys.addAll(remaining.filter { !it.startsWith(SHELF_PREFIX) })
+        val pool = orderedKeys.mapNotNull { byKey[it] }.toMutableList()
         if (pool.size != movables.size) {
             applySpacing(activity, parent)
             return
         }
-        val rebuilt = current.map { if (isMovable(it)) pool.removeAt(0) else it }
+        val rebuilt = current.map { if (keyOf(it) != null) pool.removeAt(0) else it }
         // Sıra zaten doğruysa görünümü söküp yeniden kurma (kaydırma/odak bozulmasın).
-        if (rebuilt.map { it.id } != current.map { it.id }) {
+        val changed = rebuilt.indices.any { rebuilt[it] !== current[it] }
+        if (changed) {
             parent.removeAllViews()
             rebuilt.forEach { parent.addView(it) }
         }
         applySpacing(activity, parent)
     }
 
+    /** Bir görünümün taşınabilir anahtarını döndürür (kart veya raf). */
+    fun keyOf(v: View): String? {
+        val tag = v.tag
+        if (tag is String && tag.startsWith(SHELF_PREFIX)) return tag
+        return MOVABLE.firstOrNull { it.id == v.id }?.key
+    }
+
+    private fun shelfViewOf(activity: Activity, parent: ViewGroup, key: String): View? {
+        for (i in 0 until parent.childCount) {
+            val c = parent.getChildAt(i)
+            if (keyOf(c) == key) return c
+        }
+        return null
+    }
+
+    /**
+     * v5.29 — RAF KARTLARINI TAŞIMA.
+     * Favoriler, Dini Kitaplar, ders rafları ve Cihaz Tarama kartları da
+     * diğer ana kartlar gibi uzun basınca açılan ▲▼ şeridiyle taşınır.
+     */
+    private fun headerOf(v: View): View? = (v as? ViewGroup)?.getChildAt(0)
+
+    fun enableShelfReorder(activity: Activity, parent: ViewGroup, shelfView: View, label: String) {
+        val header = headerOf(shelfView)
+        val targets = listOfNotNull(shelfView, header, header?.findViewById(R.id.shelfTitle))
+        for (v in targets) {
+            v.setOnLongClickListener {
+                haptic(it)
+                if (!prefs(activity).getBoolean(KEY_HINT_SEEN, false)) {
+                    prefs(activity).edit().putBoolean(KEY_HINT_SEEN, true).apply()
+                    Toast.makeText(activity, R.string.home_drag_hint, Toast.LENGTH_LONG).show()
+                }
+                selectShelf(activity, parent, shelfView, label)
+                true
+            }
+        }
+    }
+
+    private fun selectShelf(activity: Activity, parent: ViewGroup, shelfView: View, label: String) {
+        if (shelfView.visibility != View.VISIBLE) return
+        dismissPopup()
+        pulse(shelfView)
+        val bar = LinearLayout(activity)
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setBackgroundResource(R.drawable.bg_card_bar)
+        val pad = dp(activity, 8)
+        bar.setPadding(pad, pad, pad, pad)
+        bar.addView(button(activity, "▲", 44, 15f, accent = true) {
+            if (move(parent, shelfView, true)) {
+                saveCurrentOrder(activity, parent)
+                applySpacing(activity, parent)
+                refreshPopup(activity, shelfView)
+                Toast.makeText(activity, R.string.home_move_done, Toast.LENGTH_SHORT).show()
+            }
+        })
+        bar.addView(button(activity, "▼", 44, 15f, accent = true) {
+            if (move(parent, shelfView, false)) {
+                saveCurrentOrder(activity, parent)
+                applySpacing(activity, parent)
+                refreshPopup(activity, shelfView)
+                Toast.makeText(activity, R.string.home_move_done, Toast.LENGTH_SHORT).show()
+            }
+        })
+        bar.addView(button(activity, "✕", 34, 13f, accent = false) { dismissPopup() })
+        val pw = android.widget.PopupWindow(
+            bar,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        )
+        pw.isOutsideTouchable = true
+        pw.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+        pw.elevation = dp(activity, 8).toFloat()
+        pw.setOnDismissListener { popup = null }
+        popup = pw
+        try {
+            // Ekranın altına yakın raflarda şerit ekran dışına taşmasın: sığmıyorsa üstte aç.
+            val spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            bar.measure(spec, spec)
+            val barH = bar.measuredHeight.coerceAtLeast(dp(activity, 44))
+            val loc = IntArray(2)
+            shelfView.getLocationOnScreen(loc)
+            val below = activity.resources.displayMetrics.heightPixels - (loc[1] + shelfView.height)
+            val yoff = if (below < barH + dp(activity, 24)) {
+                -(shelfView.height + barH + dp(activity, 8))
+            } else dp(activity, 4)
+            pw.showAsDropDown(shelfView, 0, yoff)
+        } catch (_: Throwable) {
+            try { pw.showAsDropDown(shelfView) } catch (_: Throwable) {}
+        }
+    }
+
+    private fun showShelfActions(activity: Activity, parent: ViewGroup, view: View, label: String) {
+        val items = arrayOf(
+            activity.getString(R.string.home_move_up),
+            activity.getString(R.string.home_move_down)
+        )
+        androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle(label)
+            .setItems(items) { _, which ->
+                if (move(parent, view, which == 0)) {
+                    saveCurrentOrder(activity, parent)
+                    applySpacing(activity, parent)
+                    Toast.makeText(activity, R.string.home_move_done, Toast.LENGTH_SHORT).show()
+                }
+                showEditDialog(activity, parent)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     /** Başlıktaki ▦ düğmesi: sıralama ve gizleme listesi (güvenilir yol). */
     fun showEditDialog(activity: Activity, parent: ViewGroup) {
         val byKey = MOVABLE.associateBy { it.key }
-        val cards = order(activity).mapNotNull { byKey[it] }
         val hidden = hidden(activity)
-        val names = cards.map { c ->
-            val mark = if (c.key in hidden) "◌ " else "● "
-            mark + label(activity, c.key, c.label)
-        }.toTypedArray()
+        val types = ArrayList<String>()   // "card" veya "shelf"
+        val keys = ArrayList<String>()
+        val names = ArrayList<String>()
+        for (i in 0 until parent.childCount) {
+            val v = parent.getChildAt(i)
+            val key = keyOf(v) ?: continue
+            if (key.startsWith(SHELF_PREFIX)) {
+                if (v.visibility != View.VISIBLE) continue
+                val t = headerOf(v)?.findViewById<TextView>(R.id.shelfTitle)?.text?.toString()
+                    ?: key.removePrefix(SHELF_PREFIX)
+                types.add("shelf"); keys.add(key); names.add("▤ $t")
+            } else {
+                val card = byKey[key] ?: continue
+                types.add("card"); keys.add(key)
+                val mark = if (card.key in hidden) "◌ " else "● "
+                names.add(mark + label(activity, card.key, card.label))
+            }
+        }
         androidx.appcompat.app.AlertDialog.Builder(activity)
             .setTitle(R.string.home_edit_title)
-            .setItems(names) { _, which -> showCardActions(activity, parent, cards[which]) }
+            .setItems(names.toTypedArray()) { _, which ->
+                if (types.getOrNull(which) == "shelf") {
+                    val key = keys[which]
+                    val v = shelfViewOf(activity, parent, key)
+                    if (v != null) {
+                        val t = headerOf(v)?.findViewById<TextView>(R.id.shelfTitle)?.text?.toString()
+                            ?: key.removePrefix(SHELF_PREFIX)
+                        showShelfActions(activity, parent, v, t)
+                    }
+                } else {
+                    showCardActions(activity, parent, byKey[keys[which]] ?: return@setItems)
+                }
+            }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
@@ -378,7 +544,17 @@ object HomeCards {
     private fun refreshPopup(activity: Activity, cardView: View) {
         val pw = popup ?: return
         try {
-            pw.update(cardView, 0, dp(activity, 4), -1, -1)
+            val bar = pw.contentView
+            val spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            bar.measure(spec, spec)
+            val barH = bar.measuredHeight.coerceAtLeast(dp(activity, 44))
+            val loc = IntArray(2)
+            cardView.getLocationOnScreen(loc)
+            val below = activity.resources.displayMetrics.heightPixels - (loc[1] + cardView.height)
+            val yoff = if (below < barH + dp(activity, 24)) {
+                -(cardView.height + barH + dp(activity, 8))
+            } else dp(activity, 4)
+            pw.update(cardView, 0, yoff, -1, -1)
         } catch (_: Throwable) {
         }
     }
@@ -482,14 +658,18 @@ object HomeCards {
     }
 
     /** dir=true yukarı, false aşağı. */
+    /** dir=true yukarı, false aşağı. Kart ve raf kartları birlikte sıralanır. */
     private fun move(parent: ViewGroup, view: View?, up: Boolean): Boolean {
         if (view == null) return false
         val idx = parent.indexOfChild(view)
         if (idx < 0) return false
+        // Gizli (GONE) kart/rafları atla: tek dokunuşta görünür komşuya geç.
         val neighbour = if (up) {
-            (idx - 1 downTo 0).map { parent.getChildAt(it) }.firstOrNull { isMovable(it) }
+            (idx - 1 downTo 0).map { parent.getChildAt(it) }
+                .firstOrNull { keyOf(it) != null && it.visibility == View.VISIBLE }
         } else {
-            (idx + 1 until parent.childCount).map { parent.getChildAt(it) }.firstOrNull { isMovable(it) }
+            (idx + 1 until parent.childCount).map { parent.getChildAt(it) }
+                .firstOrNull { keyOf(it) != null && it.visibility == View.VISIBLE }
         }
         if (neighbour == null) return false
         parent.removeView(view)
@@ -498,13 +678,14 @@ object HomeCards {
         return true
     }
 
-    private fun isMovable(v: View): Boolean = MOVABLE.any { it.id == v.id }
-
     private fun saveCurrentOrder(activity: Activity, parent: ViewGroup) {
-        val keys = (0 until parent.childCount)
-            .map { parent.getChildAt(it) }
-            .mapNotNull { child -> MOVABLE.firstOrNull { it.id == child.id }?.key }
-        if (keys.size == MOVABLE.size) setOrder(activity, keys)
+        val keys = ArrayList<String>()
+        for (i in 0 until parent.childCount) {
+            keyOf(parent.getChildAt(i))?.let { if (it !in keys) keys.add(it) }
+        }
+        // O an görünmeyen (boş) rafların sırası da korunsun.
+        order(activity).filter { it.startsWith(SHELF_PREFIX) && it !in keys }.forEach { keys.add(it) }
+        setOrder(activity, keys)
     }
 
     private fun haptic(v: View) {

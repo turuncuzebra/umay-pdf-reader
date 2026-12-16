@@ -852,28 +852,166 @@ object ShelfManager {
 
     /** Bir rafın göstereceği kitaplar: favoriler / yerleşik / özel raf. */
     fun shelfBooks(context: Context, shelfId: String, all: List<Book>): List<Book> {
-        val base: List<Book> = when {
-            shelfId == SHELF_FAVORITES -> {
-                val byId = all.associateBy { it.id }
-                FavoritesStore.ids(context).mapNotNull { byId[it] }
-            }
-            shelfId in AUTO_SHELF_IDS -> autoClassify(context, shelfId, all)
-            else -> {
-                val byId = all.associateBy { it.id }
-                val ids = shelvesOf(context).firstOrNull { it.id == shelfId }?.bookIds
-                    ?: emptyList()
-                ids.mapNotNull { byId[it] }
-            }
+        val base: List<Book> = if (shelfId == SHELF_FAVORITES) {
+            val byId = all.associateBy { it.id }
+            FavoritesStore.ids(context).mapNotNull { byId[it] }
+        } else {
+            val shelf = shelvesOf(context).firstOrNull { it.id == shelfId }
+            val byId = all.associateBy { it.id }
+            val explicit = shelf?.bookIds?.mapNotNull { byId[it] } ?: emptyList()
+            // v5.29 — Yerleşik raf varsayılan adını koruyorsa ve listesi boşsa
+            // eski uzantı sınıflandırması çalışır (kurulum kolaylığı). Kullanıcı
+            // rafı yeniden adlandırdıysa (ör. "Dini kitaplar", "Sık Kullanılanlar")
+            // içerik YALNIZ açık listeden gelir; başka dersin belgesi karışmaz.
+            if (shelf != null && shelfId in AUTO_SHELF_IDS && explicit.isEmpty() && isDefaultBuiltIn(shelf)) {
+                fallbackClassify(context, shelfId, all)
+            } else explicit
         }
         return orderBooks(context, shelfId, base)
     }
 
+    // ── v5.29 — RAF ADI = RAF İÇERİĞİ ───────────────────────────
+    //
+    // Tek kural: bir dersin rafı YALNIZ o dersin Dersler bölümündeki
+    // kaynaklarını gösterir; Dini Kitaplar rafı YALNIZ dini eserleri
+    // gösterir. Eski sürümlerde raf adı değiştirilebiliyor ama otomatik
+    // sınıflandırma uzantıya bakıyordu: "Dini kitaplar" adlı eski slayt
+    // rafı bütün PPTX'leri, "Sık Kullanılanlar" ise bütün PDF'leri
+    // topluyordu. reconcile() bunu her açılışta düzeltir.
+
+    private fun fold(s: String): String =
+        s.lowercase(java.util.Locale("tr", "TR"))
+            .replace('ı', 'i').replace('İ', 'i').replace('ş', 's').replace('ğ', 'g')
+            .replace('ü', 'u').replace('ö', 'o').replace('ç', 'c')
+            .replace('â', 'a').replace('î', 'i').replace('û', 'u')
+
+    private val RELIGIOUS_RE = Regex(
+        "kuran|kur'an|kerim|quran|meal|tefsir|hadis|siyer|ilmihal|fikih|diyanet|risale|islam|akaid|itikad|tasavvuf|mesnevi|peygamber|sahih|buhari|muslim|mushaf|hatim|yasin|fatiha|namaz|zekat|\\bdua\\b"
+    )
+
+    fun isReligiousTitle(title: String): Boolean =
+        RELIGIOUS_RE.containsMatchIn(fold(title))
+
+    private fun coursePattern(code: String): Regex? = when (code.uppercase(java.util.Locale.ROOT)) {
+        "BLG207" -> Regex("ayrik_?matematik|ayrik_?mat|boole|mantik|ispat|kume|baginti|cebirsel")
+        "MAT205" -> Regex("lineer_?cebir|matris|determinant|linear_?algebra|vektor")
+        else -> null
+    }
+
     /**
-     * Yerleşik rafların içeriği — ana ekrandaki sınıflandırmanın BİREBİR
-     * aynısı (MainActivity.fillShelves). Raf detay sayfası ile ana ekran
-     * farklı kitap göstermesin diye ayrı tutuldu.
+     * v5.29 — Rafları ders kaynaklarıyla ve dini eserlerle eşitler.
+     * • Ders rafları Dersler (documents) tablosundaki kaynaklarla BİREBİR eşlenir.
+     * • Kod içermeyen ama konusu belli PDF'ler (Ayrık Matematik, Lineer Cebir)
+     *   ilgili derse bağlanır.
+     * • Dini kitaplar rafına yalnız dini başlıklı eserler konur.
+     * • Silinmiş kitap kimlikleri ve başka rafa ait ders kitapları temizlenir.
      */
-    private fun autoClassify(context: Context, shelfId: String, all: List<Book>): List<Book> {
+    fun reconcile(context: Context, all: List<Book>) {
+        try {
+            if (all.isEmpty()) return
+            ensureBuiltIns(context)
+            val shelves = shelvesOf(context)
+            val valid = all.map { it.id }.toSet()
+            val courses = CourseStore.courses(context)
+            val linkedAll = CourseStore.allLinkedBookIds(context).toMutableSet()
+
+            // 1) Kod içermeyen konu PDF'lerini ilgili derse bağla (tek seferlik etki).
+            for (course in courses) {
+                val code = course.name.trim().substringBefore(' ').uppercase(java.util.Locale.ROOT)
+                val pattern = coursePattern(code) ?: continue
+                val matched = all.filter {
+                    it.id !in linkedAll && pattern.containsMatchIn(fold(it.title))
+                }.map { it.id }
+                if (matched.isNotEmpty()) {
+                    CourseStore.addDocs(context, course.id, matched, "book")
+                    linkedAll.addAll(matched)
+                }
+            }
+
+            // 2) Her ders için rafı bul/oluştur; içerik = o dersin kaynakları.
+            val courseBookIds = LinkedHashMap<String, List<String>>()
+            for (course in courses) {
+                val code = course.name.trim().substringBefore(' ').uppercase(java.util.Locale.ROOT)
+                if (code.isBlank()) continue
+                var shelf = shelves.firstOrNull { it.id == "shelf_${code.lowercase(java.util.Locale.ROOT)}" }
+                    ?: shelves.firstOrNull {
+                        val n = fold(it.name)
+                        n == fold(code) || n.startsWith(fold(code) + " ")
+                    }
+                if (shelf == null) {
+                    shelf = Shelf("shelf_${code.lowercase(java.util.Locale.ROOT)}", course.name, mutableListOf(), "#3B4A63")
+                    shelves.add(shelf)
+                }
+                val linked = CourseStore.linkedBookIds(context, course.id)
+                val docs = CourseStore.docsOf(context, course.id)
+                val rank = mapOf("book" to 0, "helper" to 1, "slide" to 2, "doc" to 3)
+                val ordered = docs
+                    .sortedWith(compareBy({ rank[it.doc.category] ?: 9 }, { -it.doc.addedAt }))
+                    .map { it.doc.bookId }
+                    .filter { it in linked && it in valid }
+                    .distinct()
+                    .toMutableList()
+                linked.forEach { if (it in valid && it !in ordered) ordered.add(it) }
+                courseBookIds[shelf.id] = ordered
+            }
+            val assignedCourse = courseBookIds.values.flatten().toSet()
+
+            // 3) Dini kitaplar rafı: adında "dini" geçen mevcut raf (ör. eski
+            //    slayt rafının adı değiştirilmiş hali) kullanılır; yoksa dini
+            //    eser varsa ayrı raf açılır.
+            val religious = all.filter { isReligiousTitle(it.title) }
+            val religiousIds = religious.map { it.id }.toSet()
+            var dini = shelves.firstOrNull { fold(it.name).contains("dini") }
+            if (dini == null && religious.isNotEmpty()) {
+                dini = Shelf("shelf_dini_kitaplar", "Dini Kitaplar", mutableListOf(), "#44556B")
+                shelves.add(dini)
+            }
+
+            // 4) İçerikleri yaz. Ders/dini kitaplar başka raflarda görünmez.
+            for (s in shelves) {
+                val clean = s.bookIds.filter { it in valid }.distinct()
+                when {
+                    courseBookIds.containsKey(s.id) -> {
+                        val want = courseBookIds[s.id].orEmpty()
+                        val keep = clean.filter { it in want }
+                        s.bookIds.clear()
+                        s.bookIds.addAll(keep)
+                        want.forEach { if (it !in s.bookIds) s.bookIds.add(it) }
+                    }
+                    dini != null && s.id == dini.id -> {
+                        val keep = clean.filter { it in religiousIds }
+                        s.bookIds.clear()
+                        s.bookIds.addAll(keep)
+                        religious.forEach { if (it.id !in s.bookIds) s.bookIds.add(it.id) }
+                    }
+                    else -> {
+                        val keep = clean.filter {
+                            it !in assignedCourse && (dini == null || it !in religiousIds)
+                        }
+                        s.bookIds.clear()
+                        s.bookIds.addAll(keep)
+                    }
+                }
+            }
+            save(context, shelves)
+        } catch (t: Throwable) {
+            log(context, "reconcile", t)
+        }
+    }
+
+    private fun isDefaultBuiltIn(shelf: Shelf): Boolean {
+        val n = fold(shelf.name)
+        return when (shelf.id) {
+            "shelf_ders_kitaplari" -> n.contains("ders kitap")
+            "shelf_ders_slayt_notlar" -> n.contains("slayt") || n.contains("notlar")
+            "shelf_cihang_taramalari" -> n.contains("cihaz tarama") || n.contains("dokuman")
+            else -> false
+        }
+    }
+
+    /** Yalnız varsayılan adlı, listede kitabı olmayan yerleşik raflar için eski
+     *  uzantı dağıtımı: ders/dini belgeler burada asla başka rafa karışmaz. */
+    private fun fallbackClassify(context: Context, shelfId: String, all: List<Book>): List<Book> {
         val assigned = try {
             val map = HashMap<String, MutableSet<String>>()
             shelvesOf(context).forEach { shelf ->
@@ -883,17 +1021,15 @@ object ShelfManager {
             }
             map
         } catch (t: Throwable) {
-            log(context, "autoClassify/assigned", t)
+            log(context, "fallbackClassify/assigned", t)
             emptyMap<String, Set<String>>()
         }
+        val linked = try { CourseStore.allLinkedBookIds(context) } catch (_: Throwable) { emptySet() }
         val out = ArrayList<Book>(all.size)
         for (book in all) {
-            val mine = assigned[book.id]
-            if (mine != null) {
-                if (shelfId in mine) out.add(book)
-                continue
-            }
-            val src = book.title.lowercase()
+            if (assigned.containsKey(book.id)) continue
+            if (book.id in linked || isReligiousTitle(book.title)) continue
+            val src = book.title.lowercase(java.util.Locale.ROOT)
             val auto = when {
                 src.endsWith(".pptx") || src.endsWith(".ppt") || src.endsWith(".odp") ->
                     "shelf_ders_slayt_notlar"
@@ -902,10 +1038,6 @@ object ShelfManager {
             }
             if (auto == shelfId) out.add(book)
         }
-        // v46 — RAF ÇELİŞKİSİ: ana ekran (MainActivity.fillShelves) v5.21'de
-        // ders belgelerini "Ders Kitapları" rafına KOPYALAMAYI bıraktı; burası
-        // hâlâ ekliyordu. İki ekran farklı liste gösteriyordu. Kural artık tek:
-        // ders belgesi yalnız kendi ders rafında görünür.
         return out
     }
 }

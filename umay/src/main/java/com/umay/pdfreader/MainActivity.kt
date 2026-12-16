@@ -209,6 +209,10 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         } catch (_: Throwable) {
             emptyMap()
         }
+        // v5.29 — raf kartları da ana kartlar gibi taşınabilir (HomeCards).
+        binding.shelfFavorites.tag = HomeCards.shelfKey(ShelfManager.SHELF_FAVORITES)
+        shelfViews.forEachIndexed { i, v -> v.tag = HomeCards.shelfKey(builtInIds[i]) }
+        HomeCards.enableShelfReorder(this, binding.homeContent, binding.shelfFavorites, getString(R.string.favorilerim))
 
         // 3 raf (ADIM 2) — her raf için yatay liste + başlık metni
         shelfLists.forEachIndexed { index, rv ->
@@ -255,6 +259,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             head0?.findViewById<TextView>(R.id.shelfAdd)?.setOnClickListener {
                 openShelfDetail(builtInIds[index], headTitle)
             }
+            // v5.29 — raf başlığına uzun bas: ▲▼ ile taşı
+            HomeCards.enableShelfReorder(this, binding.homeContent, shelfViews[index], headTitle)
         }
 
         // v5.6 — Ders şeridi okları (yatay kaydırma)
@@ -1307,6 +1313,11 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             BookStore.logError(this, "MainActivity.loadBooks", t)
             emptyList()
         }
+        // v5.29 — RAF ADI = RAF İÇERİĞİ: ders rafları yalnız o dersin
+        // kaynaklarını, Dini Kitaplar yalnız dini eserleri gösterir.
+        try { ShelfManager.reconcile(this, books) } catch (t: Throwable) {
+            BookStore.logError(this, "ShelfManager.reconcile", t)
+        }
         val empty = books.isEmpty()
         // v17 (ONARIM): 3 RAF DOLDURMA Artık AYRI KORUMALI ve EN ÖNCE —
         // hiçbir kozmetik adım rafları silemez/devre dışı bırakamaz.
@@ -1401,6 +1412,7 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                 binding.weatherRange.text = ""
                 binding.weatherUpdated.text = ""
                 binding.weatherWarnLine.visibility = View.GONE
+                binding.weatherTomorrowBox.visibility = View.GONE
                 try { binding.weatherFx.mode = WeatherMode.PARTLY } catch (_: Throwable) {}
                 return
             }
@@ -1412,21 +1424,69 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             binding.weatherRange.text = "${today.min}\u00B0 / ${today.max}\u00B0"
             binding.weatherUpdated.text = WeatherStore.updatedText(d.fetchedAt)
 
+            // v5.29 — yarının havası kartın sağ yanında
+            val tomorrow = d.days.getOrNull(1)
+            if (tomorrow == null) {
+                binding.weatherTomorrowBox.visibility = View.GONE
+            } else {
+                binding.weatherTomorrowBox.visibility = View.VISIBLE
+                binding.weatherTomorrowIcon.text = WeatherStore.icon(tomorrow.conditionCode)
+                binding.weatherTomorrowTemp.text = "${tomorrow.max}\u00B0/${tomorrow.min}\u00B0"
+                binding.weatherTomorrowCond.text = WeatherStore.condition(tomorrow.conditionCode)
+            }
+
             startWeatherPulse()
-            val alerts = WeatherStore.activeAlerts(this, today)
-            if (alerts.isEmpty()) {
+            // v5.29 — bugün VE yarın için kötü hava uyarısı + görsel bant
+            val todayAlerts = WeatherStore.activeAlerts(this, today)
+            val tomorrowAlerts = tomorrow?.let { WeatherStore.activeAlerts(this, it) } ?: emptyList()
+            val alertParts = ArrayList<String>(2)
+            if (todayAlerts.isNotEmpty()) {
+                alertParts.add(getString(
+                    R.string.weather_alert_today_fmt,
+                    todayAlerts.joinToString(" \u00B7 ") { weatherAlertLabel(it) }
+                ))
+            }
+            if (tomorrowAlerts.isNotEmpty()) {
+                alertParts.add(getString(
+                    R.string.weather_alert_tomorrow_fmt,
+                    tomorrowAlerts.joinToString(" \u00B7 ") { weatherAlertLabel(it) }
+                ))
+            }
+            if (alertParts.isEmpty()) {
                 binding.weatherWarnLine.visibility = View.GONE
             } else {
+                val allAlerts = todayAlerts + tomorrowAlerts
+                val emoji = when {
+                    WeatherAlert.TIPI in allAlerts -> "\u2744\uFE0F"
+                    WeatherAlert.STORM in allAlerts -> "\u26C8\uFE0F"
+                    WeatherAlert.SNOW in allAlerts -> "\u2744\uFE0F"
+                    WeatherAlert.RAIN in allAlerts -> "\uD83C\uDF27"
+                    else -> "\u26A0\uFE0F"
+                }
+                val severe = todayAlerts.any { it == WeatherAlert.STORM || it == WeatherAlert.TIPI }
                 binding.weatherWarnLine.visibility = View.VISIBLE
-                binding.weatherWarnLine.text = getString(
-                    R.string.weather_warn_fmt,
-                    alerts.joinToString(" \u00B7 ") { it.label }
-                )
+                binding.weatherWarnLine.text = "$emoji " + alertParts.joinToString("   \u2022   ")
+                try {
+                    binding.weatherWarnLine.alpha = 0.2f
+                    binding.weatherWarnLine.animate().alpha(1f).setDuration(450).start()
+                    val fxCode = if (severe || todayAlerts.isNotEmpty()) code else (tomorrow?.conditionCode ?: code)
+                    binding.weatherFx.mode = WeatherModeFx.of(fxCode)
+                } catch (_: Throwable) {}
             }
         } catch (t: Throwable) {
             BookStore.logError(this, "paintWeatherCard", t)
         }
     }
+
+    /** v5.29 — uyarı türünün dile uygun adı. */
+    private fun weatherAlertLabel(a: WeatherAlert): String = getString(
+        when (a) {
+            WeatherAlert.RAIN -> R.string.weather_warn_rain
+            WeatherAlert.STORM -> R.string.weather_warn_storm
+            WeatherAlert.SNOW -> R.string.weather_warn_snow
+            WeatherAlert.TIPI -> R.string.weather_warn_tipi
+        }
+    )
 
     /** v5.22 — hava kartındaki güneş/ikon yumuşakça parlar (sayfada sabit güneş yok). */
     private fun startWeatherPulse() {
@@ -1682,56 +1742,14 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
      * zaten "kütüphanen boş" ekranı görünür.
      */
     private fun fillShelves(all: List<Book>) {
-        val dersKitaplari = mutableListOf<Book>()
-        val dersSlaytlar = mutableListOf<Book>()
-        val cihangTaramalari = mutableListOf<Book>()
-        // v20.1: Kitabın AÇIK olarak atandığı raf kimlikleri (ShelfManager)
-        val assigned = try {
-            val map = HashMap<String, MutableSet<String>>()
-            ShelfManager.shelvesOf(this).forEach { shelf ->
-                shelf.bookIds.forEach { id ->
-                    map.getOrPut(id) { mutableSetOf() }.add(shelf.id)
-                }
-            }
-            map
-        } catch (t: Throwable) {
-            BookStore.logError(this, "fillShelves/assigned", t)
-            emptyMap<String, Set<String>>()
-        }
-        for (book in all) {
-            // 1) AÇIK ATAMA VARSA → yalnız kullanıcının koyduğu raf(lar) geçerli
-            val mine = assigned[book.id]
-            if (mine != null) {
-                if ("shelf_ders_kitaplari" in mine) dersKitaplari.add(book)
-                if ("shelf_ders_slayt_notlar" in mine) dersSlaytlar.add(book)
-                if ("shelf_cihang_taramalari" in mine) cihangTaramalari.add(book)
-                continue   // özel raftaysa yerleşik sınıflandırmaya DÜŞMEZ
-            }
-            // 2) Atama yok → otomatik uzantı sınılandırması (eskisi gibi)
-            val src = book.title.lowercase()
-            when {
-                src.endsWith(".pptx") || src.endsWith(".ppt") ||
-                    src.endsWith(".odp") -> dersSlaytlar.add(book)
-                src.endsWith(".pdf") || src.endsWith(".epub") -> dersKitaplari.add(book)
-                src.endsWith(".doc") || src.endsWith(".docx") ||
-                    src.endsWith(".txt") || src.endsWith(".md") ||
-                    src.endsWith(".csv") || src.endsWith(".tex") ||
-                    src.endsWith(".jpg") || src.endsWith(".jpeg") ||
-                    src.endsWith(".png") -> cihangTaramalari.add(book)
-                else -> cihangTaramalari.add(book)   // uzantısız/bilinmeyen: kaybolmasın
-            }
-        }
-        // v5.21 — KULLANICI GERİ BİLDİRİMİ: ders kaynakları kendi ders rafında
-        // kalır. Eski "linkedIds" bloğu her ders belgesini "Ders Kitapları"
-        // rafına da kopyalıyor, raflar birbirine karışıyordu. Kaldırıldı.
-        //
-        // Ayrıca aynı kitap birden çok kez eklenmişse (mükerrer kayıt) raf
-        // içinde TEK kez gösterilir; hangi kopyanın kalacağı sıralamaya bağlı.
-        val lists = listOf(
-            dedupeTitles(dersKitaplari),
-            dedupeTitles(dersSlaytlar),
-            dedupeTitles(cihangTaramalari)
+        // v5.29 — TEK KAYNAK: ana ekran, raf detayı ve ShelfManager aynı
+        // ShelfManager.shelfBooks() sonucunu kullanır. Ders rafları yalnız
+        // dersin kaynaklarını, Dini Kitaplar yalnız dini eserleri gösterir.
+        val shelfIds = listOf(
+            "shelf_ders_kitaplari", "shelf_ders_slayt_notlar", "shelf_cihang_taramalari"
         )
+        val builtInDefs = try { ShelfManager.shelvesOf(this).associateBy { it.id } } catch (_: Throwable) { emptyMap() }
+        val lists = shelfIds.map { id -> dedupeTitles(ShelfManager.shelfBooks(this, id, all)) }
         val libraryEmpty = all.isEmpty()
         // v41 — BOŞ RAF GİZLENMEZ (kullanıcı: "ben silmeden bazı raflar
         // kendiliğinden kayboldu"). Kök neden: buradaki eski kural, herhangi
@@ -1744,6 +1762,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
             shelfViews[index].visibility =
                 if (lists[index].isEmpty()) View.GONE else View.VISIBLE
             // Boş raf ipucu: başlık görünür kalsın, "Bu raf boş" yazısı açılır
+            shelfViews[index].getChildAt(0)?.findViewById<TextView>(R.id.shelfTitle)?.text =
+                builtInDefs[shelfIds[index]]?.name?.takeIf { it.isNotBlank() } ?: shelfTitles[index]
             val hint = shelfViews[index].findViewById<TextView>(R.id.shelfEmptyHint)
             hint?.visibility = if (lists[index].isEmpty()) View.VISIBLE else View.GONE
             // v5.6 — Raf başlığında kitap sayısı (çizimdeki "RAF ADI" bandı)
@@ -1769,8 +1789,8 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
         shelfViews.forEachIndexed { i, v ->
             if (lists[i].isEmpty()) v.visibility = View.GONE
         }
-        // v5.28 — sıra, arama sonucu veya görünürlük değişse de raflar
-        // arasındaki boşluk tek yerden yeniden uygulanır.
+        // v5.29 — tüm taşınabilir kart/raf sırası tek listeden uygulanır.
+        applyShelfBlockOrder()
         normalizeShelfSpacing()
     }
 
@@ -1787,35 +1807,25 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     private fun normalizeShelfSpacing() {
         try {
             val gap = (12f * resources.displayMetrics.density).toInt()
-            val blocks = listOf(
-                binding.shelfFavorites,
-                binding.shelfDersKitaplari,
-                binding.shelfDersSlaytNotlar,
-                binding.shelfDynamicWrap,
-                binding.shelfCihangTaramalari
-            )
-            for (v in blocks) {
-                val lp = v.layoutParams as? LinearLayout.LayoutParams ?: continue
-                val targetTop = if (v === binding.shelfDynamicWrap) 0 else gap
+            val parent = binding.shelfDynamicWrap.parent as? android.view.ViewGroup ?: return
+            for (i in 0 until parent.childCount) {
+                val child = parent.getChildAt(i)
+                val isShelf = child === binding.shelfFavorites ||
+                    child === binding.shelfDersKitaplari ||
+                    child === binding.shelfDersSlaytNotlar ||
+                    child === binding.shelfCihangTaramalari ||
+                    child === binding.shelfDynamicWrap ||
+                    (child.tag as? String)?.startsWith(HomeCards.SHELF_PREFIX) == true
+                if (!isShelf) continue
+                val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
+                val targetTop = if (child === binding.shelfDynamicWrap) 0 else gap
                 if (lp.topMargin != targetTop || lp.bottomMargin != 0) {
                     lp.topMargin = targetTop
                     lp.bottomMargin = 0
-                    v.layoutParams = lp
-                }
-            }
-            val wrap = binding.shelfDynamicWrap
-            var visibleChildren = 0
-            for (i in 0 until wrap.childCount) {
-                val child = wrap.getChildAt(i)
-                val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
-                if (lp.topMargin != gap || lp.bottomMargin != 0) {
-                    lp.topMargin = gap
-                    lp.bottomMargin = 0
                     child.layoutParams = lp
                 }
-                if (child.visibility == View.VISIBLE) visibleChildren++
             }
-            if (visibleChildren == 0) wrap.visibility = View.GONE
+            binding.shelfDynamicWrap.visibility = View.GONE
         } catch (t: Throwable) {
             BookStore.logError(this, "normalizeShelfSpacing", t)
         }
@@ -1832,40 +1842,14 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
     private fun applyShelfBlockOrder() {
         try {
             val parent = binding.shelfDynamicWrap.parent as? android.view.ViewGroup ?: return
-            val blocks = linkedMapOf(
-                "shelf_ders_kitaplari" to binding.shelfDersKitaplari,
-                "shelf_ders_slayt_notlar" to binding.shelfDersSlaytNotlar,
-                "shelf_cihang_taramalari" to binding.shelfCihangTaramalari
-            )
             val shelves = try { ShelfManager.shelvesOf(this) } catch (_: Throwable) { emptyList() }
-            // v42 — kullanıcının sildiği yerleşik rafın bloğu gizlenir (geri gelmez)
-            blocks.forEach { (id, v) ->
-                v.visibility = if (shelves.any { it.id == id }) View.VISIBLE else View.GONE
-            }
-            if (shelves.isEmpty()) {
-                binding.shelfDynamicWrap.visibility = View.GONE
-                return
-            }
-            val seq = ArrayList<android.view.View>(4)
-            var customPlaced = false
-            for (s in shelves) {
-                val b = blocks[s.id]
-                if (b != null) {
-                    if (b !in seq && b.visibility == View.VISIBLE) seq.add(b)
-                } else if (!customPlaced) {
-                    seq.add(binding.shelfDynamicWrap)
-                    customPlaced = true
-                }
-            }
-            if (!customPlaced) seq.add(binding.shelfDynamicWrap)
-            // Yeniden diz: önce çıkar, sonra hedef konuma ekle
-            seq.forEach { parent.removeView(it) }
-            var idx = parent.indexOfChild(binding.emptyText)
-            if (idx < 0) idx = parent.childCount
-            seq.forEach { v ->
-                parent.addView(v, idx)
-                idx++
-            }
+            if (shelves.none { it.id == "shelf_ders_kitaplari" }) binding.shelfDersKitaplari.visibility = View.GONE
+            if (shelves.none { it.id == "shelf_ders_slayt_notlar" }) binding.shelfDersSlaytNotlar.visibility = View.GONE
+            if (shelves.none { it.id == "shelf_cihang_taramalari" }) binding.shelfCihangTaramalari.visibility = View.GONE
+            binding.shelfDynamicWrap.visibility = View.GONE
+            // v5.29 — kartlar ve tüm raf kartları (favoriler dahil) tek sırayla dizilir.
+            HomeCards.applyOrder(this, parent)
+            HomeCards.applySpacing(this, parent)
         } catch (t: Throwable) {
             BookStore.logError(this, "applyShelfBlockOrder", t)
         }
@@ -1940,19 +1924,27 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
      */
     private fun renderDynamicShelves(all: List<Book>, libraryEmpty: Boolean) {
         val container = binding.shelfDynamicWrap
+        val parent = container.parent as? android.view.ViewGroup
         try {
             container.removeAllViews()
-            if (libraryEmpty) {
-                container.visibility = View.GONE
-                return
+            container.visibility = View.GONE
+            val builtInViews = setOf(
+                binding.shelfFavorites, binding.shelfDersKitaplari,
+                binding.shelfDersSlaytNotlar, binding.shelfCihangTaramalari, container
+            )
+            if (parent != null) {
+                val old = ArrayList<View>()
+                for (i in 0 until parent.childCount) {
+                    val c = parent.getChildAt(i)
+                    if (c !in builtInViews && (c.tag as? String)?.startsWith(HomeCards.SHELF_PREFIX) == true) old.add(c)
+                }
+                old.forEach { parent.removeView(it) }
             }
+            if (libraryEmpty) return
             ShelfManager.ensureDefaults(this)
             val custom = ShelfManager.shelvesOf(this)
                 .filter { it.id !in ShelfManager.AUTO_SHELF_IDS }
-            if (custom.isEmpty()) {
-                container.visibility = View.GONE
-                return
-            }
+            if (custom.isEmpty()) return
             val byId = all.associateBy { it.id }
             custom.forEachIndexed { sIdx, shelf ->
                 // v40 — Boş raf ARTIK GİZLENMEZ (kullanıcı: "rafta bir şey
@@ -2005,9 +1997,18 @@ class MainActivity : AppCompatActivity(), ExtractionBus.Listener {
                     lp.bottomMargin = 0
                     block.layoutParams = lp
                 }
-                container.addView(block)
+                // v5.29 — raf bloğu artık kapsayıcıda değil, ana sayfada
+                // tek başına taşınabilir bir karttır.
+                block.tag = HomeCards.shelfKey(shelf.id)
+                HomeCards.enableShelfReorder(this, parent ?: container, block, shelf.name)
+                if (parent != null) {
+                    val emptyIdx = parent.indexOfChild(binding.emptyText)
+                    parent.addView(block, if (emptyIdx >= 0) emptyIdx else parent.childCount)
+                } else {
+                    container.addView(block)
+                }
             }
-            container.visibility = if (container.childCount > 0) View.VISIBLE else View.GONE
+            container.visibility = View.GONE
         } catch (t: Throwable) {
             // ADIM 1: hatalar sessizce yutulmaz → umay_error.log
             BookStore.logError(this, "renderDynamicShelves", t)

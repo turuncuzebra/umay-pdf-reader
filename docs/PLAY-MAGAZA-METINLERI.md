@@ -78,7 +78,7 @@ Umay PDF Okuyucu, İstanbul Rumeli Üniversitesi öğrencileri için geliştiril
 - Kategori: **Kitaplar ve Referans**
 - Etiketler: PDF okuyucu, ders notu, üniversite, belge tarayıcı
 - İletişim e-postası: `cengizkilic1980@gmail.com`
-- Web sitesi: (varsa) — yoksa boş bırak
+- Web sitesi: https://www.turuncuzebra.com/umay-pdf/
 - Gizlilik politikası URL: **zorunlu** (bkz. bölüm 9)
 
 ## 5. Reklam beyanı

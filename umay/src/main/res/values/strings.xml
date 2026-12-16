@@ -1020,4 +1020,9 @@
     <string name="deep_pick_folder">📁 Cihazı Tara — Klasör Seç</string>
     <string name="deep_play_hint">Telefondaki PDF, Word, PPTX, TXT belgelerini bulmak için bir klasör seç (ör. Download veya Documents). Alt klasörler de taranır; işaretlediklerin Cihaz Tarama havuzuna ve kütüphaneye eklenir.</string>
     <string name="deep_folder_empty">Klasörde desteklenen belge bulunamadı.</string>
+    <string name="weather_tomorrow">Yarın</string>
+    <string name="weather_alert_today_fmt">Bugün: %1$s</string>
+    <string name="weather_alert_tomorrow_fmt">Yarın: %1$s</string>
+    <string name="weather_warn_tipi">Tipi</string>
+    <string name="home_shelf_move_hint">Rafı taşımak için ▲ yukarı veya ▼ aşağı düğmesine bas</string>
 </resources>

@@ -1013,4 +1013,9 @@
     <string name="deep_pick_folder">📁 Scan Device — Pick Folder</string>
     <string name="deep_play_hint">Pick a folder (e.g. Download or Documents) to find PDF, Word, PPTX and TXT files on your phone. Subfolders are scanned too; selected files are added to the Device Scan pool and library.</string>
     <string name="deep_folder_empty">No supported documents found in this folder.</string>
+    <string name="weather_tomorrow">Tomorrow</string>
+    <string name="weather_alert_today_fmt">Today: %1$s</string>
+    <string name="weather_alert_tomorrow_fmt">Tomorrow: %1$s</string>
+    <string name="weather_warn_tipi">Blizzard</string>
+    <string name="home_shelf_move_hint">To move the shelf, tap ▲ up or ▼ down</string>
 </resources>
